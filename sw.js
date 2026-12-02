@@ -3,7 +3,8 @@
 // 開くたびに新しい画面を取りに行く。数秒（NET_TIMEOUT_MS）待っても返事が無ければ、置いてある画面を先に出す
 // （電車や地下で、何十秒も白い画面のままにならないように）。遅れて届いた新しい画面は、置き場所に入れて次に使う。
 // 置いてある画面が無いとき（初めて開いたとき）は、遅くても新しい画面を待つ。中身は index.html が前回の分を出す。
-const CACHE = 'today-shell-v2';
+// 画面のファイルを変えたら、名前の番号を1つ上げる（古い置き場所を消して入れ替える）。v3：課題とお金を足した（2026-12-02）
+const CACHE = 'today-shell-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 const NET_TIMEOUT_MS = 4000;
 

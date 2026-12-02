@@ -94,6 +94,8 @@
   #setup .why { margin-top: 6px; }
   .err { color: var(--ng); font-weight: 600; font-size: 15px; margin: 10px 0 0; }
   .note.stale { border-left: 3px solid var(--ng); }
+  .soon { font-weight: 700; }
+  #asgNote .note, #asgNote .err { margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -155,9 +157,23 @@
   <h2>今日の予定</h2>
   <div class="card"><ul class="plain" id="events"></ul></div>
 
+  <!-- 課題：朝のまとめメールの「■ 課題」と同じ行（scripts/apply.py が db/ から作る）。見るだけ。
+       済は、締切まで3日以内のものが「今やる」「ほかのやること」に出るので、そこで押す（同じ課題を2か所で押させない） -->
+  <div id="asgWrap" hidden>
+    <h2>課題（14日以内）</h2>
+    <div class="card"><div id="asgNote"></div><ul class="plain" id="asg"></ul>
+      <div class="why" id="asgHint" style="margin-top:8px"></div></div>
+  </div>
+
   <details id="restBox" class="card" hidden>
     <summary id="restSum">ほかのやること</summary>
     <ul class="plain" id="rest" style="margin-top:6px"></ul>
+  </details>
+
+  <!-- お金：朝のまとめメールの「■ お金」と同じ行。人に見せたくないものなので、最初はたたんでおく（開くまで出さない） -->
+  <details id="moneyBox" class="card" hidden>
+    <summary id="moneySum">お金</summary>
+    <div id="moneyBody"></div>
   </details>
   </section>
 </div>
@@ -531,6 +547,38 @@ function render() {
   const E = T.events || [];
   $('events').innerHTML = E.length ? E.map(e => '<li><span><span class="time">' + esc(e.time || '終日') + '</span>' + esc(e.title) + '</span></li>').join('')
     : '<li class="empty">予定なし</li>';
+
+  // 課題（朝のまとめメールの「■ 課題」と同じ行。締切の決まりは scripts/assignments.py の upcoming。ここでは並べ直さない）
+  // 行は朝に作った文なので、開いている間に締切が過ぎた行（due が今より前）は隠す（メールと同じく、過ぎたものは出さない）。
+  // due が無い・読めない行は隠さない
+  const AS = T.assignments && typeof T.assignments === 'object' ? T.assignments : null;
+  $('asgWrap').hidden = !AS;
+  if (AS) {
+    const dues = Array.isArray(AS.due) ? AS.due : [];
+    const nowMs = Date.now();
+    const lines = (Array.isArray(AS.lines) ? AS.lines : []).filter((x, i) => { const d = ts(dues[i]); return isNaN(d) || d >= nowMs; });
+    $('asgNote').innerHTML = (AS.error ? '<div class="err">' + esc(AS.error) + '</div>' : '') +
+      (AS.caution ? '<div class="note stale">' + esc(AS.caution) + '</div>' : '');
+    $('asg').innerHTML = lines.length ? lines.map(x => {
+      const s = String(x == null ? '' : x).replace(/^・/, '');
+      return '<li><span' + (/（(今日|あと[0-3]日)）$/.test(s) ? ' class="soon"' : '') + '>' + esc(s) + '</span></li>';
+    }).join('') : AS.error ? '' : '<li class="empty">14日以内の締切はありません</li>';
+    const at = ts(AS.read_at);
+    $('asgHint').innerHTML = (isNaN(at) ? '' : esc(whenText(at, true)) + ' に読んだ締切。') +
+      '締切まで3日以内のものは「今やる」か「ほかのやること」にも出て、そこで「済」にできる（済にしたものは次の朝から消える）。';
+  }
+
+  // お金（朝のまとめメールの「■ お金」と同じ行）。たたんだ箱の中に出す。開いた・閉じたは描き直しても変えない
+  const MO = T.money && typeof T.money === 'object' ? T.money : null;
+  $('moneyBox').hidden = !MO;
+  if (MO) {
+    const m = String(MO.ym || '').match(/^\d{4}-(\d{2})$/);
+    $('moneySum').textContent = 'お金' + (m ? '（' + (+m[1]) + '月）' : '');
+    const lines = Array.isArray(MO.lines) ? MO.lines : [];
+    $('moneyBody').innerHTML = (MO.error ? '<div class="err">' + esc(MO.error) + '</div>' : '') +
+      (lines.length ? '<ul class="plain" style="margin-top:6px">' + lines.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>'
+        : MO.error ? '' : '<div class="empty">まだ中身がありません</div>');
+  }
 }
 
 // 応募の中身を全部見せる（フォームの各欄、添付、確認、OKの後に本人がやること）
