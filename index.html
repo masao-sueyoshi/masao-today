@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="マイボード">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#14294b">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -24,109 +24,110 @@
   今日ページ（Google の外に置く画面）。中身は Google 側の窓口（apps-script/today-api/）から読む。
   このファイルには、合言葉も個人の情報も入れない。窓口のURLと合言葉は、本人のスマホの中（localStorage）にだけ置く。
 -->
+<script id="lookjs">(function(){var l='auto';try{l=localStorage.getItem('today.look')||l}catch(e){}document.documentElement.dataset.look=l==='dark'||(l!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'})()</script>
 <style>
-  /* 見た目は「2 レイヤーごとに色」（2026-12-30 本人が選んだ見本のとおり）。上の帯は濃い色、地は同じ色の淡いもの、中身は白いカード、文字は丸い字 */
-  :root, [data-tab="today"] { --hue: #1d4ed8; --band: #1d4ed8; --tint: #e8eefc; }
-  [data-tab="reply"] { --hue: #0f766e; --band: #0f766e; --tint: #e2f3f0; }
-  [data-tab="offer"], [data-tab="apply"] { --hue: #0b6796; --band: #0b6796; --tint: #e1f0f8; }
-  [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
-  [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
-  [data-tab="log"], [data-tab="prog"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
-  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-program: #0f766e; --k-intern: #be123c; --k-res: #565b64; }   /* 募集の種類の色 */
-  :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
-  :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
-  @media (prefers-color-scheme: dark) {
-    :root, [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
-    [data-tab="reply"] { --hue: #7ed3c6; --band: #0c5a54; --tint: #0f1817; }
-    [data-tab="offer"], [data-tab="apply"] { --hue: #86c9ec; --band: #0a5176; --tint: #0e171d; }
-    [data-tab="cal"], [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
-    [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
-    [data-tab="log"], [data-tab="prog"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
-    :root { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-program: #7ed3c6; --k-intern: #fb9fb3; --k-res: #a9afba; }
-    :root { --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #11151f; }
-    :root { --card: #20242d; --ink: #eceef2; --sub: #a9afba; --line: #343a46; --edge: #7d8593; --ng: #ff9c8f; --ok: #8fd3a5; --fill: #2a2f3a; }
-  }
+  /* 見た目は「紙面」と「夜の計器」を合わせたもの（2026-12-31 本人）。上の帯と差し色は札ごとに変わる。明るい・暗いは html の data-look（前の画面で選ぶ。自動は端末に合わせる）
+     文字は端末に入っているものだけを使う（読み込みなし）。--mi は見出しと金額、--nu は大きな数字 */
+  :root { --mi: "New York", ui-serif, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; --nu: -apple-system, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  :root, [data-tab="today"] { --hue: #1b3a6b; --band: #14294b; --cta: #14294b; }
+  [data-tab="reply"] { --hue: #17594f; --band: #12423b; --cta: #12423b; }
+  [data-tab="offer"], [data-tab="apply"] { --hue: #14567a; --band: #103e58; --cta: #103e58; }
+  [data-tab="cal"], [data-tab="plan"] { --hue: #553a86; --band: #3a285c; --cta: #3a285c; }
+  [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #8a3f16; --band: #5f2c12; --cta: #5f2c12; }
+  [data-tab="log"], [data-tab="prog"] { --hue: #4a621f; --band: #35461a; --cta: #35461a; }
+  :root { --k-essay: #a8480a; --k-bizcon: #14567a; --k-hackathon: #553a86; --k-program: #17594f; --k-intern: #a02040; --k-res: #565b64; }   /* 募集の種類の色 */
+  :root { --tot: #1b3a6b; --sta: #2f5fb3; --evt: #17594f; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
+  :root { --paper: #f6f6f3; --card: #fdfdfc; --ink: #17202b; --sub: #58616d; --line: #d5d8da; --edge: #868d97; --ng: #a3271c; --ok: #1b6b3a; --fill: #e9eaea; }
+  [data-look="dark"], [data-look="dark"] [data-tab="today"] { --hue: #93b2ff; --band: #15223c; --cta: #3461dc; }
+  [data-look="dark"] [data-tab="reply"] { --hue: #7fcabd; --band: #0f2d29; --cta: #1c7a6e; }
+  [data-look="dark"] [data-tab="offer"], [data-look="dark"] [data-tab="apply"] { --hue: #84c3e6; --band: #0e2a3a; --cta: #1d6f9b; }
+  [data-look="dark"] [data-tab="cal"], [data-look="dark"] [data-tab="plan"] { --hue: #c0a8f2; --band: #251b3c; --cta: #6b47b8; }
+  [data-look="dark"] [data-tab="exp"], [data-look="dark"] [data-tab="res"], [data-look="dark"] [data-tab="wait"] { --hue: #eaaf84; --band: #341d11; --cta: #a5551f; }
+  [data-look="dark"] [data-tab="log"], [data-look="dark"] [data-tab="prog"] { --hue: #b3cf90; --band: #202b14; --cta: #55752a; }
+  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-program: #7ed3c6; --k-intern: #fb9fb3; --k-res: #a9afba;
+    --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #0e131b;
+    --paper: #0e131b; --card: #161d28; --ink: #eceff4; --sub: #9ba5b4; --line: #283241; --edge: #6d7787; --ng: #ff9b8f; --ok: #8fd3a5; --fill: #202938; color-scheme: dark; }
+  :root, [data-tab] { --tint: color-mix(in srgb, var(--hue) 9%, var(--paper)); }
+  [data-look="dark"], [data-look="dark"] [data-tab] { --tint: color-mix(in srgb, var(--hue) 13%, var(--paper)); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   button, summary, nav.tabs, header.top { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-  body { margin: 0; background: var(--tint); color: var(--ink); overflow-wrap: anywhere;
-         font: 16px/1.5 "M PLUS Rounded 1c", -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+  body { margin: 0; background: var(--paper); color: var(--ink); overflow-wrap: anywhere;
+         font: 15.5px/1.6 -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
   .in { max-width: 600px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
   header.top { background: var(--band); color: #fff; padding: max(22px, calc(env(safe-area-inset-top) + 8px)) 0 14px; }
   header.top .in { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-  header.top h1 { font-size: 28px; line-height: 1.2; font-weight: 700; margin: 0; }
-  header.top small, header.top .day { font-size: 14px; }
+  header.top h1 { font-family: var(--mi); font-size: 29px; line-height: 1.25; font-weight: 600; margin: 0; }
+  header.top small, header.top .day { font-size: 13px; opacity: .78; }
   header.top small { display: block; }
   header.top .day { font-variant-numeric: tabular-nums; }
-  #main { background: var(--tint); min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  h2 { font-size: 15px; font-weight: 700; color: var(--hue); margin: 20px 0 8px; display: flex; gap: 8px; }
-  h2 span { font-weight: 400; color: var(--sub); font-variant-numeric: tabular-nums; }
-  h3 { font-size: 14px; font-weight: 700; margin: 16px 0 8px; }
+  #main { background: var(--paper); min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  h2 { font-family: var(--mi); font-size: 19px; font-weight: 600; color: var(--hue); margin: 26px 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  h2 span { font: 400 13px var(--nu); color: var(--sub); font-variant-numeric: tabular-nums; }
+  h3 { font-size: 13px; font-weight: 600; color: var(--sub); margin: 18px 0 8px; }
   h2 + h3, h2 + div > h3:first-child { margin-top: 0; }
   /* 1行の形はどのレイヤーも同じ：何を／次にすること／期日。押すと中身が開く */
   ul.plain, ul.rows { list-style: none; padding: 0; margin: 0; }
-  ul.rows { display: flex; flex-direction: column; gap: 10px; }
-  .r, .item, #L-apply ul.plain, #asg, details.fold > ul.plain, #moneyBox[open] { background: var(--card); border-radius: 16px; }
-  .r { display: flex; gap: 14px; align-items: center; min-height: 66px; padding: 10px 16px; }
+  ul.rows { border-bottom: 1px solid var(--line); }
+  .r, .item, .tb, #L-apply ul.plain, #asg, details.fold > ul.plain, .lst { border-top: 1px solid var(--line); }
+  .r { display: flex; gap: 14px; align-items: center; min-height: 64px; padding: 11px 0; }
   .r > details, .r > .s { flex: 1; min-width: 0; margin: 0; }
-  .r summary, .r .s { display: flex; gap: 12px; align-items: center; justify-content: space-between; color: var(--ink); font-size: 16px; }
+  .r summary, .r .s { display: flex; gap: 12px; align-items: center; justify-content: space-between; color: var(--ink); font-size: 15.5px; }
   .r summary { list-style: none; cursor: pointer; }
   .r summary::-webkit-details-marker { display: none; }
-  .r .t { flex: 1; min-width: 0; font-weight: 700; line-height: 1.35; }
-  .r .t small { display: block; font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--sub); margin-top: 1px; }
-  .r .d { flex: 0 0 auto; font-size: 15px; color: var(--hue); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .r .t { flex: 1; min-width: 0; font-weight: 600; line-height: 1.45; }
+  .r .t small { display: block; font-weight: 400; font-size: 13px; line-height: 1.5; color: var(--sub); margin-top: 1px; }
+  .r .d { flex: 0 0 auto; font-size: 14.5px; color: var(--hue); font-weight: 500; font-variant-numeric: tabular-nums; }
   .r .d.near { color: var(--ng); }
   .r .b { padding-top: 8px; }
   .r.off .t { color: var(--sub); text-decoration: line-through; }
   .chk { flex: 0 0 auto; position: relative; width: 44px; height: 44px; margin: -6px -10px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
-  .chk::before { content: ""; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--edge); border-radius: 50%; }
-  .chk.on::before { background: var(--band); border-color: var(--band); }
+  .chk::before { content: ""; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--edge); border-radius: 50%; }
+  .chk.on::before { background: var(--cta); border-color: var(--cta); }
   .chk.on::after { content: ""; position: absolute; width: 11px; height: 6px; border: solid #fff; border-width: 0 0 2.5px 2.5px; border-radius: 1px; transform: translateY(-2px) rotate(-45deg); }
-  .item { padding: 14px 16px; margin-bottom: 10px; }
-  .item .ttl { font-weight: 700; line-height: 1.4; }
-  .why { color: var(--sub); font-size: 14px; margin-top: 4px; }
-  .tags { font-size: 14px; color: var(--sub); margin-top: 6px; }
-  .tags b { color: var(--hue); font-weight: 700; }
+  .item { padding: 16px 0 18px; }
+  .item .ttl { font-weight: 600; font-size: 16.5px; line-height: 1.45; }
+  .why { color: var(--sub); font-size: 13px; margin-top: 4px; }
+  .tags { font-size: 13.5px; color: var(--sub); margin-top: 6px; }
+  .tags b { color: var(--hue); font-weight: 600; }
   .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-  button { font: inherit; font-size: 15px; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 8px 16px; border: 0; background: var(--tint); color: var(--hue); cursor: pointer; }
-  button.main, button.ok { background: var(--band); color: #fff; flex: 1; }
-  button.small { font-size: 14px; min-height: 40px; padding: 6px 14px; flex: 0 0 auto; }
+  button { font: inherit; font-size: 14.5px; font-weight: 500; border-radius: 4px; min-height: 44px; padding: 8px 16px; border: 0; background: var(--tint); color: var(--hue); cursor: pointer; }
+  button.main, button.ok { background: var(--cta); color: #fff; flex: 1; font-weight: 600; min-height: 48px; }
+  button.small { font-size: 13.5px; min-height: 40px; padding: 6px 14px; flex: 0 0 auto; }
   button:disabled { background: var(--fill); color: var(--sub); }
   button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--hue); outline-offset: 2px; }
   .linkbtn { background: none; padding: 0 4px; font-size: 14px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
   details { margin-top: 8px; }
   summary { cursor: pointer; color: var(--hue); font-size: 15px; }
   details.fold { margin-top: 10px; }
-  details.fold > summary { min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; list-style: none; font-weight: 700; background: var(--card); border-radius: 16px; }
+  details.fold > summary { min-height: 48px; padding: 0; display: flex; align-items: center; justify-content: space-between; list-style: none; font-weight: 500; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   details.fold > summary::-webkit-details-marker { display: none; }
-  details.fold > summary::after { content: "開く"; font-size: 14px; font-weight: 400; }
+  details.fold > summary::after { content: "開く"; font-size: 13px; font-weight: 400; }
   details.fold[open] > summary::after { content: "閉じる"; }
-  details.fold[open] > summary { margin-bottom: 10px; }
-  .fl { font-size: 14px; color: var(--sub); margin-top: 12px; }
-  .es { white-space: pre-wrap; font-size: 15px; background: var(--fill); padding: 10px 12px; margin-top: 6px; border-radius: 10px; }
-  textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; background: var(--card); color: var(--ink); }
+  details.fold[open] > summary { border-bottom-color: transparent; }
+  .fl { font-size: 13px; color: var(--sub); margin-top: 14px; }
+  .es { white-space: pre-wrap; font-size: 15px; background: var(--fill); padding: 10px 12px; margin-top: 6px; border-radius: 3px; }
+  textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; background: var(--card); color: var(--ink); }
   textarea { min-height: 76px; margin-top: 6px; }
   ul.plain li { padding: 11px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   ul.plain li:last-child { border-bottom: 0; }
   ul.plain li > span { min-width: 0; }
-  #L-apply ul.plain, #asg, details.fold > ul.plain { padding: 3px 16px; }
-  .item ul.plain { padding: 0 !important; }
+  #L-apply ul.plain, #asg, details.fold > ul.plain { border-bottom: 1px solid var(--line); }
+  .item ul.plain { border: 0 !important; }
   #login li { flex-wrap: wrap; }
   #login li > span:first-child { flex: 1 1 100%; }
-  #moneyBox[open] { padding-bottom: 14px; }
-  #moneyBody, #moneyAsk { padding: 0 16px; }
   .done { color: var(--sub); }
-  .note { background: var(--card); border-radius: 16px; padding: 12px 16px; margin-top: 14px; font-size: 15px; white-space: pre-wrap; }
-  .note.stale { color: var(--ng); font-weight: 700; }
+  .note { border-bottom: 1px solid var(--line); padding: 12px 0; margin-top: 14px; font-size: 14.5px; white-space: pre-wrap; }
+  .note.stale { color: var(--ng); font-weight: 500; }
   .note .row { margin-top: 8px; }
   .step { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 8px; }
   .partial { font-size: 14px; color: var(--ng); margin-top: 10px; }
   .q { font-size: 15px; margin-top: 12px; }
   a { color: var(--hue); text-underline-offset: 3px; }
-  .empty { color: var(--sub); font-size: 15px; padding: 10px 0; }
+  .empty { color: var(--sub); font-size: 14.5px; padding: 10px 0; }
   .toast { position: fixed; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1b1d22; color: #fff;
-           padding: 10px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 6; }
+           padding: 10px 18px; border-radius: 4px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 6; }
   .toast.on { opacity: 1; }
   .lbl { font-size: 13px; color: var(--hue); margin-right: 8px; }
   .st { font-size: 14px; margin-top: 6px; }
@@ -134,32 +135,39 @@
   textarea.copy { min-height: 140px; background: var(--fill); }
   .err { color: var(--ng); font-weight: 700; font-size: 15px; margin: 10px 0 0; }
   .soon { font-weight: 700; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-  nav.tabs .in { display: flex; gap: 4px; padding: 8px; }
-  nav.tabs button { flex: 1 1 auto; padding: 4px 2px; min-height: 54px; font-size: 12.5px; white-space: nowrap; line-height: 1.3; background: transparent; }
-  nav.tabs button[aria-pressed="true"] { background: var(--tint); }
-  nav.tabs b { display: block; font-size: 18px; line-height: 1.2; min-height: 22px; font-variant-numeric: tabular-nums; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs .in { display: grid; grid-template-columns: repeat(6, 1fr); padding: 7px 6px 6px; }
+  nav.tabs button { position: relative; padding: 2px 0; min-height: 50px; font-size: 11px; font-weight: 400; white-space: nowrap; line-height: 1.3; background: transparent; color: var(--sub); }
+  nav.tabs button[aria-pressed="true"] { color: var(--hue); font-weight: 600; }
+  nav.tabs svg { display: block; width: 23px; height: 23px; margin: 0 auto 3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  nav.tabs b { position: absolute; top: -1px; left: calc(50% + 7px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--cta); color: #fff; font: 600 11px/17px var(--nu); font-variant-numeric: tabular-nums; }
+  nav.tabs b:empty { display: none; }
+  /* 今日の上の3つの数字 */
+  .top3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
+  .top3 button { background: none; color: var(--sub); font-size: 13px; font-weight: 400; text-align: left; padding: 0 0 4px; }
+  .top3 b { display: block; font: 300 42px/1.1 var(--nu); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  /* 点の棒 */
+  .bar4 { display: block; height: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--line); }
   /* 募集：おすすめ度の印、しぼり込み、要点の表 */
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
-  .chips button { min-height: 40px; padding: 6px 14px; font-size: 14px; border-radius: 20px; background: var(--card); }
-  .chips button[aria-pressed="true"] { background: var(--band); color: #fff; }
-  .rk { flex: 0 0 44px; height: 44px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; line-height: 1; font-weight: 700; background: var(--tint); color: var(--hue); }
+  .chips button { min-height: 38px; padding: 5px 13px; font-size: 13.5px; border-radius: 3px; background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .chips button[aria-pressed="true"] { background: var(--cta); color: #fff; box-shadow: none; }
+  .rk { flex: 0 0 44px; height: 44px; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; line-height: 1; font-weight: 700; background: var(--tint); color: var(--hue); }
   .rk small { font-size: 11px; font-weight: 400; margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .rk.S { background: var(--band); color: #fff; }
+  .rk.S { background: var(--cta); color: #fff; }
   .rk.A { box-shadow: inset 0 0 0 2px var(--hue); }
   .of .r { align-items: flex-start; } .of .r summary { align-items: center; min-height: 46px; }
   .of .t small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .of .d { text-align: right; } .of .d small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
   /* 札の中の切り替え */
-  .seg { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 16px; background: var(--card); }
-  .seg button { flex: 1; min-height: 44px; padding: 6px 8px; background: transparent; color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--band); color: #fff; }
+  .seg { display: flex; gap: 22px; margin-top: 12px; border-bottom: 1px solid var(--line); }
+  .seg button { min-height: 44px; padding: 6px 0; border-radius: 0; background: transparent; color: var(--sub); font-weight: 400; }
+  .seg button[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--hue); }
   .dot { flex: 0 0 auto; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--k, var(--sub)); }
   .chips .dot { margin-right: 6px; } .chips button[aria-pressed="true"] .dot { background: #fff; }
   .chips.one { flex-wrap: nowrap; overflow-x: auto; margin: 14px -16px 0; padding: 0 16px 4px; scrollbar-width: none; } .chips.one::-webkit-scrollbar { display: none; } .chips.one button { flex: 0 0 auto; }
   #main:not([data-tab="today"]) #verBar, #main:not([data-tab="today"]) .note.day { display: none; }   /* 版と朝のひとことは「今日」だけに出す */
   /* 募集の早見表 */
-  .tb { background: var(--card); border-radius: 16px; padding: 4px 14px; }
   .tb .h, .tb .l { display: grid; grid-template-columns: minmax(0, 1fr) 6.2em 3.1em 2.7em; gap: 8px; align-items: center; width: 100%; text-align: right; }
   .tb .h { border-bottom: 1px solid var(--line); }
   .tb .h button { background: none; padding: 0; min-height: 44px; font-size: 13px; font-weight: 400; color: var(--sub); text-align: right; white-space: nowrap; }
@@ -167,82 +175,86 @@
   .tb .h span { text-align: left; font-size: 13px; color: var(--sub); }
   .tb .l { min-height: 56px; padding: 8px 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; font-size: 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   .tb .l:last-child { border-bottom: 0; }
-  .tb .n { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 9px; align-items: baseline; text-align: left; font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .tb .n { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 9px; align-items: baseline; text-align: left; font-size: 14.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
   .tb .n span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .tb .m { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; } .tb .m.w { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .tb .m { font-family: var(--mi); font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; } .tb .m.w { font-family: inherit; font-size: 13px; font-weight: 400; color: var(--sub); }
   .tb .p { font-weight: 700; color: var(--hue); } .tb .near { color: var(--ng); font-weight: 700; }
   /* 募集の棚 */
-  .sh { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; } .sh h2 { margin: 0; }
+  .sh { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; } .sh h2 { margin: 0; }
   .shelf { display: flex; gap: 10px; overflow-x: auto; margin: 6px -16px 0; padding: 0 16px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-  .shelf button { flex: 0 0 162px; min-height: 158px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--ink); scroll-snap-align: start; scroll-margin-left: 16px; }
-  .shelf .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; color: var(--card); background: var(--k); }
-  .shelf .n { font-size: 15px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .shelf .m { margin-top: auto; font-size: 18px; line-height: 1.25; } .shelf .e { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .shelf button { flex: 0 0 162px; min-height: 158px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 7px; padding: 13px 14px 14px; border-radius: 3px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); scroll-snap-align: start; scroll-margin-left: 16px; }
+  .shelf .tag { font-size: 12px; font-weight: 500; color: var(--k); }
+  .shelf .n { font-size: 14.5px; font-weight: 600; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .shelf .m { margin-top: auto; font-family: var(--mi); font-size: 20px; font-weight: 600; line-height: 1.25; } .shelf .bar4 { width: 100%; } .shelf .e { font-size: 12.5px; font-weight: 400; color: var(--sub); }
   /* 募集の中身 */
-  .pop.full { padding: 0; background: var(--tint); }
-  .pop.full .bar { position: sticky; top: 0; z-index: 1; background: var(--band); color: #fff; padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 16px 14px; }
+  .pop.full { padding: 0; background: var(--paper); } #qaPop { z-index: 8; }   /* 朝のお知らせの上に出す */
+  .pop.full .bar { position: sticky; top: 0; z-index: 1; background: var(--band); color: #fff; padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 20px 16px; }
   .pop.full .bar > div, .pop.full .bd { max-width: 640px; margin: 0 auto; }
   .pop.full .bar button { background: none; color: #fff; padding: 0; font-weight: 400; }
-  .pop.full .bar b { display: block; font-size: 20px; line-height: 1.35; }
-  .pop.full .bd { padding: 14px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .pop.full .bar b { display: block; font-family: var(--mi); font-size: 23px; font-weight: 600; line-height: 1.4; }
+  .pop.full .bd { padding: 6px 20px calc(40px + env(safe-area-inset-bottom)); }
   .big3 { display: flex; gap: 18px; align-items: flex-end; } .big3 > div:first-child { flex: 1; min-width: 0; }
-  .big3 small { display: block; font-size: 13px; color: var(--sub); } .big3 b { font-size: 20px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .big3 small { display: block; font-size: 13px; color: var(--sub); } .big3 > div:first-child b { font-size: 30px; } .pop.full .bd > .item:first-child { border-top: 0; } .big3 b { font-family: var(--mi); font-weight: 600; font-size: 20px; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .pm { list-style: none; margin: 6px 0 14px; padding: 0; } .pm:last-child { margin-bottom: 0; }
   .pm li { position: relative; padding: 4px 0 4px 22px; } .pm li::before { position: absolute; left: 2px; font-weight: 700; }
   .pm.plus li::before { content: "＋"; color: var(--ok); } .pm.minus li::before { content: "−"; color: var(--ng); }
-  .hd { font-weight: 700; color: var(--hue); } .hd.g { color: var(--ok); } .hd.b { color: var(--ng); }
-  .item .row button { background: var(--tint); } .item .row button.main { background: var(--band); }
+  .hd { font-family: var(--mi); font-size: 17px; font-weight: 600; color: var(--hue); } .hd.g { color: var(--ok); } .hd.b { color: var(--ng); }
+  .item .row button { background: var(--tint); } .item .row button.main { background: var(--cta); }
   /* 締切のカレンダー */
-  .mc { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin-top: 8px; }
+  .mc { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin-top: 4px; }
   .mc i { font-style: normal; font-size: 13px; color: var(--sub); padding: 4px 0; }
   .mc button { min-height: 50px; padding: 4px 0; background: none; color: var(--ink); font-weight: 400; display: flex; flex-direction: column; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
   .mc button.has { font-weight: 700; } .mc button[aria-pressed="true"] { background: var(--tint); } .mc button.now { box-shadow: inset 0 0 0 1.5px var(--hue); }
   .mc .ds { display: flex; gap: 3px; height: 8px; } .mc .dot { width: 7px; height: 7px; }
   /* 実績と結果 */
-  .ex .ttl { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; } .ex .ttl small { flex: 0 0 auto; font-size: 13px; color: var(--ok); } .ex .ttl small.add { color: var(--hue); }
-  .fits { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; display: flex; gap: 12px; font-size: 14px; } .fits b { flex: 0 0 auto; color: var(--hue); }
+  .ex .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; } .ex .n { font: 300 38px/1 var(--nu); letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: right; } .ex .n small { display: block; font: 500 12px/1.5 var(--nu); letter-spacing: 0; color: var(--hue); margin-top: 3px; } .ex .bar4 { margin: 10px 0 12px; }
+  .lk { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; } .lk li { padding: 4px 0; }
+  .qa { border-top: 1px solid var(--line); padding: 14px 0 16px; } .qa small { color: var(--hue); font-size: 12.5px; } .qa div { font-weight: 500; } .qa textarea { min-height: 64px; }
+  .fits { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; display: flex; gap: 12px; font-size: 13.5px; } .fits b { flex: 0 0 auto; font-weight: 500; color: var(--hue); }
   .fits button { display: block; min-height: 32px; padding: 0; background: none; text-align: left; font-weight: 400; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
-  .cnt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; } .cnt div { background: var(--card); border-radius: 14px; padding: 10px 4px; text-align: center; font-size: 13px; color: var(--sub); }
-  .cnt b { display: block; font-size: 22px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .rs { flex: 0 0 auto; font-weight: 700; } .rs.passed { color: var(--ok); } .rs.rejected { color: var(--ng); }
+  .cnt { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 18px; } .cnt div { font-size: 12.5px; color: var(--sub); }
+  .cnt b { display: block; font: 300 34px/1.15 var(--nu); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rs { flex: 0 0 auto; font-weight: 600; } .rs.passed { color: var(--ok); } .rs.rejected { color: var(--ng); }
   /* 朝のお知らせ */
   .up { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 1em; gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 8px 0; border-radius: 0; background: none; color: var(--ink); text-align: left; border-bottom: 1px solid var(--line); }
-  .up > b { font-size: 24px; color: var(--hue); text-align: center; font-variant-numeric: tabular-nums; } .up small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); } .up i { font-style: normal; color: var(--sub); }
-  .ask .ttl { font-weight: 700; } .ask { border-bottom: 1px solid var(--line); padding: 12px 0; } .ask .chips { margin: 10px 0 0; } .ask .chips button { background: var(--tint); padding: 6px 12px; } .ask .chips button[aria-pressed="true"] { background: var(--band); }
+  .up > b { font: 300 32px/1 var(--nu); color: var(--hue); text-align: center; font-variant-numeric: tabular-nums; } .up small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); } .up i { font-style: normal; color: var(--sub); }
+  .ask .ttl { font-weight: 700; } .ask { border-bottom: 1px solid var(--line); padding: 12px 0; } .ask .chips { margin: 10px 0 0; } .ask .chips button { padding: 5px 11px; }
   .new { font-size: 12px; font-weight: 700; color: var(--ng); margin-right: 6px; }
   dl.fx { display: grid; grid-template-columns: 5.2em 1fr; gap: 8px 10px; margin: 12px 0 0; font-size: 15px; }
   dl.fx dt { color: var(--sub); font-size: 14px; } dl.fx dd { margin: 0; min-width: 0; }
   .rt { margin: 14px 0 0; padding: 0; list-style: none; }
-  .rt li { border-left: 3px solid var(--hue); padding: 0 0 16px 14px; } .rt li:last-child { padding-bottom: 0; }
+  .rt li { border-left: 1px solid var(--hue); padding: 0 0 16px 14px; } .rt li:last-child { padding-bottom: 0; }
   .rt b { display: block; } .rt small { color: var(--hue); font-size: 14px; font-weight: 700; }
   .pt { display: grid; grid-template-columns: 5.2em 1fr 3.4em; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: 14px; }
-  .pt i { height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--fill); }
+  .pt i { height: 4px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--fill); }
   .pt span:nth-child(3n) { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .pt.wide { grid-template-columns: 7em 1fr 3.4em; gap: 4px 10px; } .pt.wide em { grid-column: 1 / -1; font-style: normal; color: var(--sub); font-size: 13px; margin-bottom: 8px; } .pt.wide span { white-space: nowrap; } .pt.wide span:nth-of-type(even) { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; } .pt.wide span:nth-of-type(odd) { text-align: left; color: var(--ink); }
   footer { margin-top: 24px; font-size: 13px; color: var(--sub); }
-  footer .linkbtn { min-height: 40px; }
-  #setup { background: var(--tint); min-height: 100vh; padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: 40px; }
-  #setup h1 { font-size: 24px; font-weight: 700; margin: 0 0 8px; }
+  footer .linkbtn { min-height: 40px; } .look { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; } .look .seg { margin: 0; gap: 18px; }
+  #setup { background: var(--paper); min-height: 100vh; padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: 40px; }
+  #setup h1 { font-family: var(--mi); font-size: 26px; font-weight: 600; margin: 0 0 8px; }
   #setup label { display: block; font-size: 15px; font-weight: 700; margin: 18px 0 4px; }
   .pop { position: fixed; inset: 0; z-index: 7; background: rgba(0,0,0,.5); overflow-y: auto; padding: 28px 16px; }
-  .pop .card { max-width: 440px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 16px; }
+  .pop .card { max-width: 440px; margin: 0 auto; background: var(--card); padding: 24px 22px; border-radius: 4px; } .pop .card .item { border: 0; padding: 0; }
+  .pt1 { font-family: var(--mi); font-size: 22px; font-weight: 600; line-height: 1.4; }
   .bal { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .bal span { flex: 1; min-width: 0; font-size: 15px; }
   .bal input { width: 150px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
   /* 時間と調子 */
-  select { width: 100%; font: inherit; font-size: 16px; min-height: 44px; border: 1px solid var(--edge); border-radius: 12px; padding: 8px 12px; background: var(--card); color: var(--ink); }
+  select { width: 100%; font: inherit; font-size: 16px; min-height: 44px; border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; background: var(--card); color: var(--ink); }
   #trk { margin-top: 16px; }
   #trk .item, #tkCard { margin: 0; }
   .nowl { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; font-size: 15px; }
   .nowl span { color: var(--sub); font-size: 14px; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
   .nowl b { flex: 1; min-width: 0; }
   .goal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 15px; margin-top: 10px; font-variant-numeric: tabular-nums; }
-  .goal i { flex: 1 1 100%; height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--fill); }
-  .wk { margin-top: 12px; font-weight: 700; color: var(--hue); }
+  .goal i { flex: 1 1 100%; height: 4px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--fill); }
+  .wk { margin-top: 12px; font-weight: 600; color: var(--hue); }
   .big { margin-top: 12px; font-size: 16px; }
-  .big b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .big b { font: 300 34px/1.1 var(--nu); font-variant-numeric: tabular-nums; }
   .moods { display: flex; gap: 8px; margin-top: 10px; }
-  .mood { flex: 1; border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.3; background: color-mix(in srgb, var(--c) var(--v), var(--card)); }
-  .mood b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .mood { flex: 1; border-radius: 3px; padding: 8px 10px; font-size: 13px; line-height: 1.3; background: color-mix(in srgb, var(--c) var(--v), var(--card)); }
+  .mood b { display: block; font: 400 24px/1.2 var(--nu); font-variant-numeric: tabular-nums; }
   .mt { --c: var(--tot); } .ms { --c: var(--sta); } .me { --c: var(--evt); }
   [data-deep] { color: var(--deep); }
   ul.tl { list-style: none; padding: 0; margin: 10px 0 0; }
@@ -252,13 +264,13 @@
   ul.tl summary { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 6px 0; color: var(--ink); list-style: none; }
   ul.tl summary::-webkit-details-marker { display: none; }
   ul.tl .tm { flex: 0 0 48px; font-size: 13px; line-height: 1.35; color: var(--sub); text-align: right; font-variant-numeric: tabular-nums; }
-  ul.tl .tt { flex: 1; min-width: 0; line-height: 1.35; border-left: 4px solid var(--line); padding: 2px 0 2px 10px; }
+  ul.tl .tt { flex: 1; min-width: 0; line-height: 1.35; border-left: 2px solid var(--line); padding: 2px 0 2px 12px; }
   ul.tl .tt small { display: block; color: var(--sub); font-size: 13px; }
   ul.tl .k-ev .tt { border-color: var(--ink); font-weight: 700; }
   ul.tl .k-work .tt { border-color: var(--hue); font-weight: 700; }
   ul.tl .k-pick .tt { border-color: var(--hue); border-left-style: dashed; color: var(--hue); font-weight: 700; }
   ul.tl .tt small { font-weight: 400; }
-  ul.tl .here { background: var(--fill); border-radius: 10px; }
+  ul.tl .here { background: var(--tint); }
   ul.tl .off .tt { text-decoration: line-through; color: var(--sub); }
   ul.tl .b { padding: 0 0 14px 60px; }
   ul.tl .fl { margin-top: 0; display: block; }
@@ -267,7 +279,7 @@
   .dots { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
   .dots span { flex: 1; font-size: 15px; }
   .dots button { width: 42px; min-height: 42px; padding: 0; border-radius: 50%; background: var(--fill); color: var(--ink); }
-  .dots button[aria-pressed="true"] { background: var(--band); color: #fff; }
+  .dots button[aria-pressed="true"] { background: var(--cta); color: #fff; }
   ul.tick { list-style: none; padding: 0; margin: 6px 0 0; }
   ul.tick button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: none; color: var(--ink); padding: 6px 0; border-bottom: 1px solid var(--line); border-radius: 0; font-weight: 400; }
   ul.tick span:first-child { flex: 0 0 44px; color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -278,14 +290,15 @@
   .addrow { display: flex; gap: 8px; margin-top: 8px; }
   .addrow select { flex: 1; min-width: 0; } .addrow input { flex: 1; min-width: 0; }
   .added { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 15px; }
-  #tkCard .ttl { font-size: 18px; font-weight: 700; }
+  #tkCard .ttl { font-family: var(--mi); font-size: 22px; font-weight: 600; }
+  .calh b { font-family: var(--mi); font-size: 18px; font-weight: 600; }
   .calh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   #lgCal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   #lgCal i { font-style: normal; font-size: 12px; color: var(--sub); text-align: center; }
-  #lgCal button { position: relative; min-height: 46px; padding: 4px 0 15px; font-size: 13px; font-weight: 400; border-radius: 10px; color: var(--ink); background: color-mix(in srgb, var(--tot) var(--v), var(--card)); overflow: hidden; }
+  #lgCal button { position: relative; min-height: 46px; padding: 4px 0 15px; font-size: 13px; font-weight: 400; border-radius: 2px; color: var(--ink); background: color-mix(in srgb, var(--tot) var(--v), var(--card)); overflow: hidden; }
   #lgCal button[data-deep] { color: var(--deep); }
   #lgCal button:disabled { background: none; color: var(--sub); }
-  #lgCal button[aria-pressed="true"] { outline: 3px solid var(--hue); }
+  #lgCal button[aria-pressed="true"] { outline: 2px solid var(--hue); }
   #lgCal u { position: absolute; left: 0; right: 50%; bottom: 0; height: 11px; background: color-mix(in srgb, var(--sta) var(--v), var(--card)); }
   #lgCal u.e { left: 50%; right: 0; background: color-mix(in srgb, var(--evt) var(--v), var(--card)); }
   #lgCal button:disabled u { display: none; }
@@ -321,6 +334,7 @@
   <!-- 札は6つ（今日・返事・募集・カレンダー・実績・記録）。2つの画面を持つ札は、ここで切り替える -->
   <div class="seg" id="segs" hidden></div>
   <div id="L-today">
+    <div class="top3" id="top3"></div>
     <!-- 時間と調子（起きた、今日の計画、寝る） -->
     <div id="trk" hidden></div>
     <h2>いま<span id="nowN"></span></h2>
@@ -421,8 +435,9 @@
     <div class="note stale" id="exErr" hidden></div>
     <div class="chips one" id="exKind"></div>
     <div id="exs" style="margin-top:12px"></div>
-    <div class="item"><div class="ttl">ここに無い活動を足す</div>
-      <div class="why">時期、したこと、結果の数字を、思いつくまま書いてください。Claudeが整理して、次の朝にここへ載せます。</div>
+    <div class="item"><div class="hd">ここに無い活動を足す</div>
+      <div class="why">通過した応募は、自動でここに入ります。それ以外の活動は、時期、したこと、結果を思いつくまま書いてください。土曜の朝に整理して質問をお出しし、次の土曜に採点します。</div>
+      <div id="exWait"></div>
       <textarea id="exNew" data-note="exp:new" aria-label="足したい活動"></textarea>
       <div class="row"><button class="main" data-savenote="exp:new">保存</button></div></div>
   </div>
@@ -435,8 +450,12 @@
 
   <!-- 結果の回答待ち：メールで分からず、本人の答えを待っているもの。朝の小窓で「後で」にしたものもここに残る -->
   <div id="L-wait" hidden>
-    <div class="why" style="margin:16px 0 10px">メールで結果が分からなかった応募です。お手すきのときにお答えください。</div>
+    <h2>応募の結果<span id="reAskN"></span></h2>
+    <div class="why" style="margin:0 0 10px">メールで結果が分からなかった応募です。お手すきのときにお答えください。</div>
     <div id="reAsk"></div>
+    <h2>活動への質問<span id="qaN"></span></h2>
+    <div class="why" style="margin:0 0 10px">お答えは次の土曜に採点へ反映します。答えられるものだけで構いません。</div>
+    <ul class="rows" id="qaList"></ul>
   </div>
 
   <!-- 時間と調子の記録（目標、日ごとの色、設定） -->
@@ -471,19 +490,21 @@
     </div>
   </div>
 
-  <footer><div id="upd"></div><button class="linkbtn" id="reload">最新の内容にする</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
+  <footer><div class="look"><span>見た目</span><div class="seg" id="looks"></div></div><div id="upd"></div><button class="linkbtn" id="reload">最新の内容にする</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
   </div>
   <nav class="tabs" aria-label="レイヤー"><div class="in" id="tabs"></div></nav>
   </section>
 
   <!-- 募集1件の中身 -->
   <div id="ofPop" class="pop full" role="dialog" aria-modal="true" aria-label="募集の内容" hidden></div>
+  <!-- 活動1件への質問 -->
+  <div id="qaPop" class="pop full" role="dialog" aria-modal="true" aria-label="活動への質問" hidden></div>
   <!-- 朝のお知らせ：前に開いてからの更新と、結果の確認。同じ朝の分は1度だけ -->
   <div id="mnPop" class="pop" role="dialog" aria-modal="true" aria-label="前に開いてからの更新" hidden><div class="card" id="mnCard"></div></div>
   <!-- 前の月末の残高を聞く小窓。月の初めの日から7日まで、答えるまで1日1回出す -->
   <div id="balPop" class="pop" role="dialog" aria-modal="true" aria-labelledby="balTitle" hidden>
     <div class="card">
-      <div id="balTitle" style="font-size:18px;font-weight:600"></div>
+      <div id="balTitle" class="pt1"></div>
       <div class="why">空欄の口座は、前回と同じ残高として集計します。</div>
       <div id="balRows"></div>
       <div class="err" id="balMsg" hidden></div>
@@ -506,9 +527,11 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 15;
+const PAGE_VERSION = 16;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
+// 札の絵
+const ICON = { today: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', reply: '<path d="M4 6h16v11H10l-4 3.500V17H4z"/>', offer: '<path d="M4 6.500h16M4 12h16M4 17.500h10"/>', cal: '<path d="M4.500 6h15v13.500h-15zM4.500 10.500h15M8.500 3.500V7M15.500 3.500V7"/>', exp: '<path d="M6 19.500V13M12 19.500V9M18 19.500V4.500"/>', log: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>' };
 const TABS = [['today', '今日', 'やること', [['today', '']]], ['reply', '返事', '返すメール', [['reply', '']]],
   ['offer', '募集', 'おすすめと応募', [['offer', 'おすすめ'], ['apply', '応募と懸賞']]], ['cal', 'カレンダー', '締切と予定', [['cal', '募集の締切'], ['plan', '自分の予定']]],
   ['exp', '実績', '活動とこれまでの結果', [['exp', '活動'], ['res', '結果'], ['wait', '回答待ち']]], ['log', '記録', '時間・進捗・お金', [['log', '時間と調子'], ['prog', '進捗とお金']]]];
@@ -735,7 +758,7 @@ function drawHist() {
   $('reCnt').innerHTML = [['通過・受賞', ['passed']], ['不合格', ['rejected']], ['結果待ち', ['pending']], ['辞退など', ['withdrawn', 'no_response']]].map(k => '<div><b>' + n(k[1]) + '</b>' + k[0] + '</div>').join('');
   $('reKind').innerHTML = kinds.length < 2 ? '' : [''].concat(kinds).map(k => '<button data-of="res:' + esc(k) + '" aria-pressed="' + (RE.kind === k) + '">' + esc(k || 'すべて') + '</button>').join('');
   const A = resAsk().sort((a, b) => isLater(a.id) - isLater(b.id));
-  $('reAsk').innerHTML = A.length ? '<div class="item" style="padding:2px 16px">' + A.map(x => askHtml(x)).join('') + '</div>' : '<div class="empty">回答をお待ちしている応募はありません。</div>';
+  $('reAsk').innerHTML = A.length ? '<div class="item" style="padding:0">' + A.map(x => askHtml(x)).join('') + '</div>' : '<div class="empty">回答をお待ちしている応募はありません。</div>';
   $('reN').textContent = nKen(X.length);
   $('hist').innerHTML = !X.length ? '<div class="empty">応募の記録はまだありません。</div>' : some('f:hist2', X.map(x => { const s = resSaid(x.id), k = st(x), day = x.last || x.date;
     return '<li class="r"><details data-keep="h:' + esc(x.id) + '"' + (KEEP.has('h:' + x.id) ? ' open' : '') + '><summary><span class="t">' + esc(x.org) + '<small>' + esc([x.kind, x.title === x.org ? '' : x.title].filter(Boolean).join('・')) + '</small></span>' +
@@ -748,7 +771,8 @@ function drawHist() {
       ((x.fields || []).length ? x.fields.map(f => '<div class="fl">' + esc(f.label) + '</div><div class="es">' + esc(f.value) + '</div>').join('') : '<div class="why">送った文章の控えはありません</div>') +
       (safeUrl(x.url) ? '<div class="tags">' + link(x.url, '募集ページ') + '</div>' : '') +
       (A.includes(x) ? '<div class="row"><button class="small" data-tab="wait">結果を回答する</button></div>' : '<details data-keep="hr:' + esc(x.id) + '"' + (KEEP.has('hr:' + x.id) ? ' open' : '') + '><summary>結果を書き直す</summary>' + askHtml(x) + '</details>') + '</div></details></li>'; }), 15);
-  COUNT.wait = A.length;
+  $('reAskN').textContent = nKen(A.length);
+  COUNT.wait = A.length + askExps().filter(e => !e.score).length;   // 点のある活動への質問は、急がないので数えない
 }
 
 // 残っている作業の「済」。このページ（today）を作った後に押したものだけ済とみなす。
@@ -839,7 +863,8 @@ function tableHtml(key, X, n) {
   const rows = X.sort(SORT[OF.sort]).map(lineHtml), head = '<div class="h"><span>募集</span>' + [['yen', 'もらえる額'], ['due', '締切'], ['score', '点']].map(k => '<button data-of="sort:' + k[0] + '" aria-pressed="' + (OF.sort === k[0]) + '">' + k[1] + (OF.sort === k[0] ? (k[0] === 'due' ? ' ▲' : ' ▼') : '') + '</button>').join('') + '</div>';
   return '<div class="tb">' + head + rows.slice(0, n).join('') + '</div>' + (rows.length > n ? '<details class="fold" data-keep="' + key + '"' + (KEEP.has(key) ? ' open' : '') + '><summary>残り' + (rows.length - n) + '件</summary><div class="tb">' + rows.slice(n).join('') + '</div></details>' : '');
 }
-const cardHtml = x => '<button data-ofopen="' + esc(x.id) + '"><span class="tag" style="--k:var(--k-' + esc(x.kind) + ')">' + esc(kindName(x.kind)) + '</span><span class="n">' + esc(x.title) + '</span><span class="m">' + esc(ofMoney(x)) + '</span><span class="e' + (isNear(x) ? ' near' : '') + '">' +
+const bar4 = n => '<i class="bar4" style="--p:' + Math.max(0, Math.min(100, Number(n) || 0)) + '%"></i>';
+const cardHtml = x => '<button data-ofopen="' + esc(x.id) + '"><span class="tag" style="--k:var(--k-' + esc(x.kind) + ')">' + esc(kindName(x.kind)) + '</span><span class="n">' + esc(x.title) + '</span><span class="m">' + esc(ofMoney(x)) + '</span>' + (x.score ? bar4(x.score.total) : '') + '<span class="e' + (isNear(x) ? ' near' : '') + '">' +
   (x.deadline ? '締切 ' + short(x.deadline) + (isNear(x) ? (daysTo(x.deadline) > 0 ? '（あと' + daysTo(x.deadline) + '日）' : '（今日まで）') : '') : OF_NOW.test(x.opens) ? '通年で受付' : dueText(x) === '未定' ? '時期未定' : dueText(x) + 'ごろ開始') + (x.ap ? '・' + (x.said === '承認済' ? '承認済み' : '確認待ち') : x.score ? '・' + esc(x.score.rank + ' ' + x.score.total + '点') : '') + '</span></button>';
 // おすすめの道筋（state/route.toml）
 function drawRoute(R) {
@@ -873,7 +898,7 @@ function drawOffers() {
   }
   drawRoute((S.today || {}).route);
   const done = all.filter(x => /^(did|pass)$/.test(ofState(x)));
-  $('ofDone').innerHTML = done.length ? '<h2>本日ご回答いただいたもの</h2><ul class="plain" style="background:var(--card);border-radius:16px;padding:3px 16px">' + done.map(x => { const k = ofState(x);
+  $('ofDone').innerHTML = done.length ? '<h2>本日ご回答いただいたもの</h2><ul class="plain" style="border-top:1px solid var(--line)">' + done.map(x => { const k = ofState(x);
     return '<li><span class="done">' + esc(x.title) + '<br><small>' + (k === 'did' ? '応募済み。翌朝、「実績」の「結果」に入ります' : '見送り') + '</small></span><button class="small" data-todo="' + esc(k + ':' + x.id) + '" data-st="undo">戻す</button></li>'; }).join('') + '</ul>' : '';
   // 札の数字：おすすめ度 S か A で、2週間以内に締め切られ、まだ決めていないもの
   COUNT.offer = mine.filter(x => x.score && /^[SA]$/.test(x.score.rank) && x.deadline && daysTo(x.deadline) <= 14 && !ofState(x)).length;
@@ -893,7 +918,7 @@ function drawOffer() {
   const li = a => a.map(v => '<li>' + esc(v) + '</li>').join(''), fact = (k, v) => v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : '';
   const press = (k, on, a, cls) => '<button' + (cls ? ' class="' + cls + '"' : '') + ' data-todo="' + esc(k + ':' + x.id) + '" data-st="' + (on ? 'undo' : 'done') + '">' + a + '</button>';
   box.innerHTML = '<div class="bar"><div><button data-of="close:1">‹ 戻る</button><b>' + esc(x.title) + '</b></div></div><div class="bd">' +
-    '<div class="item big3"><div><small>' + esc(kindName(x.kind)) + '</small><b>' + esc(ofMoney(x)) + '</b></div><div><small>' + (x.deadline ? '締切' : '時期') + '</small><b' + (isNear(x) ? ' style="color:var(--ng)"' : '') + '>' + esc(dueText(x)) + '</b></div><div><small>点</small><b style="color:var(--hue)">' + esc(s ? s.rank + ' ' + s.total : '―') + '</b></div></div>' +
+    '<div class="item big3"><div><small>' + esc(kindName(x.kind)) + '</small><b>' + esc(ofMoney(x)) + '</b></div><div><small>' + (x.deadline ? '締切' : '時期') + '</small><b' + (isNear(x) ? ' style="color:var(--ng)"' : '') + '>' + esc(dueText(x)) + '</b></div><div><small>点</small><b style="color:var(--hue)">' + esc(s ? s.rank + ' ' + s.total : '―') + '</b></div></div>' + (s ? bar4(s.total) : '') +
     '<div class="item"><div>' + esc(x.summary) + '</div>' + (plus.length ? '<div class="hd g" style="margin-top:12px">メリット</div><ul class="pm plus">' + li(plus) + '</ul>' : '') + (minus.length ? '<div class="hd b">デメリット</div><ul class="pm minus">' + li(minus) + '</ul>' : '') + '</div>' +
     (useOf(x).length ? '<div class="item"><div class="hd">この応募で使う実績</div>' + useOf(x).map(u => '<div style="margin-top:10px"><b>' + esc(u.e.title) + '</b><div class="why" style="margin:0">' + esc((u.e.how || {})[u.t] || '') + '</div></div>').join('') + '</div>' : '') +
     '<button class="main" style="width:100%" data-prompt="' + esc(x.id) + '">Claudeで書類づくりを始める</button>' +
@@ -933,7 +958,7 @@ function drawCal() {
   }
   $('cxGrid').innerHTML = h;
   const G = X.filter(i => i.d === OF.day).map(i => i.x), line = x => '<li><button class="linkbtn" style="text-align:left;text-decoration:none;color:var(--ink);flex:1;min-width:0;display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;align-items:baseline;font-size:15px" data-ofopen="' + esc(x.id) + '">' + dot(x.kind) + '<span><b>' + esc(x.title) + '</b><br><small style="color:var(--sub)">' + esc(x.res ? '結果が発表される日' : x.ap ? (x.said === '承認済' ? '承認済み。自動で応募します' : '確認待ち') : 'ご自身で応募' + (x.score ? '・' + x.score.rank + ' ' + x.score.total + '点' : '')) + '</small></span></button><b style="flex:0 1 auto;text-align:right;font-size:14px">' + esc(ofMoney(x)) + '</b></li>';
-  $('cxDay').innerHTML = OF.day.slice(0, 7) !== m ? '' : '<h2>' + md(OF.day) + 'の締切<span>' + nKen(G.length) + '</span></h2><div class="item" style="padding:3px 16px"><ul class="plain">' + (G.length ? G.map(line).join('') : '<li class="empty">この日の締切はありません。</li>') + '</ul></div>';
+  $('cxDay').innerHTML = OF.day.slice(0, 7) !== m ? '' : '<h2>' + md(OF.day) + 'の締切<span>' + nKen(G.length) + '</span></h2><div class="item" style="padding:0"><ul class="plain">' + (G.length ? G.map(line).join('') : '<li class="empty">この日の締切はありません。</li>') + '</ul></div>';
   const O = offers().filter(x => !x.deadline && String(x.opens || '').slice(0, 7) === m && !CX.off.has(x.kind) && !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
   $('cxOpen').innerHTML = O.length ? '<h2>この月に募集が始まる見込み<span>' + O.length + '件</span></h2>' + tableHtml('f:cxo', O, 6) : '';
 }
@@ -957,20 +982,78 @@ function drawExps() {
   $('exErr').hidden = !(T && T.error); $('exErr').textContent = T && T.error || '';
   $('exKind').innerHTML = [''].concat(themes).map(k => '<button data-of="exp:' + esc(k) + '" aria-pressed="' + (EX.kind === k) + '">' + esc(k || 'すべて ' + E.length) + '</button>').join('');
   const live = offers().filter(x => !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
-  const rows = E.filter(e => !EX.kind || (e.themes || []).includes(EX.kind)).map(e => {
-    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = S.actions.notes && S.actions.notes[key] ? S.actions.notes[key].text : '', v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, G = e.gaps || [];
-    return { minor: e.minor, h: '<div class="item ex"><div class="ttl"><span>' + esc(e.title) + '</span><small' + (G.length ? ' class="add">足すと強くなる' : '>そのまま使える') + '</small></div><div class="why" style="margin:2px 0 6px">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div><div>' + esc(e.summary) + '</div>' +
-      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>数字と使い方' + (G.length ? '、足りないこと' + G.length + '件' : '') + '</summary>' +
-      ((e.points || []).length ? '<div class="fl">数字と結果</div><ul class="pm plus">' + e.points.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') + (e.learned ? '<div class="fl">学んだこと</div><div>' + esc(e.learned) + '</div>' : '') +
-      (Object.keys(e.how || {}).length ? '<div class="fl">テーマごとの使い方</div><dl class="fx" style="margin-top:6px">' + Object.keys(e.how).map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(e.how[k]) + '</dd>').join('') + '</dl>' : '') + (e.caution ? '<div class="fl">書くときの注意</div><div>' + esc(e.caution) + '</div>' : '') +
-      (G.length ? '<div class="fl">足りないこと</div><ul class="pm minus" style="margin-bottom:0">' + G.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-      '<textarea data-note="' + esc(key) + '" placeholder="足りないことの答えや、直したいところ" aria-label="' + esc(e.title) + 'に足すこと">' + esc(v) + '</textarea><div class="row"><button class="small" data-savenote="' + esc(key) + '">保存</button>' + (saved ? '<span class="st okc">保存済み。Claudeが次の朝に反映します</span>' : '') + '</div></details>' +
-      (fit.length ? '<div class="fits"><b>合う募集</b><div>' + fit.slice(0, 3).map(x => '<button data-ofopen="' + esc(x.id) + '">' + esc(x.title) + '</button>').join('') + (fit.length > 3 ? '<span class="why">ほか' + (fit.length - 3) + '件</span>' : '') + '</div></div>' : '') + '</div>' };
-  });
-  const small = rows.filter(r => r.minor), key = 'f:exs';
-  $('exs').innerHTML = E.length ? rows.filter(r => !r.minor).map(r => r.h).join('') + (small.length ? '<details class="fold" data-keep="' + key + '" style="margin-bottom:10px"' + (KEEP.has(key) ? ' open' : '') + '><summary>そのほかの活動 ' + small.length + '件</summary>' + small.map(r => r.h).join('') + '</details>' : '') : T && T.error ? '' : '<div class="empty">次の朝の更新から表示します。</div>';
-  const nw = DRAFTS['n:exp:new'] != null ? DRAFTS['n:exp:new'] : ((S.actions.notes || {})['exp:new'] || {}).text || '';
+  const D = (S.today || {}).exp_doc || {}, on = E.filter(e => e.state === 'ongoing' && !(todoState('expend:' + e.id) === 'done' || todoState('expdrop:' + e.id) === 'done')), off = E.filter(e => e.state === 'ongoing' && !on.includes(e));
+  const kind = e => !EX.kind || (e.themes || []).includes(EX.kind), sc = e => e.score ? e.score.total : -1;
+  const list = (t, xs, h) => xs.length ? '<div class="fl">' + t + '</div>' + h(xs) : '';
+  const card = e => {
+    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = noteOf(key), v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, Q = openQ(e), G = (e.gaps || []).concat(Q.map(q => q.q)), s = e.score;
+    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (s ? '<div class="n">' + s.total + '<small>' + s.rank + (s.room ? '　+' + s.room : '') + '</small></div>' : '<div class="why" style="margin:0">' + (e.state === 'ongoing' ? '参加中' : '採点前') + '</div>') + '</div>' + (s ? bar4(s.total) : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
+      (e.state === 'ongoing' ? '<div class="why">' + (e.ends_on ? short(e.ends_on) + ' に終わる予定です。翌朝に質問をお出しし、採点します。' : '終わったら押してください。翌朝に質問をお出しし、採点します。') + '</div><div class="row"><button class="small" data-todo="expend:' + esc(e.id) + '" data-st="done">終わった</button><button class="small" data-todo="expdrop:' + esc(e.id) + '" data-st="done">参加しなかった</button></div>' : '') +
+      (e.state !== 'ongoing' && Q.length ? '<div class="row"><button class="small" data-qaopen="' + esc(e.id) + '">質問' + Q.length + '問に答える' + (s && s.room ? '（+' + s.room + '点の目安）' : '') + '</button></div>' : '') +
+      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>点の内訳、数字、使い方</summary>' +
+      (s ? '<div class="pt wide">' + s.parts.map(p => '<span>' + esc(p[0]) + '</span><i style="--p:' + Math.round(p[1] / p[2] * 100) + '%"></i><span>' + p[1] + '/' + p[2] + '</span><em>' + esc(p[3]) + '</em>').join('') + '</div>' : '') +
+      list('数字と結果', e.points || [], xs => '<ul class="pm plus">' + xs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>') + (e.learned ? '<div class="fl">学んだこと</div><div>' + esc(e.learned) + '</div>' : '') +
+      list('根拠と成果物', (e.links || []).filter(x => safeUrl(x.url)), xs => '<ul class="lk">' + xs.map(x => '<li>' + link(x.url, x.label) + '</li>').join('') + '</ul>') +
+      list('テーマごとの使い方', Object.keys(e.how || {}), xs => '<dl class="fx" style="margin-top:6px">' + xs.map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(e.how[k]) + '</dd>').join('') + '</dl>') + (e.caution ? '<div class="fl">書くときの注意</div><div>' + esc(e.caution) + '</div>' : '') +
+      list('足りないこと', G, xs => '<ul class="pm minus" style="margin-bottom:0">' + xs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>') +
+      '<textarea data-note="' + esc(key) + '" placeholder="直したいところ、足したいこと" aria-label="' + esc(e.title) + 'に足すこと">' + esc(v) + '</textarea><div class="row"><button class="small" data-savenote="' + esc(key) + '">保存</button>' + (saved ? '<span class="st okc">保存済み。土曜の朝に反映します</span>' : '') + '</div></details>' +
+      (fit.length ? '<div class="fits"><b>合う募集</b><div>' + fit.slice(0, 3).map(x => '<button data-ofopen="' + esc(x.id) + '">' + esc(x.title) + '</button>').join('') + (fit.length > 3 ? '<span class="why">ほか' + (fit.length - 3) + '件</span>' : '') + '</div></div>' : '') + '</div>';
+  };
+  const fold = (key, t, xs) => xs.length ? '<details class="fold" data-keep="' + key + '" style="margin-bottom:10px"' + (KEEP.has(key) ? ' open' : '') + '><summary>' + t + ' ' + xs.length + '件</summary>' + xs.map(card).join('') + '</details>' : '';
+  const done = E.filter(e => e.state !== 'ongoing' && kind(e)).sort((a, b) => sc(b) - sc(a));
+  $('exs').innerHTML = !E.length ? (T && T.error ? '' : '<div class="empty">次の朝の更新から表示します。</div>') :
+    '<div class="why" style="margin:0 0 14px">点はガクチカとしての強さです。役割20・課題と工夫20・成果の数字20・第三者の評価15・学び15・規模10の100点満点で、S 80点以上、A 65点以上、B 50点以上。記録に無いことには点を付けていません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全部をまとめた資料を開く（Googleドキュメント）') : '') + '</div>' +
+    fold('f:exon', '参加中', on.filter(kind)) + off.map(e => '<div class="item"><b>' + esc(e.title) + '</b><div class="st okc">' + (todoState('expend:' + e.id) === 'done' ? '終わったと記録しました。翌朝に質問をお出しします' : '参加しなかったと記録しました') + '</div><div class="row"><button class="small" data-todo="' + (todoState('expend:' + e.id) === 'done' ? 'expend:' : 'expdrop:') + esc(e.id) + '" data-st="undo">戻す</button></div></div>').join('') +
+    done.filter(e => !e.minor).map(card).join('') + fold('f:exs', 'そのほかの活動', done.filter(e => e.minor));
+  const nw = DRAFTS['n:exp:new'] != null ? DRAFTS['n:exp:new'] : '';
   if ($('exNew').value !== nw) $('exNew').value = nw;
+  const W = Object.keys(S.actions.notes || {}).filter(k => /^exp:new/.test(k) && S.actions.notes[k].text && !E.some(e => e.notes_done_at === S.actions.notes[k].at));
+  $('exWait').innerHTML = W.map(k => '<div class="st okc">保存済み：' + esc(S.actions.notes[k].text.slice(0, 40)) + (S.actions.notes[k].text.length > 40 ? '…' : '') + '</div>').join('');
+  drawQaList();
+}
+// ---------- 活動への質問（scripts/activities.py）。答えは notes の expa:<活動の id>:<番号> に、質問の id ごとに入れる ----------
+const noteOf = k => ((S.actions.notes || {})[k] || {}).text || '';
+let QA = '';   // 開いている活動
+function answers(id) {
+  const out = {}, N = S.actions.notes || {};
+  Object.keys(N).filter(k => k.startsWith('expa:' + id + ':')).sort((a, b) => (ts(N[a].at) || 0) - (ts(N[b].at) || 0)).forEach(k => { const x = readNote(k); if (x) Object.assign(out, x); });
+  return out;
+}
+const openQ = e => { const A = answers(e.id); return (e.questions || []).filter(q => !q.answer && !A[q.id]); };
+// 聞きたい活動。まだ点が無いもの（新しく終わった、書き足した）を先に、あとは伸びる点の大きい順
+const askExps = () => exps().filter(e => e.state !== 'ongoing' && openQ(e).length).sort((a, b) => !!a.score - !!b.score || (b.score ? b.score.room : 0) - (a.score ? a.score.room : 0));
+const qaSub = e => '質問' + openQ(e).length + '問・約' + Math.max(1, Math.ceil(openQ(e).length * .7)) + '分' + (e.score && e.score.room ? '。答えると+' + e.score.room + '点の目安' : '。お答えをもとに採点します');
+function drawQaList() {
+  const X = askExps();
+  $('qaN').textContent = nKen(X.length);
+  $('qaList').innerHTML = X.length ? X.map(e => '<li class="r"><span class="s"><span class="t">' + esc(e.title) + '<small>' + esc(qaSub(e)) + '</small></span><button class="small" data-qaopen="' + esc(e.id) + '">回答する</button></span></li>').join('') : empty('お答えをお待ちしている質問はありません。');
+}
+function drawQa() {
+  const e = QA ? exps().find(x => x.id === QA) : null, box = $('qaPop');
+  box.hidden = !e;
+  if (!e) { box.innerHTML = ''; return; }
+  const A = answers(e.id), names = { role: '役割と主体性', action: '課題と工夫', result: '成果の数字', proof: '第三者の評価', learn: '学びと再現性', scale: '規模と継続' };
+  box.innerHTML = '<div class="bar"><div><button data-qaopen="">‹ 戻る</button><b>' + esc(e.title) + '</b></div></div><div class="bd"><div class="why" style="margin:14px 0">短い言葉で構いません。分からないものは空欄のままにしてください。ほかの方のお名前は書かないでください。</div>' +
+    (e.questions || []).map(q => { const k = 'qa:' + e.id + ':' + q.id, v = DRAFTS['n:' + k] != null ? DRAFTS['n:' + k] : A[q.id] || q.answer || '';
+      return '<div class="qa"><small>' + (names[q.part] || '') + '</small><div>' + esc(q.q) + '</div><textarea data-note="' + esc(k) + '" aria-label="' + esc(q.q) + '">' + esc(v) + '</textarea></div>'; }).join('') +
+    '<div class="row"><button class="main" data-qasave="' + esc(e.id) + '">保存</button></div></div>';
+}
+// 答えを、1つの控えの長さ（NOTE_MAX）に収まるように分けて入れる。電波が無ければ、つながったときに送る
+function saveQa(id) {
+  const e = exps().find(x => x.id === id), A = answers(id), chunks = [{}];
+  if (!e) return;
+  for (const q of e.questions || []) {
+    const d = DRAFTS['n:qa:' + id + ':' + q.id], v = String(d != null ? d : A[q.id] || '').trim();
+    if (!v || (v === q.answer && !A[q.id])) continue;
+    if (JSON.stringify({ [q.id]: v }).length > NOTE_MAX) { toast('1つの答えは1900字ほどまでにしてください'); return; }
+    const last = chunks[chunks.length - 1];
+    if (JSON.stringify(Object.assign({}, last, { [q.id]: v })).length > NOTE_MAX) chunks.push({ [q.id]: v }); else last[q.id] = v;
+  }
+  if (!Object.keys(chunks[0]).length) { toast('答えが入力されていません'); return; }
+  Object.keys(DRAFTS).filter(k => k.startsWith('n:qa:' + id + ':')).forEach(k => delete DRAFTS[k]);
+  chunks.forEach((c, i) => putNote('expa:' + id + ':' + i, c));
+  QA = ''; drawQa(); drawMorning();
+  toast('保存しました。次の土曜に採点します');
 }
 // ---------- 朝のお知らせ（前に開いてからの更新、結果の確認） ----------
 const K_MORN = 'today.morning';
@@ -979,7 +1062,8 @@ let mornSeen = null;   // 保存できない端末では、開いている間だ
 function snap() {
   const o = {}; offers().forEach(x => { o[x.id] = x.deadline || ''; });
   const h = {}; hists().forEach(x => { h[x.id] = x.result; });
-  return { at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
+  const x = {}; exps().forEach(e => { if (e.score) x[e.id] = e.score.total; });
+  return { x, at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
 }
 function keepSnap() { mornSeen = snap(); try { localStorage.setItem(K_MORN, JSON.stringify(mornSeen)); } catch (e) {} }
 function lastSnap() { let s = mornSeen; try { s = JSON.parse(localStorage.getItem(K_MORN)) || s; } catch (e) {} return s && s.o && s.h ? s : null; }
@@ -995,6 +1079,7 @@ function changes(p) {
   add(near, '締切まで1週間', names(near), 'cal');
   const mv = O.filter(x => p.o[x.id] && x.deadline && p.o[x.id] !== x.deadline); add(mv, '締切の変更', names(mv), 'cal');
   const rs = hists().filter(x => x.id in p.h && p.h[x.id] !== x.result); add(rs, '結果の更新', rs.slice(0, 2).map(x => x.org + ' ' + x.result).join('、'), 'res');
+  const up = p.x ? exps().filter(e => e.score && p.x[e.id] !== e.score.total) : []; add(up, '活動の採点', up.slice(0, 2).map(e => e.title + ' ' + (p.x[e.id] != null ? p.x[e.id] + '→' : '') + e.score.total + '点').join('、'), 'exp');
   const rp = ((S.replies || {}).items || []).filter(r => r && r.id && !r.stale && !(p.r || []).includes(r.id) && !todoState(r.id)); add(rp, '返信が必要なメール', rp.slice(0, 2).map(r => r.to_label || '').filter(Boolean).join('、'), 'reply');
   return out;
 }
@@ -1007,19 +1092,23 @@ function mornMaybe() {
   const p = lastSnap();
   if (p && p.at === S.today.generated_at) return false;
   const rows = changes(p), ask = resAsk().filter(x => !isLater(x.id));
-  if (!rows.length && !ask.length) { keepSnap(); return false; }
-  MORN = { rows, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
+  // 活動への質問：新しく終わった・書き足したものは2つまで。無ければ、前からの活動を1日に1つ
+  const X = askExps().filter(e => !isLater('exp:' + e.id)), fre = X.filter(e => !e.score), exp = (fre.length ? fre.slice(0, 2) : X.slice(0, 1)).map(e => e.id);
+  if (!rows.length && !ask.length && !exp.length) { keepSnap(); return false; }
+  MORN = { rows, exp, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
   drawMorning();
   return true;
 }
 function drawMorning() {
   $('mnPop').hidden = !MORN;
   if (!MORN) return;
-  const A = MORN.ask.map(id => hists().find(x => x.id === id)).filter(Boolean);
-  $('mnCard').innerHTML = '<div class="why" style="margin:0">' + esc(whenText(ts(S.today.generated_at), true)) + ' 更新</div><div style="font-size:20px;font-weight:700">' + (MORN.rows.length ? '前に開いてからの更新' : '結果を教えてください') + '</div>' +
+  const A = MORN.ask.map(id => hists().find(x => x.id === id)).filter(Boolean), X = (MORN.exp || []).map(id => exps().find(e => e.id === id)).filter(Boolean);
+  $('mnCard').innerHTML = '<div class="why" style="margin:0">' + esc(whenText(ts(S.today.generated_at), true)) + ' 更新</div><div class="pt1">' + (MORN.rows.length ? '前に開いてからの更新' : A.length ? '結果を教えてください' : '活動について教えてください') + '</div>' +
     MORN.rows.map(r => '<button class="up" data-morn="' + r[3] + '"><b>' + r[0] + '</b><span>' + r[1] + '<small>' + esc(r[2]) + '</small></span><i>›</i></button>').join('') +
     (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果を教えてください</div>' : '') + '<div class="why">メールで分からなかったものだけをお伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return isLater(x.id) && !s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">「回答待ち」に移しました</div></div>' : s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
       (MORN.more ? '<div class="why">ほか' + MORN.more + '件は「実績」の「回答待ち」にあります。</div>' : '') : '') +
+    (X.length ? (MORN.rows.length || A.length ? '<div class="hd" style="margin-top:18px">活動について教えてください</div>' : '') + X.map(e => { const lt = isLater('exp:' + e.id), n = openQ(e).length;
+      return '<div class="ask"><div class="ttl">' + esc(e.title) + '</div>' + (lt ? '<div class="st okc">「回答待ち」に移しました</div>' : !n || Object.keys(answers(e.id)).length ? '<div class="st okc">お答えを保存しました。次の土曜に採点します</div>' : '<div class="why" style="margin:0">' + esc(qaSub(e)) + '</div><div class="chips"><button data-qaopen="' + esc(e.id) + '">回答する</button><button data-asklater="exp:' + esc(e.id) + '">後で回答する</button></div>') + '</div>'; }).join('') : '') +
     '<div class="row"><button class="main" data-morn="">確認しました</button></div>';
 }
 function closeMorning(go) { MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); if (go) showTab(go); balMaybe(); }
@@ -1041,12 +1130,29 @@ function showTab(t) {
   VIEWS.forEach(v => { $('L-' + v).hidden = v !== t; });
   const g = TABS.find(x => x[3].some(v => v[0] === t));
   $('tabName').textContent = g[1]; $('tabSub').textContent = g[2];
+  paintTop();
   drawTabs();
 }
+// 見た目（明るい・暗い）。この端末だけに覚える
+const K_LOOK = 'today.look', LOOKS = [['auto', '自動'], ['light', '明るい'], ['dark', '暗い']];
+const look = () => { try { return localStorage.getItem(K_LOOK) || 'auto'; } catch (e) { return 'auto'; } };
+function applyLook() {
+  const l = look(), root = document.documentElement;
+  if (root) root.dataset.look = l === 'dark' || (l === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  $('looks').innerHTML = LOOKS.map(k => '<button data-look-set="' + k[0] + '" aria-pressed="' + (l === k[0]) + '">' + k[1] + '</button>').join('');
+  paintTop();
+}
+// 端末の一番上の色を、いまの札の帯に合わせる
+function paintTop() {
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m && typeof getComputedStyle === 'function') m.content = getComputedStyle($('main')).getPropertyValue('--band').trim() || '#14294b';
+}
+if (typeof matchMedia === 'function') { const q = matchMedia('(prefers-color-scheme: dark)'); if (q.addEventListener) q.addEventListener('change', applyLook); }
 function drawTabs() {
   const n = v => COUNT[v] || 0;
   $('tabs').innerHTML = TABS.map(x => { const c = x[3].reduce((p, v) => p + n(v[0]), 0);
-    return '<button data-tab="' + x[0] + '" aria-pressed="' + x[3].some(v => v[0] === TAB) + '"><b>' + (c || '') + '</b>' + x[1] + '</button>'; }).join('');
+    return '<button data-tab="' + x[0] + '" aria-pressed="' + x[3].some(v => v[0] === TAB) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[x[0]] + '</svg><b>' + (c || '') + '</b>' + x[1] + '</button>'; }).join('');
+  $('top3').innerHTML = [['today', n('today'), 'やること'], ['reply', n('reply'), '返すメール'], ['cal', n('offer'), '締切が近い募集']].map(k => '<button data-tab="' + k[0] + '"><b>' + k[1] + '</b>' + k[2] + '</button>').join('');
   const V = TABS.find(x => x[3].some(v => v[0] === TAB))[3];
   $('segs').hidden = V.length < 2;
   $('segs').innerHTML = V.length < 2 ? '' : V.map(v => '<button data-tab="' + v[0] + '" aria-pressed="' + (v[0] === TAB) + '">' + v[1] + (n(v[0]) ? '（' + n(v[0]) + '）' : '') + '</button>').join('');
@@ -1974,7 +2080,10 @@ document.addEventListener('click', ev => {
     load(true);
     return;
   }
+  if (b.dataset.lookSet) { try { localStorage.setItem(K_LOOK, b.dataset.lookSet); } catch (e) {} applyLook(); return; }
   if (!S) return;
+  if (b.dataset.qaopen != null) { QA = b.dataset.qaopen; drawQa(); $('qaPop').scrollTop = 0; return; }
+  if (b.dataset.qasave) { saveQa(b.dataset.qasave); return; }
   if (trackClick(b)) return;
   if (b.dataset.of) { const i = b.dataset.of.indexOf(':'); ofPress(b.dataset.of.slice(0, i), b.dataset.of.slice(i + 1)); return; }
   if (b.dataset.ofopen) {
@@ -2042,7 +2151,9 @@ document.addEventListener('click', ev => {
     const t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]').value;
     if (tooLong(t)) return;
     b.disabled = true;
-    call('saveNote', id, t).then(a => { gotActions(a); delete DRAFTS['n:' + id]; b.disabled = false; toast('保存しました'); }, () => { b.disabled = false; });
+    if (id === 'exp:new' && !t.trim()) { toast('入力されていません'); return; }
+    // 新しい活動は、続けて何件でも足せるように、1件ずつ別の名前で入れる
+    call('saveNote', id === 'exp:new' ? 'exp:new-' + Date.now().toString(36) : id, t).then(a => { gotActions(a); delete DRAFTS['n:' + id]; b.disabled = false; if (id === 'exp:new') render(); toast('保存しました'); }, () => { b.disabled = false; });
   } else if (b.dataset.saveqa) {
     const key = b.dataset.saveqa;
     const t = document.querySelector('textarea[data-qa="' + CSS.escape(key) + '"]').value;
@@ -2122,11 +2233,10 @@ async function updateApp() {
   load(false);
 }
 
+applyLook();
 showTab('today');
 load(true);
 checkVersion();
-// 丸い字は、画面を出してから読む（字が届くまでは端末の字で出す）
-if (document.head) { const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'fonts/font.css'; document.head.appendChild(f); }
 
 // 電波が無くても開けるように、画面のファイルをこの端末に置いておく（sw.js）。中身は前回の分が出る
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
