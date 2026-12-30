@@ -28,21 +28,21 @@
   /* 見た目は「2 レイヤーごとに色」（2026-12-30 本人が選んだ見本のとおり）。上の帯は濃い色、地は同じ色の淡いもの、中身は白いカード、文字は丸い字 */
   :root, [data-tab="today"] { --hue: #1d4ed8; --band: #1d4ed8; --tint: #e8eefc; }
   [data-tab="reply"] { --hue: #0f766e; --band: #0f766e; --tint: #e2f3f0; }
-  [data-tab="offer"] { --hue: #0b6796; --band: #0b6796; --tint: #e1f0f8; }
-  [data-tab="apply"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
-  [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
-  [data-tab="prog"] { --hue: #be123c; --band: #be123c; --tint: #fde8ed; }
-  [data-tab="log"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
+  [data-tab="offer"], [data-tab="apply"] { --hue: #0b6796; --band: #0b6796; --tint: #e1f0f8; }
+  [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
+  [data-tab="exp"], [data-tab="res"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
+  [data-tab="log"], [data-tab="prog"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
+  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-program: #0f766e; --k-intern: #be123c; --k-res: #565b64; }   /* 募集の種類の色 */
   :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
   :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
   @media (prefers-color-scheme: dark) {
     :root, [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
     [data-tab="reply"] { --hue: #7ed3c6; --band: #0c5a54; --tint: #0f1817; }
-    [data-tab="offer"] { --hue: #86c9ec; --band: #0a5176; --tint: #0e171d; }
-    [data-tab="apply"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
-    [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
-    [data-tab="prog"] { --hue: #fb9fb3; --band: #951031; --tint: #1c1114; }
-    [data-tab="log"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
+    [data-tab="offer"], [data-tab="apply"] { --hue: #86c9ec; --band: #0a5176; --tint: #0e171d; }
+    [data-tab="cal"], [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
+    [data-tab="exp"], [data-tab="res"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
+    [data-tab="log"], [data-tab="prog"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
+    :root { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-program: #7ed3c6; --k-intern: #fb9fb3; --k-res: #a9afba; }
     :root { --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #11151f; }
     :root { --card: #20242d; --ink: #eceef2; --sub: #a9afba; --line: #343a46; --edge: #7d8593; --ng: #ff9c8f; --ok: #8fd3a5; --fill: #2a2f3a; }
   }
@@ -136,7 +136,7 @@
   .soon { font-weight: 700; }
   nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   nav.tabs .in { display: flex; gap: 4px; padding: 8px; }
-  nav.tabs button { flex: 1; padding: 4px 0; min-height: 54px; font-size: 13px; line-height: 1.3; background: transparent; }
+  nav.tabs button { flex: 1 1 auto; padding: 4px 2px; min-height: 54px; font-size: 12.5px; white-space: nowrap; line-height: 1.3; background: transparent; }
   nav.tabs button[aria-pressed="true"] { background: var(--tint); }
   nav.tabs b { display: block; font-size: 18px; line-height: 1.2; min-height: 22px; font-variant-numeric: tabular-nums; }
   /* 募集：おすすめ度の印、しぼり込み、要点の表 */
@@ -150,6 +150,65 @@
   .of .r { align-items: flex-start; } .of .r summary { align-items: center; min-height: 46px; }
   .of .t small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .of .d { text-align: right; } .of .d small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
+  /* 札の中の切り替え */
+  .seg { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 16px; background: var(--card); }
+  .seg button { flex: 1; min-height: 44px; padding: 6px 8px; background: transparent; color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--band); color: #fff; }
+  .dot { flex: 0 0 auto; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--k, var(--sub)); }
+  .chips .dot { margin-right: 6px; } .chips button[aria-pressed="true"] .dot { background: #fff; }
+  .chips.one { flex-wrap: nowrap; overflow-x: auto; margin: 14px -16px 0; padding: 0 16px 4px; scrollbar-width: none; } .chips.one::-webkit-scrollbar { display: none; } .chips.one button { flex: 0 0 auto; }
+  #main:not([data-tab="today"]) #verBar, #main:not([data-tab="today"]) .note.day { display: none; }   /* 版と朝のひとことは「今日」だけに出す */
+  /* 募集の早見表 */
+  .tb { background: var(--card); border-radius: 16px; padding: 4px 14px; }
+  .tb .h, .tb .l { display: grid; grid-template-columns: minmax(0, 1fr) 6.2em 3.1em 2.7em; gap: 8px; align-items: center; width: 100%; text-align: right; }
+  .tb .h { border-bottom: 1px solid var(--line); }
+  .tb .h button { background: none; padding: 0; min-height: 44px; font-size: 13px; font-weight: 400; color: var(--sub); text-align: right; white-space: nowrap; }
+  .tb .h button[aria-pressed="true"] { font-weight: 700; color: var(--hue); }
+  .tb .h span { text-align: left; font-size: 13px; color: var(--sub); }
+  .tb .l { min-height: 56px; padding: 8px 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; font-size: 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .tb .l:last-child { border-bottom: 0; }
+  .tb .n { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 9px; align-items: baseline; text-align: left; font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .tb .n span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tb .m { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; } .tb .m.w { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .tb .p { font-weight: 700; color: var(--hue); } .tb .near { color: var(--ng); font-weight: 700; }
+  /* 募集の棚 */
+  .sh { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; } .sh h2 { margin: 0; }
+  .shelf { display: flex; gap: 10px; overflow-x: auto; margin: 6px -16px 0; padding: 0 16px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .shelf button { flex: 0 0 162px; min-height: 158px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--ink); scroll-snap-align: start; scroll-margin-left: 16px; }
+  .shelf .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; color: var(--card); background: var(--k); }
+  .shelf .n { font-size: 15px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .shelf .m { margin-top: auto; font-size: 18px; line-height: 1.25; } .shelf .e { font-size: 13px; font-weight: 400; color: var(--sub); }
+  /* 募集の中身 */
+  .pop.full { padding: 0; background: var(--tint); }
+  .pop.full .bar { position: sticky; top: 0; z-index: 1; background: var(--band); color: #fff; padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 16px 14px; }
+  .pop.full .bar > div, .pop.full .bd { max-width: 640px; margin: 0 auto; }
+  .pop.full .bar button { background: none; color: #fff; padding: 0; font-weight: 400; }
+  .pop.full .bar b { display: block; font-size: 20px; line-height: 1.35; }
+  .pop.full .bd { padding: 14px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .big3 { display: flex; gap: 18px; align-items: flex-end; } .big3 > div:first-child { flex: 1; min-width: 0; }
+  .big3 small { display: block; font-size: 13px; color: var(--sub); } .big3 b { font-size: 20px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .pm { list-style: none; margin: 6px 0 14px; padding: 0; } .pm:last-child { margin-bottom: 0; }
+  .pm li { position: relative; padding: 4px 0 4px 22px; } .pm li::before { position: absolute; left: 2px; font-weight: 700; }
+  .pm.plus li::before { content: "＋"; color: var(--ok); } .pm.minus li::before { content: "−"; color: var(--ng); }
+  .hd { font-weight: 700; color: var(--hue); } .hd.g { color: var(--ok); } .hd.b { color: var(--ng); }
+  .item .row button { background: var(--tint); } .item .row button.main { background: var(--band); }
+  /* 締切のカレンダー */
+  .mc { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin-top: 8px; }
+  .mc i { font-style: normal; font-size: 13px; color: var(--sub); padding: 4px 0; }
+  .mc button { min-height: 50px; padding: 4px 0; background: none; color: var(--ink); font-weight: 400; display: flex; flex-direction: column; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+  .mc button.has { font-weight: 700; } .mc button[aria-pressed="true"] { background: var(--tint); } .mc button.now { box-shadow: inset 0 0 0 1.5px var(--hue); }
+  .mc .ds { display: flex; gap: 3px; height: 8px; } .mc .dot { width: 7px; height: 7px; }
+  /* 実績と結果 */
+  .ex .ttl { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; } .ex .ttl small { flex: 0 0 auto; font-size: 13px; color: var(--ok); } .ex .ttl small.add { color: var(--hue); }
+  .fits { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; display: flex; gap: 12px; font-size: 14px; } .fits b { flex: 0 0 auto; color: var(--hue); }
+  .fits button { display: block; min-height: 32px; padding: 0; background: none; text-align: left; font-weight: 400; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+  .cnt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; } .cnt div { background: var(--card); border-radius: 14px; padding: 10px 4px; text-align: center; font-size: 13px; color: var(--sub); }
+  .cnt b { display: block; font-size: 22px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rs { flex: 0 0 auto; font-weight: 700; } .rs.passed { color: var(--ok); } .rs.rejected { color: var(--ng); }
+  /* 朝のお知らせ */
+  .up { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 1em; gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 8px 0; border-radius: 0; background: none; color: var(--ink); text-align: left; border-bottom: 1px solid var(--line); }
+  .up > b { font-size: 24px; color: var(--hue); text-align: center; font-variant-numeric: tabular-nums; } .up small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); } .up i { font-style: normal; color: var(--sub); }
+  .ask .ttl { font-weight: 700; } .ask { border-bottom: 1px solid var(--line); padding: 12px 0; } .ask .chips { margin: 10px 0 0; } .ask .chips button { background: var(--tint); padding: 6px 12px; } .ask .chips button[aria-pressed="true"] { background: var(--band); }
   .new { font-size: 12px; font-weight: 700; color: var(--ng); margin-right: 6px; }
   dl.fx { display: grid; grid-template-columns: 5.2em 1fr; gap: 8px 10px; margin: 12px 0 0; font-size: 15px; }
   dl.fx dt { color: var(--sub); font-size: 14px; } dl.fx dd { margin: 0; min-width: 0; }
@@ -259,7 +318,8 @@
   <div id="verBar" class="note" hidden></div>
   <div id="note"></div>
 
-  <!-- 7つのレイヤー。どれも「いま」「このあと」の同じ形 -->
+  <!-- 札は6つ（今日・返事・募集・カレンダー・実績・記録）。2つの画面を持つ札は、ここで切り替える -->
+  <div class="seg" id="segs" hidden></div>
   <div id="L-today">
     <!-- 時間と調子（起きた、今日の計画、寝る） -->
     <div id="trk" hidden></div>
@@ -286,14 +346,10 @@
   <!-- 募集：ビジコン、ハッカソン、海外、インターンの提案（scripts/offers.py の page）。応募はしない -->
   <div id="L-offer" class="of" hidden>
     <div class="note stale" id="ofErr" hidden></div>
+    <div class="chips one" id="ofKind"></div>
+    <div class="seg" id="ofView" style="margin-top:10px"></div>
+    <div id="ofList"></div>
     <div id="ofRoute"></div>
-    <div class="chips" id="ofKind"></div>
-    <div class="chips" id="ofSort" style="margin-top:8px"></div>
-    <div id="ofWantW" hidden><h2>気になる<span id="ofWantN"></span></h2><ul class="rows" id="ofWant"></ul></div>
-    <div id="ofMonth" hidden></div>
-    <div id="ofOpenW"><h2>いま応募できる<span id="ofOpenN"></span></h2><div id="ofOpen"></div></div>
-    <div id="ofSoonW" hidden><h2>これから募集が始まる<span id="ofSoonN"></span></h2><div id="ofSoon"></div></div>
-    <div id="ofFarW" hidden><h2>1年より先の目標<span id="ofFarN"></span></h2><div id="ofFar"></div></div>
     <div id="ofDone"></div>
     <div class="why" style="margin-top:14px">おすすめ度は、格30・期待値20・合い方20・その先15・通りやすさ15の100点満点です。S 68点以上、A 56点以上、B 44点以上。応募はご自身で行います。</div>
   </div>
@@ -317,6 +373,14 @@
       <div class="why">適性検査や本登録など、ご本人の操作が必要なものです。</div>
       <ul class="plain" id="steps"></ul>
     </details>
+  </div>
+
+  <!-- 募集の締切のカレンダー（本人の予定とは別） -->
+  <div id="L-cal" hidden>
+    <div class="chips one" id="cxKind"></div>
+    <div class="item" style="margin-top:12px"><div class="calh"><button class="small" data-of="month:-1" aria-label="前の月">前へ</button><b id="cxMonth"></b><button class="small" data-of="month:1" aria-label="次の月">次へ</button></div><div class="mc" id="cxGrid"></div></div>
+    <div id="cxDay"></div>
+    <div id="cxOpen"></div>
   </div>
 
   <div id="L-plan" hidden>
@@ -349,12 +413,25 @@
       <div id="moneyBody"></div>
       <div id="moneyAsk"></div>
     </details>
-    <details id="histBox" class="fold" data-keep="f:hist" hidden>
-      <summary id="histSum">応募の履歴</summary>
-      <div class="why" id="histNote" style="margin:0 0 10px"></div>
-      <div id="hist"></div>
-    </details>
     <details class="fold"><summary>これまでの版</summary><ul class="plain" id="vers"></ul></details>
+  </div>
+
+  <!-- 実績（ガクチカ）：もとは db/experiences.json。活動は何に使えるか、結果は落ちたものも含めて全部 -->
+  <div id="L-exp" hidden>
+    <div class="note stale" id="exErr" hidden></div>
+    <div class="chips one" id="exKind"></div>
+    <div id="exs" style="margin-top:12px"></div>
+    <div class="item"><div class="ttl">ここに無い活動を足す</div>
+      <div class="why">時期、したこと、結果の数字を、思いつくまま書いてください。Claudeが整理して、次の朝にここへ載せます。</div>
+      <textarea id="exNew" data-note="exp:new" aria-label="足したい活動"></textarea>
+      <div class="row"><button class="main" data-savenote="exp:new">保存</button></div></div>
+  </div>
+  <div id="L-res" hidden>
+    <div class="cnt" id="reCnt"></div>
+    <div class="chips one" id="reKind"></div>
+    <div id="reAsk"></div>
+    <h2>これまでの結果<span id="reN"></span></h2>
+    <div id="hist"></div>
   </div>
 
   <!-- 時間と調子の記録（目標、日ごとの色、設定） -->
@@ -394,7 +471,11 @@
   <nav class="tabs" aria-label="レイヤー"><div class="in" id="tabs"></div></nav>
   </section>
 
-  <!-- 月末の残高を聞く小窓。月の最後の日から次の月の7日まで、答えるまで開くたびに出す -->
+  <!-- 募集1件の中身 -->
+  <div id="ofPop" class="pop full" role="dialog" aria-modal="true" aria-label="募集の内容" hidden></div>
+  <!-- 朝のお知らせ：前に開いてからの更新と、結果の確認。同じ朝の分は1度だけ -->
+  <div id="mnPop" class="pop" role="dialog" aria-modal="true" aria-label="前に開いてからの更新" hidden><div class="card" id="mnCard"></div></div>
+  <!-- 前の月末の残高を聞く小窓。月の初めの日から7日まで、答えるまで1日1回出す -->
   <div id="balPop" class="pop" role="dialog" aria-modal="true" aria-labelledby="balTitle" hidden>
     <div class="card">
       <div id="balTitle" style="font-size:18px;font-weight:600"></div>
@@ -420,9 +501,13 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 13;
+const PAGE_VERSION = 14;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
-const TABS = [['today', '今日', 'やること'], ['reply', '返事', '返すメール'], ['offer', '募集', 'おすすめの募集'], ['apply', '応募', '懸賞の承認と選考'], ['plan', '予定', 'カレンダーと締切'], ['prog', '進捗', '進めているもの'], ['log', '記録', '時間と調子']];
+// 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
+const TABS = [['today', '今日', 'やること', [['today', '']]], ['reply', '返事', '返すメール', [['reply', '']]],
+  ['offer', '募集', 'おすすめと応募', [['offer', 'おすすめ'], ['apply', '応募と懸賞']]], ['cal', 'カレンダー', '締切と予定', [['cal', '募集の締切'], ['plan', '自分の予定']]],
+  ['exp', '実績', '活動とこれまでの結果', [['exp', '活動'], ['res', '結果']]], ['log', '記録', '時間・進捗・お金', [['log', '時間と調子'], ['prog', '進捗とお金']]]];
+const VIEWS = TABS.flatMap(x => x[3].map(v => v[0]));
 let TAB = 'today';
 const KEEP = new Set();   // 開いている行（描き直しても閉じない）
 const COUNT = {};
@@ -610,19 +695,53 @@ function drawPick() {
   $('bxAll').textContent = n ? 'すべて外す' : 'すべて選ぶ';
   $('bxOk').textContent = n ? '選んだ' + n + '件を' + (sendOn() ? '承認して送信する' : '承認する') : '承認するものを選んでください';
 }
-// 応募の履歴（scripts/apply.py の history。新しい順）
-function drawHist(H) {
-  const X = (Array.isArray(H) ? H : []).filter(x => x && x.id);
-  $('histBox').hidden = !X.length;
-  $('histSum').textContent = '応募の履歴 ' + X.length + '件';
-  const n = {}; X.forEach(x => { n[x.result] = (n[x.result] || 0) + 1; });
-  $('histNote').textContent = Object.keys(n).map(k => k + ' ' + n[k]).join('・') + (X.length ? '。日付は、最後に動きのあった日です' : '');
-  $('hist').innerHTML = some('f:hist2', X.map(x => rowHtml({ id: 'h:' + x.id, title: x.org, sub: x.title === x.org ? '' : x.title, right: x.result + (x.last || x.date ? ' ' + short(x.last || x.date) : ''),
-    body: '<div class="why">' + esc([x.kind, x.date ? md(x.date) + ' 応募' : '応募日の記録なし'].filter(Boolean).join('・')) + '</div>' +
+// ---------- 結果（応募の履歴。scripts/apply.py の history。新しい順。落ちたものも全部） ----------
+const RES = [['passed', '通過・受賞'], ['rejected', '不合格'], ['next', '次の段に進んだ'], ['wait', 'まだ連絡がない'], ['withdrawn', '辞退'], ['no_response', '連絡がないまま終了']];
+const resName = k => (RES.find(x => x[0] === k) || ['', ''])[1];
+const hists = () => { const H = (S.today || {}).history; return (Array.isArray(H) ? H : []).filter(x => x && x.id); };
+// この today を作った後に、ここで答えたもの（次の朝に表へ写る）
+function resSaid(id) {
+  const n = S.actions.notes && S.actions.notes['result:' + id];
+  if (!n || !n.text || !later(n.at, (S.today || {}).generated_at)) return null;
+  try { const x = JSON.parse(n.text); return x && resName(x.r) ? x : null; } catch (e) { return null; }
+}
+const resAsk = () => hists().filter(x => x.ask && !resSaid(x.id));
+const REP = { id: '', r: '' };   // いま答えている応募と、選んだ結果
+const RE = { kind: '' };
+function askHtml(x, few) {
+  const on = REP.id === x.id;
+  return '<div class="ask"><div class="ttl">' + esc(x.org) + '</div><div class="why" style="margin:0">' + esc([x.kind, x.title === x.org ? '' : x.title, x.on ? short(x.on) + ' 発表予定' : x.last ? short(x.last) + 'から動きなし' : ''].filter(Boolean).join('・')) + '</div>' +
+    '<div class="chips">' + RES.slice(0, few ? 4 : 6).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '">' + r[1] + '</button>').join('') + '</div>' +
+    (on ? '<textarea data-note="res:' + esc(x.id) + '" placeholder="' + (REP.r === 'passed' ? '賞の名前など（任意）' : REP.r === 'next' ? '次の段の内容（任意）' : '理由や感想（任意）') + '" aria-label="ひとこと">' + esc(DRAFTS['n:res:' + x.id] || '') + '</textarea><div class="row"><button class="main" data-ressave="' + esc(x.id) + '">この結果で保存</button></div>' : '') + '</div>';
+}
+function saveResult(id, r, b) {
+  const memo = String(DRAFTS['n:res:' + id] || '').trim().slice(0, 300);
+  if (b) b.disabled = true;
+  call('saveNote', 'result:' + id, JSON.stringify(memo ? { r, memo } : { r })).then(a => {
+    gotActions(a); REP.id = REP.r = ''; delete DRAFTS['n:res:' + id]; render(); drawMorning();
+    toast(!resSaid(id) ? '保存できませんでした。もう一度お試しください' : r === 'wait' ? '2週間後に、改めてお伺いします' : '結果を記録しました');
+  }, () => { if (b) b.disabled = false; });
+}
+function drawHist() {
+  const H = hists(), st = x => { const s = resSaid(x.id); return s ? (s.r === 'wait' || s.r === 'next' ? 'pending' : s.r) : x.outcome || 'pending'; };
+  const kinds = [...new Set(H.map(x => x.kind))], X = H.filter(x => !RE.kind || x.kind === RE.kind), n = k => X.filter(x => k.includes(st(x))).length;
+  $('reCnt').innerHTML = [['通過・受賞', ['passed']], ['不合格', ['rejected']], ['結果待ち', ['pending']], ['辞退など', ['withdrawn', 'no_response']]].map(k => '<div><b>' + n(k[1]) + '</b>' + k[0] + '</div>').join('');
+  $('reKind').innerHTML = kinds.length < 2 ? '' : [''].concat(kinds).map(k => '<button data-of="res:' + esc(k) + '" aria-pressed="' + (RE.kind === k) + '">' + esc(k || 'すべて') + '</button>').join('');
+  const A = resAsk().filter(x => !RE.kind || x.kind === RE.kind);
+  $('reAsk').innerHTML = A.length ? '<h2>結果を教えてください<span>' + A.length + '件</span></h2><div class="item" style="padding:2px 16px">' + A.map(askHtml).join('') + '</div>' : '';
+  $('reN').textContent = nKen(X.length);
+  $('hist').innerHTML = !X.length ? '<div class="empty">応募の記録はまだありません。</div>' : some('f:hist2', X.map(x => { const s = resSaid(x.id), k = st(x), day = x.last || x.date;
+    return '<li class="r"><details data-keep="h:' + esc(x.id) + '"' + (KEEP.has('h:' + x.id) ? ' open' : '') + '><summary><span class="t">' + esc(x.org) + '<small>' + esc([x.kind, x.title === x.org ? '' : x.title].filter(Boolean).join('・')) + '</small></span>' +
+      '<span class="d"><span class="rs ' + esc(k) + '">' + esc(s ? (s.r === 'passed' && s.memo) || resName(s.r) : x.result) + '</span>' + (day ? '<small style="display:block;text-align:right;font-weight:400;color:var(--sub)">' + short(day) + '</small>' : '') + '</span></summary><div class="b">' +
+      (s ? '<div class="st okc">保存済み。翌朝、記録に反映します</div>' : '') +
+      '<div class="why">' + esc(x.date ? md(x.date) + ' 応募' : '応募日の記録なし') + (x.on ? '・' + short(x.on) + ' 発表予定' : '') + '</div>' +
+      (x.reason ? '<div class="why">理由：' + esc(x.reason) + '</div>' : '') +
       ((x.stages || []).length ? '<ul class="plain">' + x.stages.map(t => '<li><span>' + esc(t) + '</span></li>').join('') + '</ul>' : '') +
       (x.proof ? '<div class="why">送信の確認：' + esc(x.proof) + '</div>' : '') +
       ((x.fields || []).length ? x.fields.map(f => '<div class="fl">' + esc(f.label) + '</div><div class="es">' + esc(f.value) + '</div>').join('') : '<div class="why">送った文章の控えはありません</div>') +
-      (safeUrl(x.url) ? '<div class="tags">' + link(x.url, '募集ページ') + '</div>' : '') })), 10);
+      (safeUrl(x.url) ? '<div class="tags">' + link(x.url, '募集ページ') + '</div>' : '') +
+      (A.includes(x) ? '' : '<details data-keep="hr:' + esc(x.id) + '"' + (KEEP.has('hr:' + x.id) ? ' open' : '') + '><summary>結果を書き直す</summary>' + askHtml(x) + '</details>') + '</div></details></li>'; }), 15);
+  COUNT.res = resAsk().length;
 }
 
 // 残っている作業の「済」。このページ（today）を作った後に押したものだけ済とみなす。
@@ -685,34 +804,36 @@ function loopRow(x, extra, check) {
     body: (from ? '<div class="why">' + esc(from) + (x.basis === 'inferred' ? '（Claudeの推測を含みます）' : '') + '</div>' : '') + (extra || '') });
 }
 // ---------- 募集（提案） ----------
-const OF_KIND = [['all', 'すべて'], ['bizcon', 'ビジコン'], ['hackathon', 'ハッカソン'], ['program', 'プログラム'], ['intern', 'インターン']];
+const OF_KIND = [['all', 'すべて'], ['bizcon', 'ビジコン'], ['program', '海外・研修'], ['hackathon', 'ハッカソン'], ['intern', 'インターン'], ['essay', '懸賞']];
 const OF_NOW = /^(通年|受付中)$/;   // 締切が無く、いま出せるもの
-const OF = { kind: 'all', sort: 'score' };
+const OF = { kind: 'all', sort: 'score', view: 'shelf', open: '', copied: '', month: '', day: '' };
 const OF_PART = [['prestige', '格', 30], ['ev', '期待値', 20], ['fit', '合い方', 20], ['next', 'その先', 15], ['chance', '通りやすさ', 15]];
 const ofYen = n => n >= 10000 ? (Math.round(n / 1000) / 10) + '万円' : Number(n || 0).toLocaleString('ja-JP') + '円';
 const daysTo = d => Math.round((Date.parse(d) - Date.parse(jstToday())) / 86400000);
+const kindName = k => (OF_KIND.find(x => x[0] === k) || ['', ''])[1];
+const dot = k => '<i class="dot" style="--k:var(--k-' + esc(k) + ')"></i>';
 // 押したもの。want 気になる、pass 見送る、did 応募した。次の朝、表に写る
-const ofState = x => todoState('did:' + x.id) === 'done' ? 'did' : todoState('pass:' + x.id) === 'done' ? 'pass' : x.want || todoState('want:' + x.id) === 'done' ? 'want' : '';
-function offerRow(x) {
-  const s = x.score, st = ofState(x), n = x.deadline ? daysTo(x.deadline) : null;
-  const kind = (OF_KIND.find(k => k[0] === x.kind) || ['', ''])[1];
-  const press = (k, on, a, b, cls) => '<button class="' + cls + '" data-todo="' + esc(k + ':' + x.id) + '" data-st="' + (on ? 'undo' : 'done') + '">' + (on ? b : a) + '</button>';
-  const fact = (k, v) => v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : '';
-  const right = x.deadline ? short(x.deadline) + '<small>' + (n > 0 ? 'あと' + n + '日' : '今日まで') + '</small>'
-    : OF_NOW.test(x.opens) ? '受付中<small>' + (x.opens === '通年' ? '通年' : '締切は公式で') + '</small>' : x.opens ? esc(String(x.opens).replace(/^(\d{4})-0?(\d+).*$/, '$1年$2月')) + '<small>ごろ開始</small>' : '時期未定';
-  return '<li class="r"><details data-keep="of:' + esc(x.id) + '"' + (KEEP.has('of:' + x.id) ? ' open' : '') + '><summary>' +
-    '<span class="rk ' + esc(s ? s.rank : '') + '">' + esc(s ? s.rank : '―') + (s ? '<small>' + esc(s.total) + '点</small>' : '') + '</span>' +
-    '<span class="t">' + (x.fresh && !OF.flood ? '<span class="new">新着</span>' : '') + esc(x.title) + '<small>' + esc([kind, x.reward].filter(Boolean).join('・')) + '</small></span>' +
-    '<span class="d' + (n != null && n <= 7 ? ' near' : '') + '">' + right + '</span></summary><div class="b">' +
-    '<div>' + esc(x.summary) + '</div>' + (x.fit ? '<div class="why">おすすめの理由：' + esc(x.fit) + '</div>' : '') +
-    '<dl class="fx">' + fact('主催', x.org) + fact('賞・支給', x.reward) + fact('対象', x.who) + fact('提出物', x.needs) + fact('日程', x.schedule) + fact('締切', x.deadline_text) + fact('その先', x.path) + fact('ご注意', x.caution) + '</dl>' +
-    (s ? '<div class="fl">おすすめ度 ' + esc(s.total) + '点</div><div class="pt">' + OF_PART.map(p => '<span>' + p[1] + '</span><i style="--p:' + Math.round((s.points[p[0]] || 0) / p[2] * 100) + '%"></i><span>' + esc(s.points[p[0]]) + '/' + p[2] + '</span>').join('') + '</div>' +
-      '<div class="why">通過率 ' + (Math.round(s.p * 1000) / 10) + '%' + (s.guess ? '（推定）' : '（公表値）') + ' × ' + ofYen(s.value) + ' ＝ 期待値 ' + ofYen(s.ev) + '。準備の目安は' + esc(s.hours) + '時間</div>' : '') +
-    (x.checked ? '<div class="why">確認：' + esc(x.checked) + '</div>' : '') +
-    '<div class="row">' + (st === 'want' ? press('did', false, '応募した', '', 'main') : press('want', false, '気になる', '', 'main')) + press('pass', false, '見送る', '', '') + '</div>' +
-    '<div class="row">' + link(x.url, '公式ページを開く', 'align-self:center') + (st === 'want' ? '' : press('did', false, '応募済みにする', '', 'small')) +
-      (st === 'want' && !x.want ? press('want', true, '', '「気になる」から外す', 'small') : '') + '</div></div></details></li>';
+const ofState = x => x.ap ? '' : todoState('did:' + x.id) === 'done' ? 'did' : todoState('pass:' + x.id) === 'done' ? 'pass' : x.want || todoState('want:' + x.id) === 'done' ? 'want' : '';
+const offers = () => { const T = (S.today || {}).offers; return (Array.isArray(T) ? T : []).filter(x => x && x.id); };
+// 自動で応募する懸賞（応募と懸賞の画面にあるもの）を、募集と同じ形にする。押すとその画面へ移る
+const prizes = () => ((S.today || {}).approvals || []).filter(a => a && a.batch === true && apState(a) !== 'ng').map(a => {
+  const m = String(a.summary || '').match(/([\d,.]+)(万)?円(分|相当)?/);
+  return { id: a.id, ap: true, kind: 'essay', title: String(a.title || '').replace(/^【[^】]*】\s*/, ''), org: a.org, prize: m ? m[0] : '賞品', yen: m ? Number(m[1].replace(/,/g, '')) * (m[2] ? 10000 : 1) : 0, deadline: a.deadline, said: apState(a) ? '承認済' : '確認待' };
+});
+const pt = x => x.score ? x.score.total : -1;
+const dueKey = x => x.deadline || x.opens || '9999';
+const ofMoney = x => x.prize || (x.kind === 'intern' ? '経験' : '―');
+const dueText = x => x.deadline ? short(x.deadline) : OF_NOW.test(x.opens) ? '通年' : /^\d{4}-\d{2}/.test(x.opens || '') ? (x.opens.slice(0, 4) === jstToday().slice(0, 4) || daysTo(x.opens.slice(0, 7) + '-01') < 330 ? '' : x.opens.slice(2, 4) + '年') + Number(x.opens.slice(5, 7)) + '月' : '未定';
+const isNear = x => x.deadline && daysTo(x.deadline) <= 7;
+const SORT = { score: (a, b) => pt(b) - pt(a) || (dueKey(a) < dueKey(b) ? -1 : 1), yen: (a, b) => (b.yen || 0) - (a.yen || 0) || pt(b) - pt(a), due: (a, b) => dueKey(a) < dueKey(b) ? -1 : dueKey(a) > dueKey(b) ? 1 : pt(b) - pt(a) };
+const lineHtml = x => '<button class="l" data-ofopen="' + esc(x.id) + '"><span class="n">' + dot(x.kind) + '<span>' + (x.fresh && !OF.flood ? '<span class="new">新着</span>' : '') + esc(x.title) + '</span></span>' +
+  '<span class="m' + (x.yen ? '' : ' w') + '">' + esc(ofMoney(x)) + '</span><span' + (isNear(x) ? ' class="near"' : '') + '>' + esc(dueText(x)) + '</span><span class="p">' + esc(x.ap ? x.said : x.score ? x.score.rank + ' ' + x.score.total : '―') + '</span></button>';
+function tableHtml(key, X, n) {
+  const rows = X.sort(SORT[OF.sort]).map(lineHtml), head = '<div class="h"><span>募集</span>' + [['yen', 'もらえる額'], ['due', '締切'], ['score', '点']].map(k => '<button data-of="sort:' + k[0] + '" aria-pressed="' + (OF.sort === k[0]) + '">' + k[1] + (OF.sort === k[0] ? (k[0] === 'due' ? ' ▲' : ' ▼') : '') + '</button>').join('') + '</div>';
+  return '<div class="tb">' + head + rows.slice(0, n).join('') + '</div>' + (rows.length > n ? '<details class="fold" data-keep="' + key + '"' + (KEEP.has(key) ? ' open' : '') + '><summary>残り' + (rows.length - n) + '件</summary><div class="tb">' + rows.slice(n).join('') + '</div></details>' : '');
 }
+const cardHtml = x => '<button data-ofopen="' + esc(x.id) + '"><span class="tag" style="--k:var(--k-' + esc(x.kind) + ')">' + esc(kindName(x.kind)) + '</span><span class="n">' + esc(x.title) + '</span><span class="m">' + esc(ofMoney(x)) + '</span><span class="e' + (isNear(x) ? ' near' : '') + '">' +
+  (x.deadline ? '締切 ' + short(x.deadline) + (isNear(x) ? (daysTo(x.deadline) > 0 ? '（あと' + daysTo(x.deadline) + '日）' : '（今日まで）') : '') : OF_NOW.test(x.opens) ? '通年で受付' : dueText(x) === '未定' ? '時期未定' : dueText(x) + 'ごろ開始') + (x.ap ? '・' + (x.said === '承認済' ? '承認済み' : '確認待ち') : x.score ? '・' + esc(x.score.rank + ' ' + x.score.total + '点') : '') + '</span></button>';
 // おすすめの道筋（state/route.toml）
 function drawRoute(R) {
   const steps = R && R.steps || [];
@@ -722,37 +843,180 @@ function drawRoute(R) {
       (s.items || []).map(i => '<div class="why">' + esc(i.rank || '―') + '　' + esc(i.title) + (i.status === 'applied' ? '（応募済み）' : i.status === 'closed' ? '（終了）' : i.status === 'skipped' ? '（見送り）' : '') + '</div>').join('') + '</li>').join('') + '</ol></details></div>';
 }
 function drawOffers() {
-  const T = (S.today || {}).offers, all = (Array.isArray(T) ? T : []).filter(x => x && x.id);
+  const T = (S.today || {}).offers, all = offers();
   $('ofErr').hidden = !(T && T.error); $('ofErr').textContent = T && T.error || '';
   OF.flood = all.filter(x => x.fresh).length > 30;   // まとめて入れた日は「新着」を付けない
-  const live = all.filter(x => !/^(did|pass)$/.test(ofState(x)));
+  const mine = all.filter(x => !/^(did|pass)$/.test(ofState(x))), live = mine.concat(prizes());
   $('ofKind').innerHTML = OF_KIND.map(k => { const n = k[0] === 'all' ? live.length : live.filter(x => x.kind === k[0]).length;
-    return n || k[0] === 'all' ? '<button data-of="kind:' + k[0] + '" aria-pressed="' + (OF.kind === k[0]) + '">' + k[1] + ' ' + n + '</button>' : ''; }).join('');
-  $('ofSort').innerHTML = [['score', 'おすすめ順'], ['due', '締切順'], ['month', '月ごと']].map(k => '<button data-of="sort:' + k[0] + '" aria-pressed="' + (OF.sort === k[0]) + '">' + k[1] + '</button>').join('');
-  const due = x => x.deadline || x.opens || '9999', pt = x => x.score ? x.score.total : -1;
-  const X = live.filter(x => OF.kind === 'all' || x.kind === OF.kind)
-    .sort((a, b) => (OF.sort === 'score' ? pt(b) - pt(a) : 0) || (due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : pt(b) - pt(a)));
-  const want = X.filter(x => ofState(x) === 'want'), rest = X.filter(x => ofState(x) !== 'want');
-  // 月ごと：締切か、募集が始まる見込みの月でまとめる
-  const byMonth = OF.sort === 'month', months = {};
-  if (byMonth) rest.forEach(x => { const m = OF_NOW.test(x.opens) && !x.deadline ? '0' : String(x.deadline || x.opens || '').slice(0, 7); (months[m] = months[m] || []).push(x); });
-  $('ofMonth').hidden = !byMonth; $('ofOpenW').hidden = byMonth;
-  $('ofMonth').innerHTML = Object.keys(months).sort((a, b) => (a || '9') < (b || '9') ? -1 : 1).map(m => '<h2>' + (m === '0' ? '通年' : m ? esc(m.slice(0, 4) + '年' + Number(m.slice(5)) + '月') : '時期未定') + '<span>' + nKen(months[m].length) + '</span></h2>' +
-    some('f:ofm' + m, months[m].sort((a, b) => pt(b) - pt(a)).map(offerRow), 6)).join('');
+    return n || k[0] === 'all' ? '<button data-of="kind:' + k[0] + '" aria-pressed="' + (OF.kind === k[0]) + '">' + (k[0] === 'all' ? '' : dot(k[0])) + k[1] + ' ' + n + '</button>' : ''; }).join('');
+  $('ofView').innerHTML = [['shelf', '棚で見る'], ['table', '表で見る']].map(k => '<button data-of="view:' + k[0] + '" aria-pressed="' + (OF.view === k[0]) + '">' + k[1] + '</button>').join('');
+  const X = live.filter(x => OF.kind === 'all' || x.kind === OF.kind), want = X.filter(x => ofState(x) === 'want');
+  const far = x => !x.deadline && /^\d{4}-/.test(x.opens) && daysTo(x.opens.slice(0, 7) + '-01') > 365;
+  const open = X.filter(x => x.deadline || OF_NOW.test(x.opens)), late = X.filter(far), soon = X.filter(x => !open.includes(x) && !late.includes(x));
+  const sec = (t, xs, h) => xs.length ? '<h2>' + t + '<span>' + nKen(xs.length) + '</span></h2>' + h : '';
+  if (OF.view === 'table') {
+    const w = x => !want.includes(x);
+    $('ofList').innerHTML = sec('気になる', want, tableHtml('f:ofw', want.slice(), 20)) + (open.length ? '' : '<div class="empty">いま応募できる募集はありません。</div>') +
+      sec('いま応募できる', open.filter(w), tableHtml('f:ofo', open.filter(w), 20)) + sec('これから募集が始まる', soon.filter(w), tableHtml('f:ofs', soon.filter(w), 8)) + sec('1年より先の目標', late.filter(w), tableHtml('f:off', late.filter(w), 5));
+  } else {
+    const row = (t, xs, sort, go) => xs.length ? '<div class="sh"><h2>' + t + '</h2><button class="linkbtn" data-of="' + (go || 'all:' + sort) + '">すべて見る</button></div><div class="shelf">' + xs.sort(SORT[sort]).slice(0, 12).map(cardHtml).join('') + '</div>' : '';
+    const own = open.filter(x => !x.ap);
+    $('ofList').innerHTML = row('気になる', want.slice(), 'due') + row('おすすめ度が高い', own.slice(), 'score') + row('締切が近い', own.filter(x => x.deadline && daysTo(x.deadline) <= 21), 'due') + row('賞金が大きい', own.filter(x => x.yen && /^(bizcon|hackathon)$/.test(x.kind)), 'yen') +
+      row('海外・支給あり', own.filter(x => x.kind === 'program' && x.prize && x.prize !== '参加無料'), 'score', 'pick:program') + row('自動で応募する懸賞', open.filter(x => x.ap), 'due', 'go:apply') + row('これから募集が始まる', soon.slice(), 'score') + (X.length ? '' : '<div class="empty">募集はありません。</div>');
+  }
   drawRoute((S.today || {}).route);
-  const far = x => !x.deadline && /^\d{4}-/.test(x.opens) && daysTo(x.opens + '-01') > 365;
-  const open = rest.filter(x => x.deadline || OF_NOW.test(x.opens)), late = rest.filter(far), soon = rest.filter(x => !open.includes(x) && !late.includes(x));
-  $('ofFarW').hidden = byMonth || !late.length; $('ofFarN').textContent = nKen(late.length); $('ofFar').innerHTML = some('f:off', late.map(offerRow), 5);
-  $('ofWantW').hidden = !want.length; $('ofWantN').textContent = nKen(want.length); $('ofWant').innerHTML = want.map(offerRow).join('');
-  $('ofOpenN').textContent = nKen(open.length);
-  $('ofOpen').innerHTML = open.length ? some('f:ofo', open.map(offerRow), 12) : '<div class="empty">いま応募できる募集はありません。</div>';
-  $('ofSoonW').hidden = byMonth || !soon.length; $('ofSoonN').textContent = nKen(soon.length); $('ofSoon').innerHTML = some('f:ofs', soon.map(offerRow), 8);
   const done = all.filter(x => /^(did|pass)$/.test(ofState(x)));
   $('ofDone').innerHTML = done.length ? '<h2>本日ご回答いただいたもの</h2><ul class="plain" style="background:var(--card);border-radius:16px;padding:3px 16px">' + done.map(x => { const k = ofState(x);
-    return '<li><span class="done">' + esc(x.title) + '<br><small>' + (k === 'did' ? '応募済み。翌朝、応募の履歴に入ります' : '見送り') + '</small></span><button class="small" data-todo="' + esc(k + ':' + x.id) + '" data-st="undo">戻す</button></li>'; }).join('') + '</ul>' : '';
+    return '<li><span class="done">' + esc(x.title) + '<br><small>' + (k === 'did' ? '応募済み。翌朝、「実績」の「結果」に入ります' : '見送り') + '</small></span><button class="small" data-todo="' + esc(k + ':' + x.id) + '" data-st="undo">戻す</button></li>'; }).join('') + '</ul>' : '';
   // 札の数字：おすすめ度 S か A で、2週間以内に締め切られ、まだ決めていないもの
-  COUNT.offer = live.filter(x => x.score && /^[SA]$/.test(x.score.rank) && x.deadline && daysTo(x.deadline) <= 14 && !ofState(x)).length || null;
+  COUNT.offer = mine.filter(x => x.score && /^[SA]$/.test(x.score.rank) && x.deadline && daysTo(x.deadline) <= 14 && !ofState(x)).length;
+  drawOffer(); drawCal();
 }
+const points = (...a) => a.filter(Boolean).flatMap(s => String(s).split('。')).map(s => s.trim()).filter(Boolean);
+const exps = () => { const E = (S.today || {}).exps; return (Array.isArray(E) ? E : []).filter(x => x && x.id); };
+const useOf = x => (Array.isArray(x.use) ? x.use : []).map(u => ({ e: exps().find(y => y.id === u[0]), t: u[1] })).filter(u => u.e);
+// 1件の中身。メリットとデメリットは、表にある文と数から作る
+function drawOffer() {
+  const x = OF.open ? offers().find(y => y.id === OF.open) : null, box = $('ofPop');
+  box.hidden = !x;
+  if (!x) { box.innerHTML = ''; return; }
+  const s = x.score, st = ofState(x), pct = s ? Math.round(s.p * 1000) / 10 + '%' : '';
+  const plus = points(x.fit, x.path); if (s && !s.guess) plus.push('通過率が公表されている（' + pct + '）');
+  const minus = points(x.caution); if (s) { minus.push('準備に約' + s.hours + '時間かかる'); if (s.p <= .05) minus.push('通過率は' + pct + (s.guess ? '（推定）' : '') + 'と低い'); }
+  const li = a => a.map(v => '<li>' + esc(v) + '</li>').join(''), fact = (k, v) => v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : '';
+  const press = (k, on, a, cls) => '<button' + (cls ? ' class="' + cls + '"' : '') + ' data-todo="' + esc(k + ':' + x.id) + '" data-st="' + (on ? 'undo' : 'done') + '">' + a + '</button>';
+  box.innerHTML = '<div class="bar"><div><button data-of="close:1">‹ 戻る</button><b>' + esc(x.title) + '</b></div></div><div class="bd">' +
+    '<div class="item big3"><div><small>' + esc(kindName(x.kind)) + '</small><b>' + esc(ofMoney(x)) + '</b></div><div><small>' + (x.deadline ? '締切' : '時期') + '</small><b' + (isNear(x) ? ' style="color:var(--ng)"' : '') + '>' + esc(dueText(x)) + '</b></div><div><small>点</small><b style="color:var(--hue)">' + esc(s ? s.rank + ' ' + s.total : '―') + '</b></div></div>' +
+    '<div class="item"><div>' + esc(x.summary) + '</div>' + (plus.length ? '<div class="hd g" style="margin-top:12px">メリット</div><ul class="pm plus">' + li(plus) + '</ul>' : '') + (minus.length ? '<div class="hd b">デメリット</div><ul class="pm minus">' + li(minus) + '</ul>' : '') + '</div>' +
+    (useOf(x).length ? '<div class="item"><div class="hd">この応募で使う実績</div>' + useOf(x).map(u => '<div style="margin-top:10px"><b>' + esc(u.e.title) + '</b><div class="why" style="margin:0">' + esc((u.e.how || {})[u.t] || '') + '</div></div>').join('') + '</div>' : '') +
+    '<button class="main" style="width:100%" data-prompt="' + esc(x.id) + '">Claudeで書類づくりを始める</button>' +
+    (OF.copied === x.id ? '<div class="note"><b>指示文をコピーしました。</b>\nClaudeを開き、貼り付けて送ってください。<div class="row">' + link('https://claude.ai/new', 'Claudeを開く', 'font-weight:700') + '</div></div>' : '<div class="why" style="margin:8px 0 0">公式リンク、条件、使う実績、書き方の決まりを入れた指示文をコピーします。</div>') +
+    '<details data-keep="of:p"' + (KEEP.has('of:p') ? ' open' : '') + '><summary>指示文を見る</summary><textarea class="copy" readonly data-copy="of:prompt">' + esc(promptOf(x)) + '</textarea></details>' +
+    '<div class="row">' + (st === 'want' ? press('did', false, '応募した', 'main') + (x.want ? '' : press('want', true, '「気になる」から外す')) : press('want', false, '気になる') + press('did', false, '応募した')) + press('pass', false, '見送る') + '</div>' +
+    '<div class="item" style="margin-top:14px"><dl class="fx" style="margin:0">' + fact('主催', x.org) + fact('賞・支給', x.reward) + fact('対象', x.who) + fact('提出物', x.needs) + fact('日程', x.schedule) + fact('締切', x.deadline_text) + fact('結果発表', x.result_on ? md(x.result_on) : '') + fact('確認', x.checked) + '</dl><div class="tags">' + link(x.url, '公式ページを開く') + '</div></div>' +
+    (s ? '<div class="item"><div class="hd">点の内訳</div><div class="pt">' + OF_PART.map(p => '<span>' + p[1] + '</span><i style="--p:' + Math.round((s.points[p[0]] || 0) / p[2] * 100) + '%"></i><span>' + esc(s.points[p[0]]) + '/' + p[2] + '</span>').join('') + '</div>' +
+      '<div class="why">通過率 ' + pct + (s.guess ? '（推定）' : '（公表値）') + ' × ' + ofYen(s.value) + ' ＝ 期待値 ' + ofYen(s.ev) + '</div></div>' : '') + '</div>';
+}
+// Claude に渡す指示文。書き方の決まりは profile/rules.md と同じ。氏名や連絡先は入れない
+function promptOf(x) {
+  const f = (k, v) => v ? '- ' + k + '：' + v + '\n' : '';
+  return '次の募集に出す書類を、一緒に完成させてください。\n\n# 募集\n' + f('名前', x.title) + f('主催', x.org) + f('公式ページ', x.url) + f('内容', x.summary) + f('賞・支給', x.reward) + f('対象', x.who) + f('提出物', x.needs) + f('日程', x.schedule) + f('締切', x.deadline_text || x.deadline) + f('注意', x.caution) +
+    '\n# 使う実績（事実。ここに無い数字や肩書きは足さない）\n' + (useOf(x).map(u => { const e = u.e; return '## ' + e.title + '\n' + f('時期', e.period) + f('役割', e.role) + f('内容', e.summary) + (e.points || []).map(p => f('結果', p)).join('') + f('学んだこと', e.learned) + f('この募集での使い方', (e.how || {})[u.t]) + f('書くときの注意', e.caution); }).join('\n') || '合うものがまだありません。使う経験を私に聞いてください。\n') +
+    '\n# 進め方\n1. 公式ページを開き、締切、対象、設問、字数、生成AIの利用の決まりを確かめる。上の内容と違うときは、公式を正しいものとして私に知らせる。生成AIの利用が禁じられていたら、書かずに止まって知らせる。\n2. 足りない事実は、推測で埋めず、まとめて私に質問する。\n3. 設問ごとに、字数に合わせた下書きを出す。そのまま出せる完成形にする。\n4. 最後に、出す前に私が確かめることを短く並べる。\n' +
+    '\n# 書き方の決まり\n- 観察、原因の分析、根拠、展望の順に書く。比喩や余韻で押す文体は使わない。\n- 「プログラミングができる」「コードを書ける」とは書かない。開発は、要件を決めて生成AIに作らせる形。\n- 事実、日付、点数を作らない。分からないところは空けて質問する。\n- 氏名、連絡先、第三者の名前は書かず、欄だけ残す。\n- masao-os のフォルダを読める場合は、先に CLAUDE.md と profile/ を読む。\n';
+}
+// ---------- 募集の締切のカレンダー ----------
+const CX = { off: new Set() };
+function calItems() {
+  const I = offers().filter(x => x.deadline && !/^(did|pass)$/.test(ofState(x))).concat(prizes().filter(x => x.deadline)).map(x => ({ d: x.deadline, k: x.kind, x }));
+  return I.concat(hists().filter(h => h.on).map(h => ({ d: h.on, k: 'res', x: { id: h.id, res: true, title: h.org, kind: 'res', prize: '結果発表' } })));
+}
+function drawCal() {
+  const I = calItems(), K = OF_KIND.slice(1).concat([['res', '結果発表']]).filter(k => I.some(i => i.k === k[0]));
+  $('cxKind').innerHTML = '<button data-of="cal:all" aria-pressed="' + !CX.off.size + '">すべて</button>' + K.map(k => '<button data-of="cal:' + k[0] + '" aria-pressed="' + (CX.off.size > 0 && !CX.off.has(k[0])) + '">' + dot(k[0]) + k[1] + '</button>').join('');
+  const X = I.filter(i => !CX.off.has(i.k)), today = jstToday();
+  if (!OF.day) { const n = X.map(i => i.d).filter(d => d >= today).sort()[0]; OF.day = n || today; }
+  if (!OF.month) OF.month = OF.day.slice(0, 7);
+  const m = OF.month, y = +m.slice(0, 4), mm = +m.slice(5), first = new Date(Date.UTC(y, mm - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, mm, 0)).getUTCDate();
+  $('cxMonth').textContent = y + '年' + mm + '月';
+  let h = wd.map(w => '<i>' + w + '</i>').join('') + '<span></span>'.repeat(first);
+  for (let d = 1; d <= last; d++) {
+    const key = m + '-' + String(d).padStart(2, '0'), g = X.filter(i => i.d === key), ks = g.map(i => i.k).sort();
+    h += '<button data-of="day:' + key + '"' + (g.length || key === today ? ' class="' + (g.length ? 'has' : '') + (key === today ? ' now' : '') + '"' : '') + ' aria-pressed="' + (OF.day === key) + '" aria-label="' + mm + '月' + d + '日 ' + g.length + '件">' + d + '<span class="ds">' + ks.slice(0, 3).map(dot).join('') + '</span></button>';
+  }
+  $('cxGrid').innerHTML = h;
+  const G = X.filter(i => i.d === OF.day).map(i => i.x), line = x => '<li><button class="linkbtn" style="text-align:left;text-decoration:none;color:var(--ink);flex:1;min-width:0;display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;align-items:baseline;font-size:15px" data-ofopen="' + esc(x.id) + '">' + dot(x.kind) + '<span><b>' + esc(x.title) + '</b><br><small style="color:var(--sub)">' + esc(x.res ? '結果が発表される日' : x.ap ? (x.said === '承認済' ? '承認済み。自動で応募します' : '確認待ち') : 'ご自身で応募' + (x.score ? '・' + x.score.rank + ' ' + x.score.total + '点' : '')) + '</small></span></button><b style="flex:0 1 auto;text-align:right;font-size:14px">' + esc(ofMoney(x)) + '</b></li>';
+  $('cxDay').innerHTML = OF.day.slice(0, 7) !== m ? '' : '<h2>' + md(OF.day) + 'の締切<span>' + nKen(G.length) + '</span></h2><div class="item" style="padding:3px 16px"><ul class="plain">' + (G.length ? G.map(line).join('') : '<li class="empty">この日の締切はありません。</li>') + '</ul></div>';
+  const O = offers().filter(x => !x.deadline && String(x.opens || '').slice(0, 7) === m && !CX.off.has(x.kind) && !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
+  $('cxOpen').innerHTML = O.length ? '<h2>この月に募集が始まる見込み<span>' + O.length + '件</span></h2>' + tableHtml('f:cxo', O, 6) : '';
+}
+function ofPress(k, v) {
+  if (k === 'close') { OF.open = OF.copied = ''; drawOffer(); return; }
+  if (k === 'go') { showTab(v); return; }
+  if (k === 'res') { RE.kind = v; drawHist(); return; }
+  if (k === 'exp') { EX.kind = v; drawExps(); return; }
+  if (k === 'month') { const d = new Date(Date.UTC(+OF.month.slice(0, 4), +OF.month.slice(5) - 1 + Number(v), 1)); OF.month = d.toISOString().slice(0, 7); drawCal(); return; }
+  if (k === 'day') { OF.day = v; drawCal(); return; }
+  // 1つ押すとその種類だけ、続けて押すと足していく。全部外れたら「すべて」に戻す
+  if (k === 'cal') { const K = OF_KIND.slice(1).map(x => x[0]).concat('res'); if (v === 'all') CX.off.clear(); else if (!CX.off.size) CX.off = new Set(K.filter(x => x !== v)); else { if (CX.off.has(v)) CX.off.delete(v); else CX.off.add(v); if (K.every(x => CX.off.has(x))) CX.off.clear(); } OF.day = ''; const mo = OF.month; drawCal(); OF.month = mo; drawCal(); return; }
+  if (k === 'all') { OF.view = 'table'; OF.sort = v; } else if (k === 'pick') { OF.view = 'table'; OF.kind = v; } else OF[k] = v;
+  drawOffers();
+  if ((k === 'all' || k === 'pick') && typeof scrollTo === 'function') scrollTo(0, 0);
+}
+// ---------- 実績（ガクチカ。scripts/gakuchika.py の page） ----------
+const EX = { kind: '' };
+function drawExps() {
+  const T = (S.today || {}).exps, E = exps(), themes = [...new Set(E.flatMap(e => e.themes || []))].filter(t => E.filter(e => (e.themes || []).includes(t)).length > 1);
+  $('exErr').hidden = !(T && T.error); $('exErr').textContent = T && T.error || '';
+  $('exKind').innerHTML = [''].concat(themes).map(k => '<button data-of="exp:' + esc(k) + '" aria-pressed="' + (EX.kind === k) + '">' + esc(k || 'すべて ' + E.length) + '</button>').join('');
+  const live = offers().filter(x => !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
+  const rows = E.filter(e => !EX.kind || (e.themes || []).includes(EX.kind)).map(e => {
+    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = S.actions.notes && S.actions.notes[key] ? S.actions.notes[key].text : '', v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, G = e.gaps || [];
+    return { minor: e.minor, h: '<div class="item ex"><div class="ttl"><span>' + esc(e.title) + '</span><small' + (G.length ? ' class="add">足すと強くなる' : '>そのまま使える') + '</small></div><div class="why" style="margin:2px 0 6px">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div><div>' + esc(e.summary) + '</div>' +
+      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>数字と使い方' + (G.length ? '、足りないこと' + G.length + '件' : '') + '</summary>' +
+      ((e.points || []).length ? '<div class="fl">数字と結果</div><ul class="pm plus">' + e.points.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') + (e.learned ? '<div class="fl">学んだこと</div><div>' + esc(e.learned) + '</div>' : '') +
+      (Object.keys(e.how || {}).length ? '<div class="fl">テーマごとの使い方</div><dl class="fx" style="margin-top:6px">' + Object.keys(e.how).map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(e.how[k]) + '</dd>').join('') + '</dl>' : '') + (e.caution ? '<div class="fl">書くときの注意</div><div>' + esc(e.caution) + '</div>' : '') +
+      (G.length ? '<div class="fl">足りないこと</div><ul class="pm minus" style="margin-bottom:0">' + G.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+      '<textarea data-note="' + esc(key) + '" placeholder="足りないことの答えや、直したいところ" aria-label="' + esc(e.title) + 'に足すこと">' + esc(v) + '</textarea><div class="row"><button class="small" data-savenote="' + esc(key) + '">保存</button>' + (saved ? '<span class="st okc">保存済み。Claudeが次の朝に反映します</span>' : '') + '</div></details>' +
+      (fit.length ? '<div class="fits"><b>合う募集</b><div>' + fit.slice(0, 3).map(x => '<button data-ofopen="' + esc(x.id) + '">' + esc(x.title) + '</button>').join('') + (fit.length > 3 ? '<span class="why">ほか' + (fit.length - 3) + '件</span>' : '') + '</div></div>' : '') + '</div>' };
+  });
+  const small = rows.filter(r => r.minor), key = 'f:exs';
+  $('exs').innerHTML = E.length ? rows.filter(r => !r.minor).map(r => r.h).join('') + (small.length ? '<details class="fold" data-keep="' + key + '" style="margin-bottom:10px"' + (KEEP.has(key) ? ' open' : '') + '><summary>そのほかの活動 ' + small.length + '件</summary>' + small.map(r => r.h).join('') + '</details>' : '') : T && T.error ? '' : '<div class="empty">次の朝の更新から表示します。</div>';
+  const nw = DRAFTS['n:exp:new'] != null ? DRAFTS['n:exp:new'] : ((S.actions.notes || {})['exp:new'] || {}).text || '';
+  if ($('exNew').value !== nw) $('exNew').value = nw;
+}
+// ---------- 朝のお知らせ（前に開いてからの更新、結果の確認） ----------
+const K_MORN = 'today.morning';
+let MORN = null;   // { at, rows, ask } 出しているもの
+let mornSeen = null;   // 保存できない端末では、開いている間だけ覚える
+function snap() {
+  const o = {}; offers().forEach(x => { o[x.id] = x.deadline || ''; });
+  const h = {}; hists().forEach(x => { h[x.id] = x.result; });
+  return { at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
+}
+function keepSnap() { mornSeen = snap(); try { localStorage.setItem(K_MORN, JSON.stringify(mornSeen)); } catch (e) {} }
+function lastSnap() { let s = mornSeen; try { s = JSON.parse(localStorage.getItem(K_MORN)) || s; } catch (e) {} return s && s.o && s.h ? s : null; }
+// 何が変わったか。[件数, 題, 補足, 押したときの画面]
+function changes(p) {
+  if (!p) return [];
+  const O = offers().filter(x => !ofState(x)), names = xs => xs.slice(0, 2).map(x => x.title).join('、') + (xs.length > 2 ? ' ほか' : ''), out = [];
+  const add = (xs, t, sub, go) => { if (xs.length) out.push([xs.length, t, sub, go]); };
+  const nw = O.filter(x => !(x.id in p.o)), s = nw.filter(x => x.score && x.score.rank === 'S').length, ab = nw.filter(x => x.kind === 'program').length;
+  add(nw, '新しい募集', [s ? 'Sが' + s + '件' : '', ab ? '海外・研修が' + ab + '件' : ''].filter(Boolean).join('、') || names(nw), 'offer');
+  add(prizes().filter(x => x.said === '確認待' && !(p.a || []).includes(x.id)), '懸賞の確認待ち', '承認すると、次の土曜の夜に応募します', 'apply');
+  const near = offers().filter(x => !/^(did|pass)$/.test(ofState(x)) && isNear(x) && (ofState(x) === 'want' || (x.score && /^[SA]$/.test(x.score.rank))) && !(p.o[x.id] && Date.parse(p.o[x.id]) - Date.parse(p.day) <= 7 * 86400000));
+  add(near, '締切まで1週間', names(near), 'cal');
+  const mv = O.filter(x => p.o[x.id] && x.deadline && p.o[x.id] !== x.deadline); add(mv, '締切の変更', names(mv), 'cal');
+  const rs = hists().filter(x => x.id in p.h && p.h[x.id] !== x.result); add(rs, '結果の更新', rs.slice(0, 2).map(x => x.org + ' ' + x.result).join('、'), 'res');
+  const rp = ((S.replies || {}).items || []).filter(r => r && r.id && !r.stale && !(p.r || []).includes(r.id) && !todoState(r.id)); add(rp, '返信が必要なメール', rp.slice(0, 2).map(r => r.to_label || '').filter(Boolean).join('、'), 'reply');
+  return out;
+}
+const ASK_MAX = 3;   // 1度に聞く数。残りは「実績」の「結果」に並ぶ
+// 出すのは、今の中身が取れていて、まだ見せていない朝の分のときだけ。閉じると残高の小窓に続く
+function mornMaybe() {
+  drawMorning();
+  if (MORN) return true;
+  if (!fresh || POP || !(S.today || {}).generated_at) return false;
+  const p = lastSnap();
+  if (p && p.at === S.today.generated_at) return false;
+  const rows = changes(p), ask = resAsk();
+  if (!rows.length && !ask.length) { keepSnap(); return false; }
+  MORN = { rows, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
+  drawMorning();
+  return true;
+}
+function drawMorning() {
+  $('mnPop').hidden = !MORN;
+  if (!MORN) return;
+  const A = MORN.ask.map(id => hists().find(x => x.id === id)).filter(Boolean);
+  $('mnCard').innerHTML = '<div class="why" style="margin:0">' + esc(whenText(ts(S.today.generated_at), true)) + ' 更新</div><div style="font-size:20px;font-weight:700">' + (MORN.rows.length ? '前に開いてからの更新' : '結果を教えてください') + '</div>' +
+    MORN.rows.map(r => '<button class="up" data-morn="' + r[3] + '"><b>' + r[0] + '</b><span>' + r[1] + '<small>' + esc(r[2]) + '</small></span><i>›</i></button>').join('') +
+    (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果を教えてください</div>' : '') + '<div class="why">メールで分からなかったものだけをお伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
+      (MORN.more ? '<div class="why">ほか' + MORN.more + '件は「実績」の「結果」にあります。</div>' : '') : '') +
+    '<div class="row"><button class="main" data-morn="">確認しました</button></div>';
+}
+function closeMorning(go) { MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); if (go) showTab(go); balMaybe(); }
+
 // 長くなる欄は、最初の n 件だけ出して残りを畳む。開いた・閉じたは描き直しても変えない
 function some(key, rows, n, cls) {
   const wrap = xs => cls === null ? xs.join('') : '<ul class="rows">' + xs.join('') + '</ul>';
@@ -763,15 +1027,22 @@ const empty = t => '<li class="empty">' + t + '</li>';
 const nKen = n => (n ? n + '件' : '');
 
 function showTab(t) {
-  if (!TABS.some(x => x[0] === t)) return;
+  if (!VIEWS.includes(t)) return;
   TAB = t;
   $('main').dataset.tab = t;
   if (document.body) document.body.dataset.tab = t;
-  TABS.forEach(x => { $('L-' + x[0]).hidden = x[0] !== t; if (x[0] === t) { $('tabName').textContent = x[1]; $('tabSub').textContent = x[2]; } });
+  VIEWS.forEach(v => { $('L-' + v).hidden = v !== t; });
+  const g = TABS.find(x => x[3].some(v => v[0] === t));
+  $('tabName').textContent = g[1]; $('tabSub').textContent = g[2];
   drawTabs();
 }
 function drawTabs() {
-  $('tabs').innerHTML = TABS.map(x => '<button data-tab="' + x[0] + '" aria-pressed="' + (x[0] === TAB) + '"><b>' + (COUNT[x[0]] == null ? '' : COUNT[x[0]]) + '</b>' + x[1] + '</button>').join('');
+  const n = v => COUNT[v] || 0;
+  $('tabs').innerHTML = TABS.map(x => { const c = x[3].reduce((p, v) => p + n(v[0]), 0);
+    return '<button data-tab="' + x[0] + '" aria-pressed="' + x[3].some(v => v[0] === TAB) + '"><b>' + (c || '') + '</b>' + x[1] + '</button>'; }).join('');
+  const V = TABS.find(x => x[3].some(v => v[0] === TAB))[3];
+  $('segs').hidden = V.length < 2;
+  $('segs').innerHTML = V.length < 2 ? '' : V.map(v => '<button data-tab="' + v[0] + '" aria-pressed="' + (v[0] === TAB) + '">' + v[1] + (n(v[0]) ? '（' + n(v[0]) + '）' : '') + '</button>').join('');
 }
 
 function render() {
@@ -793,7 +1064,7 @@ function render() {
     : !av || av < API_VERSION
       ? '<div class="note">Google側の「マイボードの窓口」のコードが古い版です（窓口 ' + esc(av || '版なし') + '、この画面 ' + API_VERSION + '）。Claudeに「窓口が古い版」とお伝えください。</div>'
       : '<div class="note">この画面が古い版です（この画面 ' + API_VERSION + '、窓口 ' + esc(av) + '）。下の「最新の内容にする」を押してください。</div>';
-  $('note').innerHTML = stale + oldDay + oldVer + (T.note ? '<div class="note">' + esc(T.note) + '</div>' : '');
+  $('note').innerHTML = stale + oldDay + oldVer + (T.note ? '<div class="note day">' + esc(T.note) + '</div>' : '');
 
   // 今日：いま（3つまで。済んだら次が出る）
   const L = T.loops && typeof T.loops === 'object' ? T.loops : {};
@@ -853,7 +1124,7 @@ function render() {
     (a.warnings && a.warnings.length ? '<div class="why">ご注意：' + esc(a.warnings.join(' / ')) + '</div>' : '') + batchBody(a) +
     '<div class="row">' + link(a.url, '募集ページ', 'align-self:center') + '<button class="small" data-dec="ng" data-id="' + esc(a.id) + '">見送る</button></div></div>').join('');
   drawPick();
-  drawHist(T.history);
+  drawHist();
   // 送る仕組みが止まっている間は「送ります」と言わない
   const DLABEL = sendOn() ? { ok: '承認済み。次回の送信に含めます', ng: '見送り', queued: '承認済み。次回の送信に含めます' }
     : { ok: SEND_OFF, ng: '見送り', queued: SEND_OFF };
@@ -959,6 +1230,7 @@ function render() {
   }).join('') + '</li>').join('');
 
   drawOffers();
+  drawExps();
 
   // 予定：今日の分は「今日」と「予定」の両方に出す
   const E = T.events || [];
@@ -1030,7 +1302,7 @@ function render() {
   }
   drawTrack();
   drawTabs();
-  balMaybe();
+  if (!mornMaybe()) balMaybe();
 }
 
 // ---------- 時間と調子（毎日の集計。2026-12-30） ----------
@@ -1570,7 +1842,7 @@ async function checkVersion() {
 }
 
 // ---------- 月末の残高を聞く小窓 ----------
-// いつ聞くかは scripts/money.py の ask_month と同じ（月の最後の日はその月、1日〜7日は前の月）。
+// いつ聞くかは scripts/money.py の ask_month と同じ（1日〜7日に、前の月を聞く）。
 // 答えは notes の balance:<年-月> に JSON で保存し、朝の係が表に書く
 const BAL_UNTIL = 7, K_BAL = 'today.balLater';
 let balShown = '';   // 小窓に出している月
@@ -1578,7 +1850,6 @@ let balSkip = '';    // 「あとで」を押した日（保存できない端�
 function balMonth() {
   const [y, m, d] = jstToday().split('-').map(Number);
   const ym = (yy, mm) => yy + '-' + String(mm).padStart(2, '0');
-  if (d === new Date(Date.UTC(y, m, 0)).getUTCDate()) return ym(y, m);
   if (d <= BAL_UNTIL) return m === 1 ? ym(y - 1, 12) : ym(y, m - 1);
   return '';
 }
@@ -1628,7 +1899,9 @@ function balSave() {
   $('balSave').disabled = true;
   call('saveNote', balKey(ym), JSON.stringify({ items })).then(a => {
     gotActions(a); balClose(); render();
-    toast(balNote(ym) ? balName(ym) + 'の残高を保存しました' : '保存できませんでした。もう一度入力してください');
+    const A = balAccounts(), all = A.every(x => Number.isFinite(x.balance)) && !(balMoney().answered || []).includes(ym);   // 前の月との差は、前回の残高が全部あるときだけ出す
+    const sum = A.reduce((p, x) => p + (x.id in items ? items[x.id] : x.balance || 0), 0), was = A.reduce((p, x) => p + (x.balance || 0), 0);
+    toast(!balNote(ym) ? '保存できませんでした。もう一度入力してください' : balName(ym) + 'の残高を保存しました。合計 ' + yen(sum) + '円' + (all ? '（前回より' + (sum >= was ? '+' : '-') + yen(Math.abs(sum - was)) + '円）' : ''));
   }, () => { $('balSave').disabled = false; $('balMsg').hidden = false; $('balMsg').textContent = '保存できませんでした。通信できる場所で、もう一度お試しください'; });
 }
 
@@ -1696,13 +1969,27 @@ document.addEventListener('click', ev => {
   }
   if (!S) return;
   if (trackClick(b)) return;
-  if (b.dataset.of) { const i = b.dataset.of.indexOf(':'); OF[b.dataset.of.slice(0, i)] = b.dataset.of.slice(i + 1); drawOffers(); return; }
+  if (b.dataset.of) { const i = b.dataset.of.indexOf(':'); ofPress(b.dataset.of.slice(0, i), b.dataset.of.slice(i + 1)); return; }
+  if (b.dataset.ofopen) {
+    const id = b.dataset.ofopen;
+    if (offers().some(x => x.id === id)) { OF.open = id; OF.copied = ''; drawOffer(); $('ofPop').scrollTop = 0; }
+    else showTab(hists().some(x => x.id === id && x.on) ? 'res' : 'apply');
+    return;
+  }
+  if (b.dataset.prompt) {
+    const x = offers().find(y => y.id === b.dataset.prompt), ok = () => { OF.copied = x.id; drawOffer(); toast('指示文をコピーしました'); }, ng = () => { KEEP.add('of:p'); drawOffer(); toast('コピーできませんでした。「指示文を見る」から長押しでコピーしてください'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptOf(x)).then(ok, ng); else ng();
+    return;
+  }
+  if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r, b); return; } REP.id = id; REP.r = r; drawHist(); drawMorning(); return; }
+  if (b.dataset.ressave) { if (REP.id === b.dataset.ressave) saveResult(REP.id, REP.r, b); return; }
+  if (b.dataset.morn != null) { closeMorning(b.dataset.morn); return; }
   if (b.id === 'balOpen') { balOpen(balMonth()); return; }
   if (b.id === 'balSave') { balSave(); return; }
   if (b.id === 'balLater') {
     balSkip = jstToday();
     try { localStorage.setItem(K_BAL, balSkip); } catch (e) {}
-    balClose(); toast('明日、改めてお伺いします。「進捗」の「お金」からも入力できます');
+    balClose(); toast('明日、改めてお伺いします。「記録」の「進捗とお金」からも入力できます');
     return;
   }
   if (b.dataset.docopy) {
@@ -1715,7 +2002,7 @@ document.addEventListener('click', ev => {
   }
   if (b.dataset.todo) {
     b.disabled = true;
-    call('markTodo', b.dataset.todo, b.dataset.st).then(a => { gotActions(a); render(); toast(b.dataset.st === 'later' ? '明日以降に回しました' : b.dataset.st !== 'done' ? '戻しました' : /^want:/.test(b.dataset.todo) ? '「気になる」に入れました' : /^pass:/.test(b.dataset.todo) ? '見送りました' : /^did:/.test(b.dataset.todo) ? '応募済みとして記録しました' : /^((not)?sent|uncal|addcal):/.test(b.dataset.todo) ? '記録しました' : '済みにしました'); }, () => { b.disabled = false; });
+    call('markTodo', b.dataset.todo, b.dataset.st).then(a => { gotActions(a); if (/^(did|pass):/.test(b.dataset.todo) && b.dataset.st === 'done') OF.open = ''; render(); toast(b.dataset.st === 'later' ? '明日以降に回しました' : b.dataset.st !== 'done' ? '戻しました' : /^want:/.test(b.dataset.todo) ? '「気になる」に入れました' : /^pass:/.test(b.dataset.todo) ? '見送りました' : /^did:/.test(b.dataset.todo) ? '応募済みとして記録しました' : /^((not)?sent|uncal|addcal):/.test(b.dataset.todo) ? '記録しました' : '済みにしました'); }, () => { b.disabled = false; });
   } else if (b.dataset.dec) {
     const a = ((S.today || {}).approvals || []).find(x => x.id === b.dataset.id);
     b.disabled = true;
