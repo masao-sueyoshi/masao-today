@@ -30,7 +30,7 @@
   [data-tab="reply"] { --hue: #0f766e; --band: #0f766e; --tint: #e2f3f0; }
   [data-tab="offer"], [data-tab="apply"] { --hue: #0b6796; --band: #0b6796; --tint: #e1f0f8; }
   [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
-  [data-tab="exp"], [data-tab="res"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
+  [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
   [data-tab="log"], [data-tab="prog"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
   :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-program: #0f766e; --k-intern: #be123c; --k-res: #565b64; }   /* 募集の種類の色 */
   :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
@@ -40,7 +40,7 @@
     [data-tab="reply"] { --hue: #7ed3c6; --band: #0c5a54; --tint: #0f1817; }
     [data-tab="offer"], [data-tab="apply"] { --hue: #86c9ec; --band: #0a5176; --tint: #0e171d; }
     [data-tab="cal"], [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
-    [data-tab="exp"], [data-tab="res"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
+    [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
     [data-tab="log"], [data-tab="prog"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
     :root { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-program: #7ed3c6; --k-intern: #fb9fb3; --k-res: #a9afba; }
     :root { --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #11151f; }
@@ -429,9 +429,14 @@
   <div id="L-res" hidden>
     <div class="cnt" id="reCnt"></div>
     <div class="chips one" id="reKind"></div>
-    <div id="reAsk"></div>
     <h2>これまでの結果<span id="reN"></span></h2>
     <div id="hist"></div>
+  </div>
+
+  <!-- 結果の回答待ち：メールで分からず、本人の答えを待っているもの。朝の小窓で「後で」にしたものもここに残る -->
+  <div id="L-wait" hidden>
+    <div class="why" style="margin:16px 0 10px">メールで結果が分からなかった応募です。お手すきのときにお答えください。</div>
+    <div id="reAsk"></div>
   </div>
 
   <!-- 時間と調子の記録（目標、日ごとの色、設定） -->
@@ -501,12 +506,12 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 14;
+const PAGE_VERSION = 15;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 const TABS = [['today', '今日', 'やること', [['today', '']]], ['reply', '返事', '返すメール', [['reply', '']]],
   ['offer', '募集', 'おすすめと応募', [['offer', 'おすすめ'], ['apply', '応募と懸賞']]], ['cal', 'カレンダー', '締切と予定', [['cal', '募集の締切'], ['plan', '自分の予定']]],
-  ['exp', '実績', '活動とこれまでの結果', [['exp', '活動'], ['res', '結果']]], ['log', '記録', '時間・進捗・お金', [['log', '時間と調子'], ['prog', '進捗とお金']]]];
+  ['exp', '実績', '活動とこれまでの結果', [['exp', '活動'], ['res', '結果'], ['wait', '回答待ち']]], ['log', '記録', '時間・進捗・お金', [['log', '時間と調子'], ['prog', '進捗とお金']]]];
 const VIEWS = TABS.flatMap(x => x[3].map(v => v[0]));
 let TAB = 'today';
 const KEEP = new Set();   // 開いている行（描き直しても閉じない）
@@ -706,12 +711,14 @@ function resSaid(id) {
   try { const x = JSON.parse(n.text); return x && resName(x.r) ? x : null; } catch (e) { return null; }
 }
 const resAsk = () => hists().filter(x => x.ask && !resSaid(x.id));
+// 「後で」にしたもの。朝の小窓では聞かず、回答待ちに残す（記録は21日で消えるので、3週間後にもう一度聞く）
+const isLater = id => todoState('later:' + id) === 'done';
 const REP = { id: '', r: '' };   // いま答えている応募と、選んだ結果
 const RE = { kind: '' };
 function askHtml(x, few) {
   const on = REP.id === x.id;
-  return '<div class="ask"><div class="ttl">' + esc(x.org) + '</div><div class="why" style="margin:0">' + esc([x.kind, x.title === x.org ? '' : x.title, x.on ? short(x.on) + ' 発表予定' : x.last ? short(x.last) + 'から動きなし' : ''].filter(Boolean).join('・')) + '</div>' +
-    '<div class="chips">' + RES.slice(0, few ? 4 : 6).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '">' + r[1] + '</button>').join('') + '</div>' +
+  return '<div class="ask"><div class="ttl">' + esc(x.org) + '</div><div class="why" style="margin:0">' + esc([x.kind, x.title === x.org ? '' : x.title, x.on ? short(x.on) + ' 発表予定' : x.last ? short(x.last) + 'から動きなし' : '', isLater(x.id) && !few ? '後で回答' : ''].filter(Boolean).join('・')) + '</div>' +
+    '<div class="chips">' + RES.slice(0, few ? 4 : 6).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '">' + r[1] + '</button>').join('') + (few ? '<button data-asklater="' + esc(x.id) + '">後で回答する</button>' : '') + '</div>' +
     (on ? '<textarea data-note="res:' + esc(x.id) + '" placeholder="' + (REP.r === 'passed' ? '賞の名前など（任意）' : REP.r === 'next' ? '次の段の内容（任意）' : '理由や感想（任意）') + '" aria-label="ひとこと">' + esc(DRAFTS['n:res:' + x.id] || '') + '</textarea><div class="row"><button class="main" data-ressave="' + esc(x.id) + '">この結果で保存</button></div>' : '') + '</div>';
 }
 function saveResult(id, r, b) {
@@ -727,8 +734,8 @@ function drawHist() {
   const kinds = [...new Set(H.map(x => x.kind))], X = H.filter(x => !RE.kind || x.kind === RE.kind), n = k => X.filter(x => k.includes(st(x))).length;
   $('reCnt').innerHTML = [['通過・受賞', ['passed']], ['不合格', ['rejected']], ['結果待ち', ['pending']], ['辞退など', ['withdrawn', 'no_response']]].map(k => '<div><b>' + n(k[1]) + '</b>' + k[0] + '</div>').join('');
   $('reKind').innerHTML = kinds.length < 2 ? '' : [''].concat(kinds).map(k => '<button data-of="res:' + esc(k) + '" aria-pressed="' + (RE.kind === k) + '">' + esc(k || 'すべて') + '</button>').join('');
-  const A = resAsk().filter(x => !RE.kind || x.kind === RE.kind);
-  $('reAsk').innerHTML = A.length ? '<h2>結果を教えてください<span>' + A.length + '件</span></h2><div class="item" style="padding:2px 16px">' + A.map(askHtml).join('') + '</div>' : '';
+  const A = resAsk().sort((a, b) => isLater(a.id) - isLater(b.id));
+  $('reAsk').innerHTML = A.length ? '<div class="item" style="padding:2px 16px">' + A.map(x => askHtml(x)).join('') + '</div>' : '<div class="empty">回答をお待ちしている応募はありません。</div>';
   $('reN').textContent = nKen(X.length);
   $('hist').innerHTML = !X.length ? '<div class="empty">応募の記録はまだありません。</div>' : some('f:hist2', X.map(x => { const s = resSaid(x.id), k = st(x), day = x.last || x.date;
     return '<li class="r"><details data-keep="h:' + esc(x.id) + '"' + (KEEP.has('h:' + x.id) ? ' open' : '') + '><summary><span class="t">' + esc(x.org) + '<small>' + esc([x.kind, x.title === x.org ? '' : x.title].filter(Boolean).join('・')) + '</small></span>' +
@@ -740,8 +747,8 @@ function drawHist() {
       (x.proof ? '<div class="why">送信の確認：' + esc(x.proof) + '</div>' : '') +
       ((x.fields || []).length ? x.fields.map(f => '<div class="fl">' + esc(f.label) + '</div><div class="es">' + esc(f.value) + '</div>').join('') : '<div class="why">送った文章の控えはありません</div>') +
       (safeUrl(x.url) ? '<div class="tags">' + link(x.url, '募集ページ') + '</div>' : '') +
-      (A.includes(x) ? '' : '<details data-keep="hr:' + esc(x.id) + '"' + (KEEP.has('hr:' + x.id) ? ' open' : '') + '><summary>結果を書き直す</summary>' + askHtml(x) + '</details>') + '</div></details></li>'; }), 15);
-  COUNT.res = resAsk().length;
+      (A.includes(x) ? '<div class="row"><button class="small" data-tab="wait">結果を回答する</button></div>' : '<details data-keep="hr:' + esc(x.id) + '"' + (KEEP.has('hr:' + x.id) ? ' open' : '') + '><summary>結果を書き直す</summary>' + askHtml(x) + '</details>') + '</div></details></li>'; }), 15);
+  COUNT.wait = A.length;
 }
 
 // 残っている作業の「済」。このページ（today）を作った後に押したものだけ済とみなす。
@@ -999,7 +1006,7 @@ function mornMaybe() {
   if (!fresh || POP || !(S.today || {}).generated_at) return false;
   const p = lastSnap();
   if (p && p.at === S.today.generated_at) return false;
-  const rows = changes(p), ask = resAsk();
+  const rows = changes(p), ask = resAsk().filter(x => !isLater(x.id));
   if (!rows.length && !ask.length) { keepSnap(); return false; }
   MORN = { rows, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
   drawMorning();
@@ -1011,8 +1018,8 @@ function drawMorning() {
   const A = MORN.ask.map(id => hists().find(x => x.id === id)).filter(Boolean);
   $('mnCard').innerHTML = '<div class="why" style="margin:0">' + esc(whenText(ts(S.today.generated_at), true)) + ' 更新</div><div style="font-size:20px;font-weight:700">' + (MORN.rows.length ? '前に開いてからの更新' : '結果を教えてください') + '</div>' +
     MORN.rows.map(r => '<button class="up" data-morn="' + r[3] + '"><b>' + r[0] + '</b><span>' + r[1] + '<small>' + esc(r[2]) + '</small></span><i>›</i></button>').join('') +
-    (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果を教えてください</div>' : '') + '<div class="why">メールで分からなかったものだけをお伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
-      (MORN.more ? '<div class="why">ほか' + MORN.more + '件は「実績」の「結果」にあります。</div>' : '') : '') +
+    (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果を教えてください</div>' : '') + '<div class="why">メールで分からなかったものだけをお伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return isLater(x.id) && !s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">「回答待ち」に移しました</div></div>' : s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
+      (MORN.more ? '<div class="why">ほか' + MORN.more + '件は「実績」の「回答待ち」にあります。</div>' : '') : '') +
     '<div class="row"><button class="main" data-morn="">確認しました</button></div>';
 }
 function closeMorning(go) { MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); if (go) showTab(go); balMaybe(); }
@@ -1982,6 +1989,11 @@ document.addEventListener('click', ev => {
     return;
   }
   if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r, b); return; } REP.id = id; REP.r = r; drawHist(); drawMorning(); return; }
+  if (b.dataset.asklater) {
+    b.disabled = true;
+    call('markTodo', 'later:' + b.dataset.asklater, 'done').then(a => { gotActions(a); render(); toast(isLater(b.dataset.asklater) ? '「実績」の「回答待ち」に移しました' : '保存できませんでした。もう一度お試しください'); }, () => { b.disabled = false; });
+    return;
+  }
   if (b.dataset.ressave) { if (REP.id === b.dataset.ressave) saveResult(REP.id, REP.r, b); return; }
   if (b.dataset.morn != null) { closeMorning(b.dataset.morn); return; }
   if (b.id === 'balOpen') { balOpen(balMonth()); return; }
