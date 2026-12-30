@@ -96,6 +96,13 @@
   .note.stale { border-left: 3px solid var(--ng); }
   .soon { font-weight: 700; }
   #asgNote .note, #asgNote .err { margin: 0 0 8px; }
+  /* 月末の残高を聞く小窓 */
+  .pop { position: fixed; inset: 0; z-index: 5; background: rgba(0,0,0,.45); overflow-y: auto; padding: 24px 16px; }
+  .pop[hidden] { display: none; }
+  .pop .card { max-width: 440px; margin: 0 auto; }
+  .bal { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .bal span { flex: 1; min-width: 0; font-size: 15px; }
+  .bal input { width: 150px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -170,12 +177,24 @@
     <ul class="plain" id="rest" style="margin-top:6px"></ul>
   </details>
 
-  <!-- お金：朝のまとめメールの「■ お金」と同じ行。人に見せたくないものなので、最初はたたんでおく（開くまで出さない） -->
+  <!-- お金：月末の残高のまとめ（scripts/money.py の page）。人に見せたくないものなので、最初はたたんでおく（開くまで出さない） -->
   <details id="moneyBox" class="card" hidden>
     <summary id="moneySum">お金</summary>
     <div id="moneyBody"></div>
+    <div id="moneyAsk"></div>
   </details>
   </section>
+
+  <!-- 月末の残高を聞く小窓。月の最後の日から次の月の7日まで、答えるまで開くたびに出す -->
+  <div id="balPop" class="pop" role="dialog" aria-modal="true" aria-labelledby="balTitle" hidden>
+    <div class="card">
+      <div id="balTitle" style="font-size:18px;font-weight:700"></div>
+      <div class="why">空のままの口座は、前回と同じとして数えます。</div>
+      <div id="balRows"></div>
+      <div class="err" id="balMsg" hidden></div>
+      <div class="row"><button class="main" id="balSave">保存</button><button id="balLater">あとで</button></div>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -572,17 +591,85 @@ function render() {
       '締切まで3日以内のものは「今やる」か「ほかのやること」にも出て、そこで「済」にできる（済にしたものは次の朝から消える）。';
   }
 
-  // お金（朝のまとめメールの「■ お金」と同じ行）。たたんだ箱の中に出す。開いた・閉じたは描き直しても変えない
+  // お金（月末の残高のまとめ）。たたんだ箱の中に出す。開いた・閉じたは描き直しても変えない
   const MO = T.money && typeof T.money === 'object' ? T.money : null;
   $('moneyBox').hidden = !MO;
   if (MO) {
     const m = String(MO.ym || '').match(/^\d{4}-(\d{2})$/);
-    $('moneySum').textContent = 'お金' + (m ? '（' + (+m[1]) + '月）' : '');
+    $('moneySum').textContent = 'お金' + (m ? '（' + (+m[1]) + '月末）' : '');
     const lines = Array.isArray(MO.lines) ? MO.lines : [];
     $('moneyBody').innerHTML = (MO.error ? '<div class="err">' + esc(MO.error) + '</div>' : '') +
       (lines.length ? '<ul class="plain" style="margin-top:6px">' + lines.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>'
         : MO.error ? '' : '<div class="empty">まだ中身がありません</div>');
+    const ym = balMonth(), said = ym && balNote(ym);
+    $('moneyAsk').innerHTML = !ym || !balAccounts().length ? ''
+      : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高は保存済み（次の朝に、まとめに入る）</span>' : '') +
+        '<button class="small" id="balOpen">' + (said || balAnswered(ym) ? '入れ直す' : balName(ym) + 'の残高を入れる') + '</button></div>';
   }
+  balMaybe();
+}
+
+// ---------- 月末の残高を聞く小窓 ----------
+// いつ聞くかは scripts/money.py の ask_month と同じ（月の最後の日はその月、1日〜7日は前の月）。
+// 答えは notes の balance:<年-月> に JSON で保存し、朝の係が表に書く
+const BAL_UNTIL = 7, K_BAL = 'today.balLater';
+let balShown = '';   // 小窓に出している月
+let balSkip = '';    // 「あとで」を押した日（保存できない端末では、開いている間だけ覚える）
+function balMonth() {
+  const [y, m, d] = jstToday().split('-').map(Number);
+  const ym = (yy, mm) => yy + '-' + String(mm).padStart(2, '0');
+  if (d === new Date(Date.UTC(y, m, 0)).getUTCDate()) return ym(y, m);
+  if (d <= BAL_UNTIL) return m === 1 ? ym(y - 1, 12) : ym(y, m - 1);
+  return '';
+}
+const balName = ym => (+ym.slice(5)) + '月末';
+const balKey = ym => 'balance:' + ym;
+const balMoney = () => { const m = ((S && S.today) || {}).money; return m && typeof m === 'object' ? m : {}; };
+const balAccounts = () => (Array.isArray(balMoney().accounts) ? balMoney().accounts : []).filter(a => a && typeof a.id === 'string' && a.id);
+const balAnswered = ym => Array.isArray(balMoney().answered) && balMoney().answered.indexOf(ym) >= 0;
+function balNote(ym) {
+  const n = S && S.actions && S.actions.notes && S.actions.notes[balKey(ym)];
+  if (!n || !n.text) return null;
+  try { const x = JSON.parse(n.text).items; return x && typeof x === 'object' ? x : null; } catch (e) { return null; }
+}
+// 自分から出すのは、今の中身を窓口から取れていて、まだ答えていないときだけ（電波が無いと保存できないため）
+function balMaybe() {
+  const ym = balMonth();
+  if (!ym || !fresh || balShown || !balAccounts().length || balNote(ym) || balAnswered(ym)) return;
+  let skip = balSkip;
+  try { skip = localStorage.getItem(K_BAL) || skip; } catch (e) {}
+  if (skip !== jstToday()) balOpen(ym);
+}
+const yen = n => Number(n).toLocaleString('en-US');
+function balOpen(ym) {
+  balShown = ym;
+  const said = balNote(ym) || {};
+  $('balTitle').textContent = balName(ym) + 'の口座の残高を教えてください';
+  $('balRows').innerHTML = balAccounts().map((a, i) => '<label class="bal"><span>' + esc(a.name || a.id) + '</span>' +
+    '<input id="bal' + i + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + (Number.isFinite(a.balance) ? '前回 ' + yen(a.balance) : '円') + '" value="' +
+    (Number.isInteger(said[a.id]) ? said[a.id] : '') + '"></label>').join('');
+  $('balMsg').hidden = true;
+  $('balSave').disabled = false;
+  $('balPop').hidden = false;
+}
+function balClose() { balShown = ''; $('balPop').hidden = true; }
+// 「1,234円」「１２３４」「¥1,234」を数にする。空は null、読めなければ NaN
+function balNum(v) {
+  const t = String(v == null ? '' : v).normalize('NFKC').replace(/[\s,¥\\円]/g, '');
+  if (!t) return null;
+  return /^\d{1,9}$/.test(t) ? Number(t) : NaN;
+}
+function balSave() {
+  const ym = balShown, items = {}, bad = [];
+  balAccounts().forEach((a, i) => { const n = balNum($('bal' + i).value); if (n === null) return; if (isNaN(n)) bad.push(a.name || a.id); else items[a.id] = n; });
+  const err = bad.length ? '数字だけで入れてください：' + bad.join('、') : !Object.keys(items).length ? '1つ以上入れてください' : '';
+  $('balMsg').hidden = !err; $('balMsg').textContent = err;
+  if (err) return;
+  $('balSave').disabled = true;
+  call('saveNote', balKey(ym), JSON.stringify({ items })).then(a => {
+    gotActions(a); balClose(); render();
+    toast(balNote(ym) ? balName(ym) + 'の残高を保存しました' : '保存できていません。もう一度入れてください');
+  }, () => { $('balSave').disabled = false; $('balMsg').hidden = false; $('balMsg').textContent = '保存できませんでした。電波のある所でもう一度押してください'; });
 }
 
 // 応募の中身を全部見せる（フォームの各欄、添付、確認、OKの後に本人がやること）
@@ -631,6 +718,14 @@ document.addEventListener('click', ev => {
     return;
   }
   if (!S) return;
+  if (b.id === 'balOpen') { balOpen(balMonth()); return; }
+  if (b.id === 'balSave') { balSave(); return; }
+  if (b.id === 'balLater') {
+    balSkip = jstToday();
+    try { localStorage.setItem(K_BAL, balSkip); } catch (e) {}
+    balClose(); toast('あしたまた聞きます。すぐ入れるなら、下の「お金」から');
+    return;
+  }
   if (b.dataset.docopy) {
     const ta = document.querySelector('textarea[data-copy="' + CSS.escape(b.dataset.docopy) + '"]');
     const done = () => toast('コピーしました');
