@@ -196,7 +196,7 @@
     <h2>いま<span id="apN"></span></h2>
     <div class="empty" id="apNone" hidden>承認や回答をお待ちしている応募はありません。</div>
     <div id="apWrap" hidden><h3>承認待ち</h3><div id="bulk"></div><div id="aps"></div></div>
-    <div id="bxWrap" hidden><h3 id="bxTitle"></h3><div class="why" style="margin:0 0 8px">作品とご注意を表示しています。外したいものだけチェックを外し、まとめて承認してください。</div><div id="bxs"></div><div class="row"><button class="main" id="bxOk"></button></div></div>
+    <div id="bxWrap" hidden><h3 id="bxTitle"></h3><div class="why" style="margin:0 0 8px">作品とご注意を表示しています。外したいものだけチェックを外し、まとめて承認してください。</div><div id="bxs"></div><div class="row"><button class="main" id="bxOk"></button><button id="bxAll"></button></div></div>
     <div id="qWrap" hidden>
       <h3>応募書類に必要な質問</h3>
       <div class="why">保存した回答は、次回の準備で応募書類に反映します。</div>
@@ -210,11 +210,6 @@
       <summary id="stepSum">ご自身での手続き</summary>
       <div class="why">適性検査や本登録など、ご本人の操作が必要なものです。</div>
       <ul class="plain" id="steps"></ul>
-    </details>
-    <details id="histBox" class="fold" data-keep="f:hist" hidden>
-      <summary id="histSum">応募の履歴</summary>
-      <div class="why" id="histNote" style="margin:0 0 10px"></div>
-      <div id="hist"></div>
     </details>
   </div>
 
@@ -248,6 +243,11 @@
       <div id="moneyBody"></div>
       <div id="moneyAsk"></div>
     </details>
+    <details id="histBox" class="fold" data-keep="f:hist" hidden>
+      <summary id="histSum">応募の履歴</summary>
+      <div class="why" id="histNote" style="margin:0 0 10px"></div>
+      <div id="hist"></div>
+    </details>
     <details class="fold"><summary>これまでの版</summary><ul class="plain" id="vers"></ul></details>
   </div>
 
@@ -280,7 +280,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 8;
+const PAGE_VERSION = 9;
 // 5つのレイヤー（下のボタン）。n は「いま」の件数
 const TABS = [['today', '今日', 'やること'], ['reply', '返事', '返すメール'], ['apply', '応募', '応募と選考'], ['plan', '予定', 'カレンダーと締切'], ['prog', '進捗', '進めているもの']];
 let TAB = 'today';
@@ -458,6 +458,7 @@ const picked = () => ((S.today || {}).approvals || []).filter(a => a.batch === t
 function drawPick() {
   const n = picked().length;
   $('bxOk').disabled = !n;
+  $('bxAll').textContent = n ? 'すべて外す' : 'すべて選ぶ';
   $('bxOk').textContent = n ? '選んだ' + n + '件を' + (sendOn() ? '承認して送信する' : '承認する') : '承認するものを選んでください';
 }
 // 応募の履歴（scripts/apply.py の history。新しい順）
@@ -984,6 +985,10 @@ document.addEventListener('click', ev => {
     if (off) SKIPPED.add(k); else SKIPPED.delete(k);
     b.classList.toggle('on', !off); b.setAttribute('aria-pressed', String(!off));
     drawPick();
+  } else if (b.id === 'bxAll') {
+    const all = ((S.today || {}).approvals || []).filter(a => a.batch === true && !apState(a)), off = picked().length > 0;
+    all.forEach(a => { if (off) SKIPPED.add(okey(a)); else SKIPPED.delete(okey(a)); });
+    render();
   } else if (b.id === 'bxOk') {
     const items = picked();
     if (!items.length) return;
