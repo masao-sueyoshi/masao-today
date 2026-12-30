@@ -8,8 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="今日">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1d4ed8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -26,105 +25,123 @@
   このファイルには、合言葉も個人の情報も入れない。窓口のURLと合言葉は、本人のスマホの中（localStorage）にだけ置く。
 -->
 <style>
-  /* 色はレイヤーごとに1つ（藍、常磐、柿、江戸紫、蘇芳）。色を使うのは上の帯、選んでいる見出し、期日だけ。面は白、区切りは細い線 */
-  :root { --bg: #fff; --ink: #1a1c1f; --sub: #5c6167; --line: #dcdfe2; --edge: #8b9096; --ng: #9c2f22; --ok: #24603a; --fill: #f4f5f6; --hue: #234474; --band: #234474; }
-  #main[data-tab="reply"] { --hue: #1f5c50; --band: #1f5c50; }
-  #main[data-tab="apply"] { --hue: #96491a; --band: #96491a; }
-  #main[data-tab="plan"] { --hue: #574080; --band: #574080; }
-  #main[data-tab="prog"] { --hue: #8a2f40; --band: #8a2f40; }
+  /* 見た目は「2 レイヤーごとに色」（2026-12-30 本人が選んだ見本のとおり）。上の帯は濃い色、地は同じ色の淡いもの、中身は白いカード、文字は丸い字 */
+  :root, [data-tab="today"] { --hue: #1d4ed8; --band: #1d4ed8; --tint: #e8eefc; }
+  [data-tab="reply"] { --hue: #0f766e; --band: #0f766e; --tint: #e2f3f0; }
+  [data-tab="apply"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
+  [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
+  [data-tab="prog"] { --hue: #be123c; --band: #be123c; --tint: #fde8ed; }
+  :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #15171a; --ink: #e9ebed; --sub: #a3a9b0; --line: #2f3338; --edge: #7b828a; --ng: #ee9a8c; --ok: #8fca9f; --fill: #1f2226; --hue: #9dbbe8; --band: #1d3860; }
-    #main[data-tab="reply"] { --hue: #86c9ba; --band: #194c42; }
-    #main[data-tab="apply"] { --hue: #e6a877; --band: #7a3b14; }
-    #main[data-tab="plan"] { --hue: #c0ace6; --band: #473368; }
-    #main[data-tab="prog"] { --hue: #eb9dab; --band: #712634; }
+    :root, [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
+    [data-tab="reply"] { --hue: #7ed3c6; --band: #0c5a54; --tint: #0f1817; }
+    [data-tab="apply"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
+    [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
+    [data-tab="prog"] { --hue: #fb9fb3; --band: #951031; --tint: #1c1114; }
+    :root { --card: #20242d; --ink: #eceef2; --sub: #a9afba; --line: #343a46; --edge: #7d8593; --ng: #ff9c8f; --ok: #8fd3a5; --fill: #2a2f3a; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); overflow-wrap: anywhere;
-         font: 16px/1.6 -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+  body { margin: 0; background: var(--tint); color: var(--ink); overflow-wrap: anywhere;
+         font: 16px/1.5 "M PLUS Rounded 1c", -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
   .in { max-width: 600px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
-  header.top { background: var(--band); color: #fff; padding: max(14px, env(safe-area-inset-top)) 0 12px; }
-  header.top .in { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  header.top h1 { font-size: 24px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: .04em; }
-  header.top .day { font-size: 15px; font-variant-numeric: tabular-nums; }
-  #main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-  h2 { font-size: 15px; font-weight: 600; color: var(--hue); margin: 26px 0 0; padding-bottom: 7px; border-bottom: 1.5px solid var(--hue); display: flex; justify-content: space-between; }
-  h2 span { font-weight: 400; font-variant-numeric: tabular-nums; }
-  h3 { font-size: 14px; font-weight: 600; margin: 20px 0 0; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
-  ul.plain, ul.rows { list-style: none; padding: 0; margin: 0; }
+  header.top { background: var(--band); color: #fff; padding: max(22px, env(safe-area-inset-top)) 0 14px; }
+  header.top .in { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  header.top h1 { font-size: 28px; line-height: 1.2; font-weight: 700; margin: 0; }
+  header.top small, header.top .day { font-size: 14px; }
+  header.top small { display: block; }
+  header.top .day { font-variant-numeric: tabular-nums; }
+  #main { background: var(--tint); min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  h2 { font-size: 15px; font-weight: 700; color: var(--hue); margin: 20px 0 8px; display: flex; gap: 8px; }
+  h2 span { font-weight: 400; color: var(--sub); font-variant-numeric: tabular-nums; }
+  h3 { font-size: 14px; font-weight: 700; margin: 16px 0 8px; }
+  h2 + h3, h2 + div > h3:first-child { margin-top: 0; }
   /* 1行の形はどのレイヤーも同じ：何を／次にすること／期日。押すと中身が開く */
-  .r { display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); padding: 12px 0; }
+  ul.plain, ul.rows { list-style: none; padding: 0; margin: 0; }
+  ul.rows { display: flex; flex-direction: column; gap: 10px; }
+  .r, .item, #L-apply ul.plain, #asg, details.fold > ul.plain, #moneyBox[open], .rq { background: var(--card); border-radius: 16px; }
+  .r { display: flex; gap: 14px; align-items: center; min-height: 66px; padding: 10px 16px; }
   .r > details, .r > .s { flex: 1; min-width: 0; margin: 0; }
-  .r summary, .r .s { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; color: var(--ink); font-size: 16px; }
+  .r summary, .r .s { display: flex; gap: 12px; align-items: center; justify-content: space-between; color: var(--ink); font-size: 16px; }
   .r summary { list-style: none; cursor: pointer; }
   .r summary::-webkit-details-marker { display: none; }
-  .r .t { flex: 1; min-width: 0; font-weight: 600; line-height: 1.5; }
-  .r .t small { display: block; font-weight: 400; font-size: 14px; color: var(--sub); }
-  .r .d { flex: 0 0 auto; font-size: 15px; color: var(--hue); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .r .t { flex: 1; min-width: 0; font-weight: 700; line-height: 1.35; }
+  .r .t small { display: block; font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--sub); margin-top: 1px; }
+  .r .d { flex: 0 0 auto; font-size: 15px; color: var(--hue); font-weight: 700; font-variant-numeric: tabular-nums; }
   .r .d.near { color: var(--ng); }
-  .r .b { padding-top: 6px; }
-  .r.off .t { font-weight: 400; color: var(--sub); text-decoration: line-through; }
-  .chk { flex: 0 0 auto; width: 44px; height: 44px; margin: -9px -10px -9px -11px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
-  .chk::before { content: ""; width: 21px; height: 21px; border: 1.5px solid var(--edge); border-radius: 2px; }
-  .chk.on::before { background: var(--hue); border-color: var(--hue); }
-  .chk.on::after { content: ""; position: absolute; width: 11px; height: 6px; border: solid var(--bg); border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
-  .item { border-bottom: 1px solid var(--line); padding: 14px 0; }
-  .item .ttl { font-weight: 600; line-height: 1.5; }
+  .r .b { padding-top: 8px; }
+  .r.off .t { color: var(--sub); text-decoration: line-through; }
+  .chk { flex: 0 0 auto; position: relative; width: 44px; height: 44px; margin: -6px -10px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+  .chk::before { content: ""; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--edge); border-radius: 50%; }
+  .chk.on::before { background: var(--band); border-color: var(--band); }
+  .chk.on::after { content: ""; position: absolute; width: 11px; height: 6px; border: solid #fff; border-width: 0 0 2.5px 2.5px; border-radius: 1px; transform: translateY(-2px) rotate(-45deg); }
+  .item { padding: 14px 16px; margin-bottom: 10px; }
+  .item .ttl { font-weight: 700; line-height: 1.4; }
   .why { color: var(--sub); font-size: 14px; margin-top: 4px; }
   .tags { font-size: 14px; color: var(--sub); margin-top: 6px; }
-  .tags b { color: var(--hue); font-weight: 600; }
+  .tags b { color: var(--hue); font-weight: 700; }
   .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-  button { font: inherit; font-size: 15px; border-radius: 3px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--edge); background: transparent; color: var(--ink); cursor: pointer; }
-  button.main, button.ok { background: var(--band); border-color: var(--band); color: #fff; font-weight: 600; flex: 1; }
-  button.small { font-size: 14px; min-height: 40px; padding: 6px 12px; flex: 0 0 auto; }
-  button:disabled { background: var(--fill); border-color: var(--line); color: var(--sub); }
-  button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }
-  header button:focus-visible { outline-color: #fff; }
-  .linkbtn { border: 0; padding: 0 4px; font-size: 14px; color: var(--hue); text-decoration: underline; text-underline-offset: 3px; }
+  button { font: inherit; font-size: 15px; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 8px 16px; border: 0; background: var(--tint); color: var(--hue); cursor: pointer; }
+  button.main, button.ok { background: var(--band); color: #fff; flex: 1; }
+  button.small { font-size: 14px; min-height: 40px; padding: 6px 14px; flex: 0 0 auto; }
+  button:disabled { background: var(--fill); color: var(--sub); }
+  button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--hue); outline-offset: 2px; }
+  .linkbtn { background: none; padding: 0 4px; font-size: 14px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
   details { margin-top: 8px; }
   summary { cursor: pointer; color: var(--hue); font-size: 15px; }
-  details.fold { margin-top: 20px; }
-  details.fold > summary { min-height: 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); list-style: none; }
+  details.fold { margin-top: 10px; }
+  details.fold > summary { min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; list-style: none; font-weight: 700; background: var(--card); border-radius: 16px; }
   details.fold > summary::-webkit-details-marker { display: none; }
-  details.fold > summary::after { content: "開く"; font-size: 14px; }
+  details.fold > summary::after { content: "開く"; font-size: 14px; font-weight: 400; }
   details.fold[open] > summary::after { content: "閉じる"; }
+  details.fold[open] > summary { margin-bottom: 10px; }
   .fl { font-size: 14px; color: var(--sub); margin-top: 12px; }
-  .es { white-space: pre-wrap; font-size: 15px; background: var(--fill); padding: 10px 12px; margin-top: 6px; }
-  textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--edge); border-radius: 3px; padding: 9px 10px; background: var(--bg); color: var(--ink); }
+  .es { white-space: pre-wrap; font-size: 15px; background: var(--fill); padding: 10px 12px; margin-top: 6px; border-radius: 10px; }
+  textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; background: var(--card); color: var(--ink); }
   textarea { min-height: 76px; margin-top: 6px; }
-  ul.plain li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  ul.plain li { padding: 11px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  ul.plain li:last-child { border-bottom: 0; }
   ul.plain li > span { min-width: 0; }
+  #L-apply ul.plain, #asg, details.fold > ul.plain { padding: 3px 16px; }
+  .item ul.plain { padding: 0 !important; }
+  #login li { flex-wrap: wrap; }
+  #login li > span:first-child { flex: 1 1 100%; }
+  #moneyBox[open] { padding-bottom: 14px; }
+  #moneyBody, #moneyAsk { padding: 0 16px; }
   .done { color: var(--sub); }
-  .note { border-left: 3px solid var(--hue); padding: 2px 0 2px 12px; margin-top: 16px; font-size: 15px; white-space: pre-wrap; }
-  .note.stale { border-color: var(--ng); }
+  .note { background: var(--card); border-radius: 16px; padding: 12px 16px; margin-top: 14px; font-size: 15px; white-space: pre-wrap; }
+  .note.stale { color: var(--ng); font-weight: 700; }
+  .note .row { margin-top: 8px; }
   .step { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 8px; }
-  .partial { font-size: 14px; border-left: 3px solid var(--ng); padding: 2px 10px; margin-top: 10px; }
+  .partial { font-size: 14px; color: var(--ng); margin-top: 10px; }
   .q { font-size: 15px; margin-top: 12px; }
   a { color: var(--hue); text-underline-offset: 3px; }
-  .empty { color: var(--sub); font-size: 15px; padding: 14px 0; }
-  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg);
-           padding: 9px 16px; border-radius: 3px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 6; }
+  .empty { color: var(--sub); font-size: 15px; padding: 10px 0; }
+  .rq { padding: 14px 16px; }
+  .rq textarea { margin-top: 10px; }
+  #reqs:not(:empty) { margin-top: 10px; }
+  .toast { position: fixed; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1b1d22; color: #fff;
+           padding: 10px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 6; }
   .toast.on { opacity: 1; }
   .lbl { font-size: 13px; color: var(--hue); margin-right: 8px; }
   .st { font-size: 14px; margin-top: 6px; }
   .st.okc { color: var(--ok); }
   textarea.copy { min-height: 140px; background: var(--fill); }
-  .err { color: var(--ng); font-weight: 600; font-size: 15px; margin: 10px 0 0; }
-  .soon { font-weight: 600; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-  nav.tabs .in { display: flex; padding-left: 8px; padding-right: 8px; }
-  nav.tabs button { flex: 1; border: 0; border-top: 3px solid transparent; border-radius: 0; padding: 7px 0 9px; min-height: 58px; font-size: 15px; line-height: 1.3; color: var(--sub); margin-top: -1px; }
-  nav.tabs button[aria-pressed="true"] { border-top-color: var(--hue); color: var(--hue); font-weight: 600; }
-  nav.tabs small { display: block; font-size: 13px; min-height: 17px; font-variant-numeric: tabular-nums; }
-  footer { margin-top: 34px; font-size: 13px; color: var(--sub); }
+  .err { color: var(--ng); font-weight: 700; font-size: 15px; margin: 10px 0 0; }
+  .soon { font-weight: 700; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs .in { display: flex; gap: 4px; padding: 8px; }
+  nav.tabs button { flex: 1; padding: 4px 0; min-height: 54px; font-size: 13px; line-height: 1.3; background: transparent; }
+  nav.tabs button[aria-pressed="true"] { background: var(--tint); }
+  nav.tabs b { display: block; font-size: 18px; line-height: 1.2; min-height: 22px; font-variant-numeric: tabular-nums; }
+  footer { margin-top: 24px; font-size: 13px; color: var(--sub); }
   footer .linkbtn { min-height: 40px; }
-  #setup { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 40px; }
-  #setup h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
-  #setup label { display: block; font-size: 15px; font-weight: 600; margin: 18px 0 4px; }
+  #setup { background: var(--tint); min-height: 100vh; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 40px; }
+  #setup h1 { font-size: 24px; font-weight: 700; margin: 0 0 8px; }
+  #setup label { display: block; font-size: 15px; font-weight: 700; margin: 18px 0 4px; }
   .pop { position: fixed; inset: 0; z-index: 7; background: rgba(0,0,0,.5); overflow-y: auto; padding: 28px 16px; }
-  .pop .card { max-width: 440px; margin: 0 auto; background: var(--bg); padding: 20px; border-radius: 3px; }
+  .pop .card { max-width: 440px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 16px; }
   .bal { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .bal span { flex: 1; min-width: 0; font-size: 15px; }
   .bal input { width: 150px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
@@ -145,8 +162,10 @@
   </section>
 
   <section id="main" data-tab="today" hidden>
-  <header class="top"><div class="in"><h1 id="tabName">今日</h1><span class="day" id="day"></span></div></header>
+  <header class="top"><div class="in"><div><small id="tabSub">やること</small><h1 id="tabName">今日</h1></div><span class="day" id="day"></span></div></header>
   <div class="in">
+  <!-- 新しい版の知らせ（versions.json） -->
+  <div id="verBar" class="note" hidden></div>
   <div id="note"></div>
 
   <!-- 5つのレイヤー。どれも「いま」「このあと」の同じ形 -->
@@ -196,8 +215,8 @@
     <h3>本日の予定</h3>
     <ul class="rows" id="evToday"></ul>
     <div id="ckWrap" hidden><h3>確認が必要な予定</h3><div id="cks"></div></div>
-    <div id="ppWrap" hidden><h3>カレンダーに無い予定</h3><div id="pps"></div></div>
     <h2>このあと</h2>
+    <div id="ppWrap" hidden><h3>カレンダーに無い締切</h3><div id="pps"></div></div>
     <div id="plWrap" hidden><h3>会話をもとに追加した予定</h3><ul class="rows" id="pls"></ul></div>
     <!-- 課題：朝のまとめメールの「■ 課題」と同じ行（scripts/apply.py が db/ から作る）。見るだけ -->
     <div id="asgWrap" hidden>
@@ -221,6 +240,14 @@
       <div id="moneyBody"></div>
       <div id="moneyAsk"></div>
     </details>
+    <h3>アプリへの要望</h3>
+    <div class="rq">
+      <div class="why" style="margin-top:0">追加したい機能や直したい所を書いて送ってください。Claudeに「要望を進めて」と伝えると、新しい版を作ります。</div>
+      <textarea id="reqText" aria-label="アプリへの要望"></textarea>
+      <div class="row"><button class="main" id="reqSend">要望を送る</button></div>
+    </div>
+    <div id="reqs"></div>
+    <details class="fold"><summary>これまでの版</summary><ul class="plain" id="vers"></ul></details>
   </div>
 
   <footer><div id="upd"></div><button class="linkbtn" id="reload">最新の内容にする</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
@@ -252,9 +279,9 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 6;
+const PAGE_VERSION = 7;
 // 5つのレイヤー（下のボタン）。n は「いま」の件数
-const TABS = [['today', '今日'], ['reply', '返事'], ['apply', '応募'], ['plan', '予定'], ['prog', '進捗']];
+const TABS = [['today', '今日', 'やること'], ['reply', '返事', '返すメール'], ['apply', '応募', '応募と選考'], ['plan', '予定', 'カレンダーと締切'], ['prog', '進捗', '進めているもの']];
 let TAB = 'today';
 const KEEP = new Set();   // 開いている行（描き直しても閉じない）
 const COUNT = {};
@@ -472,9 +499,9 @@ function todoRow(x) {
   return rowHtml({ id: x.id, title: x.title, sub: [x.next, mins(x)].filter(Boolean).join('・'), due: x.deadline, body, check: true, off: st === 'done' });
 }
 // 会話から拾ったこと（scripts/loops.py の page）
-function loopRow(x, extra) {
+function loopRow(x, extra, check) {
   const from = [x.source ? '「' + x.source + '」の会話' : '', short(x.said_at)].filter(Boolean).join('・');
-  return rowHtml({ id: x.id, title: x.title, sub: x.next, due: x.due, check: !extra, off: todoState(x.id) === 'done',
+  return rowHtml({ id: x.id, title: x.title, sub: x.next, due: x.due, check: check || !extra, off: todoState(x.id) === 'done',
     body: (from ? '<div class="why">' + esc(from) + (x.basis === 'inferred' ? '（Claudeの推測を含みます）' : '') + '</div>' : '') + (extra || '') });
 }
 // 長くなる欄は、最初の n 件だけ出して残りを畳む。開いた・閉じたは描き直しても変えない
@@ -490,11 +517,12 @@ function showTab(t) {
   if (!TABS.some(x => x[0] === t)) return;
   TAB = t;
   $('main').dataset.tab = t;
-  TABS.forEach(x => { $('L-' + x[0]).hidden = x[0] !== t; if (x[0] === t) $('tabName').textContent = x[1]; });
+  if (document.body) document.body.dataset.tab = t;
+  TABS.forEach(x => { $('L-' + x[0]).hidden = x[0] !== t; if (x[0] === t) { $('tabName').textContent = x[1]; $('tabSub').textContent = x[2]; } });
   drawTabs();
 }
 function drawTabs() {
-  $('tabs').innerHTML = TABS.map(x => '<button data-tab="' + x[0] + '" aria-pressed="' + (x[0] === TAB) + '">' + x[1] + '<small>' + (COUNT[x[0]] || '') + '</small></button>').join('');
+  $('tabs').innerHTML = TABS.map(x => '<button data-tab="' + x[0] + '" aria-pressed="' + (x[0] === TAB) + '"><b>' + (COUNT[x[0]] == null ? '' : COUNT[x[0]]) + '</b>' + x[1] + '</button>').join('');
 }
 
 function render() {
@@ -561,7 +589,7 @@ function render() {
         '<textarea data-note="' + esc(a.id) + '">' + esc(note) + '</textarea>' +
         '<div class="row"><button class="small" data-savenote="' + esc(a.id) + '">希望を保存</button></div>' +
       '</details>' +
-      '<div class="row"><button class="ok" data-dec="ok" data-id="' + esc(a.id) + '"' + (opened ? '>' + okText() : ' disabled>内容を確認すると承認できます') + '</button>' +
+      '<div class="row"><button class="ok" data-dec="ok" data-id="' + esc(a.id) + '"' + (opened ? '>' + okText() : ' disabled>確認後に承認できます') + '</button>' +
       '<button class="ng" data-dec="ng" data-id="' + esc(a.id) + '">見送る</button></div></div>';
   }).join('');
   // 送る仕組みが止まっている間は「送ります」と言わない
@@ -676,12 +704,11 @@ function render() {
   const CK = list('checks').filter(x => todoState(x.id) !== 'done');
   $('ckWrap').hidden = !CK.length; 
   $('cks').innerHTML = some('f:cks', CK.map(x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="done">確認済みにする</button></div>')), 3);
-  // 会話やメールに出てくるが、カレンダーに無い予定。「追加する」を押すと、次の朝にカレンダーに入る
-  const PP = list('proposed').filter(x => todoState(x.id) !== 'done');
-  $('ppWrap').hidden = !PP.length; COUNT.plan = CK.length + PP.length; $('ckN').textContent = nKen(COUNT.plan);
+  // 会話やメールに出てくるが、カレンダーに無い締切。ここに出すだけで、カレンダーには入れない（2026-12-30 本人の決定）。入れたいときだけ、行を開いて押す
+  const PP = list('proposed');
+  $('ppWrap').hidden = !PP.length; COUNT.plan = CK.length; $('ckN').textContent = nKen(COUNT.plan);
   $('pps').innerHTML = some('f:pps', PP.map(x => { const k = 'addcal:' + x.id, on = todoState(k) === 'done';
-    return loopRow(Object.assign({}, x, on ? { next: '翌朝、カレンダーに追加します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (on ? 'undo">追加をやめる' : 'done">カレンダーに追加する') + '</button>' +
-      (on ? '' : '<button class="small" data-todo="' + esc(x.id) + '" data-st="done">追加しない</button>') + '</div>'); }), 3);
+    return loopRow(Object.assign({}, x, on ? { next: '翌朝、カレンダーに追加します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (on ? 'undo">追加をやめる' : 'done">カレンダーに追加する') + '</button></div>', true); }), 3);
   // 会話から予定に入れたもの。外すと、次の朝にカレンダーから消える
   const PL = list('planned');
   $('plWrap').hidden = !PL.length;
@@ -735,8 +762,51 @@ function render() {
       : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高は保存済み（翌朝、まとめに反映します）</span>' : '') +
         '<button class="small" id="balOpen">' + (said || balAnswered(ym) ? '入力し直す' : balName(ym) + 'の残高を入力する') + '</button></div>';
   }
+  drawReqs();
   drawTabs();
   balMaybe();
+}
+
+// ---------- アプリへの要望と、新しい版 ----------
+// 要望は notes の req:<番号> に入り、朝の係が db/wishes.json に写す（scripts/wishes.py）。できたら何版で入ったかを出す
+function drawReqs() {
+  const known = ((S && S.today) || {}).requests, rows = (Array.isArray(known) ? known : []).filter(x => x && x.id);
+  const N = (S && S.actions && S.actions.notes) || {};
+  const sent = Object.keys(N).filter(k => /^req:/.test(k) && !rows.some(x => x.id === k)).map(k => ({ id: k, text: N[k] && N[k].text, status: 'open' }));
+  const say = x => (x.status === 'done' ? '第' + x.version + '版で追加しました' : x.status === 'declined' ? '見送りました' + (x.note ? '（' + x.note + '）' : '') : '受付済み');
+  $('reqs').innerHTML = rows.length || sent.length ? '<ul class="rows">' + sent.concat(rows).map(x => rowHtml({ title: x.text, sub: say(x) })).join('') + '</ul>' : '';
+}
+function reqSend() {
+  const t = $('reqText').value.trim();
+  if (!t) { toast('要望を入力してください'); return; }
+  const id = 'req:' + Date.now().toString(36);
+  $('reqSend').disabled = true;
+  call('saveNote', id, t).then(a => {
+    gotActions(a); $('reqSend').disabled = false;
+    if (a.notes && a.notes[id]) { $('reqText').value = ''; toast('要望を受け付けました'); } else toast('保存できませんでした。もう一度お試しください');
+    drawReqs();
+  }, () => { $('reqSend').disabled = false; });
+}
+// 版の一覧（versions.json。新しい順）を見て、この画面より新しい版があれば知らせる。入れ替わった直後は、変わった所を1度だけ出す
+const K_SEEN = 'today.seenVersion';
+async function checkVersion() {
+  let V;
+  try {
+    const r = await fetch('./versions.json?t=' + Date.now(), { cache: 'no-store' });
+    V = (JSON.parse(await r.text()) || []).filter(x => x && Number.isInteger(x.v));
+  } catch (e) { return; }
+  if (!V.length) return;
+  $('vers').innerHTML = V.map(x => '<li><span><b>第' + x.v + '版</b> ' + esc(x.text) + '</span><span class="why">' + esc(short(x.date)) + '</span></li>').join('');
+  let seen = 0;
+  try { seen = Number(localStorage.getItem(K_SEEN)) || 0; } catch (e) {}
+  const top = V[0], bar = $('verBar');
+  if (top.v > PAGE_VERSION) {
+    bar.innerHTML = '<b>新しい版があります（第' + top.v + '版）</b>\n' + V.filter(x => x.v > PAGE_VERSION).map(x => esc(x.text)).join('\n') + '<div class="row"><button class="main" id="verGo">更新する</button></div>';
+    bar.hidden = false;
+  } else if (top.v === PAGE_VERSION && seen < PAGE_VERSION) {
+    bar.innerHTML = '<b>第' + top.v + '版になりました</b>\n' + esc(top.text) + '<div class="row"><button class="small" id="verOk">確認しました</button></div>';
+    bar.hidden = false;
+  } else bar.hidden = true;
 }
 
 // ---------- 月末の残高を聞く小窓 ----------
@@ -835,7 +905,8 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) return;
   if (b.dataset.tab) { showTab(b.dataset.tab); if (typeof scrollTo === 'function') scrollTo(0, 0); return; }
-  if (b.id === 'reload') { updateApp(); return; }
+  if (b.id === 'reload' || b.id === 'verGo') { updateApp(); return; }
+  if (b.id === 'verOk') { $('verBar').hidden = true; try { localStorage.setItem(K_SEEN, String(PAGE_VERSION)); } catch (e) {} return; }
   if (b.id === 'openCfg') { showSetup(''); return; }
   if (b.id === 'cancelCfg') { showMain(); return; }
   if (b.id === 'saveCfg') {
@@ -850,6 +921,7 @@ document.addEventListener('click', ev => {
   }
   if (!S) return;
   if (b.id === 'balOpen') { balOpen(balMonth()); return; }
+  if (b.id === 'reqSend') { reqSend(); return; }
   if (b.id === 'balSave') { balSave(); return; }
   if (b.id === 'balLater') {
     balSkip = jstToday();
@@ -936,7 +1008,7 @@ document.addEventListener('input', e => {
 // アプリに戻ってきたら読み直す（30秒より前に読んだばかりなら読まない）
 function maybeRefresh() {
   if (document.visibilityState !== 'visible' || !S || !getCfg() || $('main').hidden) return;
-  if (Date.now() - lastLoad > 30000) load(true);
+  if (Date.now() - lastLoad > 30000) { load(true); checkVersion(); }
 }
 document.addEventListener('visibilitychange', maybeRefresh);
 window.addEventListener('pageshow', e => { if (e.persisted) maybeRefresh(); });
@@ -947,7 +1019,7 @@ async function updateApp() {
     const r = await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' });
     const m = r.ok && (await r.text()).match(/const PAGE_VERSION = (\d+);/);
     if (m && Number(m[1]) > PAGE_VERSION) {
-      if (typeof caches !== 'undefined') for (const k of await caches.keys()) await caches.delete(k);
+      if (typeof caches !== 'undefined') for (const k of await caches.keys()) if (/^today-shell-/.test(k)) await caches.delete(k);
       location.reload();
       return;
     }
@@ -957,6 +1029,9 @@ async function updateApp() {
 
 showTab('today');
 load(true);
+checkVersion();
+// 丸い字は、画面を出してから読む（字が届くまでは端末の字で出す）
+if (document.head) { const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'fonts/font.css'; document.head.appendChild(f); }
 
 // 電波が無くても開けるように、画面のファイルをこの端末に置いておく（sw.js）。中身は前回の分が出る
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
