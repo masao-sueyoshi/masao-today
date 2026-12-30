@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="今日">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -26,176 +26,218 @@
   このファイルには、合言葉も個人の情報も入れない。窓口のURLと合言葉は、本人のスマホの中（localStorage）にだけ置く。
 -->
 <style>
-  :root {
-    --bg: #f4f1ea; --card: #fffdf8; --ink: #222; --sub: #6b665d; --line: #d9d3c7;
-    --accent: #1f5f8b; --ok: #2f6b3a; --ng: #9a3b2e; --mark: #fff2b3;
-  }
+  /* 色はレイヤーごとに1つ（藍、常磐、柿、江戸紫、蘇芳）。色を使うのは上の帯、選んでいる見出し、期日だけ。面は白、区切りは細い線 */
+  :root { --bg: #fff; --ink: #1a1c1f; --sub: #5c6167; --line: #dcdfe2; --edge: #8b9096; --ng: #9c2f22; --ok: #24603a; --fill: #f4f5f6; --hue: #234474; --band: #234474; }
+  #main[data-tab="reply"] { --hue: #1f5c50; --band: #1f5c50; }
+  #main[data-tab="apply"] { --hue: #96491a; --band: #96491a; }
+  #main[data-tab="plan"] { --hue: #574080; --band: #574080; }
+  #main[data-tab="prog"] { --hue: #8a2f40; --band: #8a2f40; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1b1a18; --card: #24221f; --ink: #ece8e0; --sub: #a29d93; --line: #3a3732;
-            --accent: #7fb3d9; --ok: #8fca98; --ng: #e39a8c; --mark: #4a4220; }
+    :root { --bg: #15171a; --ink: #e9ebed; --sub: #a3a9b0; --line: #2f3338; --edge: #7b828a; --ng: #ee9a8c; --ok: #8fca9f; --fill: #1f2226; --hue: #9dbbe8; --band: #1d3860; }
+    #main[data-tab="reply"] { --hue: #86c9ba; --band: #194c42; }
+    #main[data-tab="apply"] { --hue: #e6a877; --band: #7a3b14; }
+    #main[data-tab="plan"] { --hue: #c0ace6; --band: #473368; }
+    #main[data-tab="prog"] { --hue: #eb9dab; --band: #712634; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); overflow-wrap: anywhere;
-         font: 16px/1.55 -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-         padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-                  max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  .wrap { max-width: 560px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 2px 14px; }
-  header h1 { font-size: 22px; margin: 0; letter-spacing: .02em; white-space: nowrap; }
-  header .meta { font-size: 12px; color: var(--sub); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; }
-  .linkbtn { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--accent); text-decoration: underline; cursor: pointer; }
-  h2 { font-size: 13px; color: var(--sub); font-weight: 600; margin: 22px 2px 8px; letter-spacing: .08em; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px; margin-bottom: 10px; }
-  .big .title { font-size: 20px; font-weight: 700; line-height: 1.4; }
+         font: 16px/1.6 -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+  .in { max-width: 600px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+  header.top { background: var(--band); color: #fff; padding: max(14px, env(safe-area-inset-top)) 0 12px; }
+  header.top .in { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  header.top h1 { font-size: 24px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: .04em; }
+  header.top .day { font-size: 15px; font-variant-numeric: tabular-nums; }
+  #main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  h2 { font-size: 15px; font-weight: 600; color: var(--hue); margin: 26px 0 0; padding-bottom: 7px; border-bottom: 1.5px solid var(--hue); display: flex; justify-content: space-between; }
+  h2 span { font-weight: 400; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 14px; font-weight: 600; margin: 20px 0 0; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+  ul.plain, ul.rows { list-style: none; padding: 0; margin: 0; }
+  /* 1行の形はどのレイヤーも同じ：何を／次にすること／期日。押すと中身が開く */
+  .r { display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .r > details, .r > .s { flex: 1; min-width: 0; margin: 0; }
+  .r summary, .r .s { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; color: var(--ink); font-size: 16px; }
+  .r summary { list-style: none; cursor: pointer; }
+  .r summary::-webkit-details-marker { display: none; }
+  .r .t { flex: 1; min-width: 0; font-weight: 600; line-height: 1.5; }
+  .r .t small { display: block; font-weight: 400; font-size: 14px; color: var(--sub); }
+  .r .d { flex: 0 0 auto; font-size: 15px; color: var(--hue); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .r .d.near { color: var(--ng); }
+  .r .b { padding-top: 6px; }
+  .r.off .t { font-weight: 400; color: var(--sub); text-decoration: line-through; }
+  .chk { flex: 0 0 auto; width: 44px; height: 44px; margin: -9px -10px -9px -11px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+  .chk::before { content: ""; width: 21px; height: 21px; border: 1.5px solid var(--edge); border-radius: 2px; }
+  .chk.on::before { background: var(--hue); border-color: var(--hue); }
+  .chk.on::after { content: ""; position: absolute; width: 11px; height: 6px; border: solid var(--bg); border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
+  .item { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .item .ttl { font-weight: 600; line-height: 1.5; }
   .why { color: var(--sub); font-size: 14px; margin-top: 4px; }
-  .tags { font-size: 13px; color: var(--sub); margin-top: 6px; }
-  .tags b { color: var(--ink); font-weight: 600; }
-  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  button { font: inherit; font-size: 15px; border-radius: 5px; padding: 9px 14px; border: 1px solid var(--line);
-           background: transparent; color: var(--ink); cursor: pointer; }
-  button.main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; flex: 1; }
-  button.ok { border-color: var(--ok); color: var(--ok); font-weight: 600; flex: 1; }
-  button.ng { border-color: var(--ng); color: var(--ng); }
-  button.small { font-size: 13px; padding: 5px 10px; flex: 0 0 auto; }
-  button:disabled { opacity: .5; }
-  .ap .head { display: flex; gap: 10px; align-items: flex-start; }
-  .num { min-width: 28px; height: 28px; border-radius: 14px; border: 1px solid var(--line); text-align: center;
-         font-size: 14px; line-height: 26px; font-weight: 700; }
-  .short { display: inline-block; font-size: 11px; border: 1px solid var(--sub); border-radius: 3px; padding: 0 4px; margin-left: 6px; color: var(--sub); }
+  .tags { font-size: 14px; color: var(--sub); margin-top: 6px; }
+  .tags b { color: var(--hue); font-weight: 600; }
+  .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 15px; border-radius: 3px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--edge); background: transparent; color: var(--ink); cursor: pointer; }
+  button.main, button.ok { background: var(--band); border-color: var(--band); color: #fff; font-weight: 600; flex: 1; }
+  button.small { font-size: 14px; min-height: 40px; padding: 6px 12px; flex: 0 0 auto; }
+  button:disabled { background: var(--fill); border-color: var(--line); color: var(--sub); }
+  button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }
+  header button:focus-visible { outline-color: #fff; }
+  .linkbtn { border: 0; padding: 0 4px; font-size: 14px; color: var(--hue); text-decoration: underline; text-underline-offset: 3px; }
   details { margin-top: 8px; }
-  summary { cursor: pointer; color: var(--accent); font-size: 14px; }
-  .fl { font-size: 13px; color: var(--sub); margin-top: 10px; }
-  .es { white-space: pre-wrap; font-size: 14px; background: var(--bg); border-radius: 4px; padding: 8px; margin-top: 6px; }
-  textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 4px; padding: 8px;
-             background: var(--card); color: var(--ink); }
-  textarea { min-height: 70px; margin-top: 6px; }
-  ul.plain { list-style: none; padding: 0; margin: 0; }
-  ul.plain li { padding: 7px 2px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-  ul.plain li:last-child { border-bottom: 0; }
+  summary { cursor: pointer; color: var(--hue); font-size: 15px; }
+  details.fold { margin-top: 20px; }
+  details.fold > summary { min-height: 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); list-style: none; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: "開く"; font-size: 14px; }
+  details.fold[open] > summary::after { content: "閉じる"; }
+  .fl { font-size: 14px; color: var(--sub); margin-top: 12px; }
+  .es { white-space: pre-wrap; font-size: 15px; background: var(--fill); padding: 10px 12px; margin-top: 6px; }
+  textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--edge); border-radius: 3px; padding: 9px 10px; background: var(--bg); color: var(--ink); }
+  textarea { min-height: 76px; margin-top: 6px; }
+  ul.plain li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   ul.plain li > span { min-width: 0; }
-  .time { font-variant-numeric: tabular-nums; color: var(--sub); min-width: 112px; display: inline-block; margin-right: 6px; }
   .done { color: var(--sub); }
-  .note { background: var(--mark); padding: 8px 10px; border-radius: 4px; font-size: 14px; white-space: pre-wrap; }
-  .step { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 4px; }
-  .partial { font-size: 13px; border-left: 3px solid var(--ng); padding: 4px 8px; margin-top: 8px; }
+  .note { border-left: 3px solid var(--hue); padding: 2px 0 2px 12px; margin-top: 16px; font-size: 15px; white-space: pre-wrap; }
+  .note.stale { border-color: var(--ng); }
+  .step { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 8px; }
+  .partial { font-size: 14px; border-left: 3px solid var(--ng); padding: 2px 10px; margin-top: 10px; }
   .q { font-size: 15px; margin-top: 12px; }
-  a { color: var(--accent); }
-  .empty { color: var(--sub); font-size: 14px; padding: 4px 2px; }
-  .toast { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg);
-           padding: 8px 14px; border-radius: 5px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); }
-  .toast.on { opacity: .92; }
-  .lbl { display: inline-block; font-size: 11px; border: 1px solid var(--accent); color: var(--accent); border-radius: 3px; padding: 0 4px; margin-right: 6px; vertical-align: 2px; }
-  .st { font-size: 13px; margin-top: 6px; }
+  a { color: var(--hue); text-underline-offset: 3px; }
+  .empty { color: var(--sub); font-size: 15px; padding: 14px 0; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg);
+           padding: 9px 16px; border-radius: 3px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 6; }
+  .toast.on { opacity: 1; }
+  .lbl { font-size: 13px; color: var(--hue); margin-right: 8px; }
+  .st { font-size: 14px; margin-top: 6px; }
   .st.okc { color: var(--ok); }
-  textarea.copy { min-height: 140px; background: var(--bg); }
-  /* 設定 */
-  #setup label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 4px; }
-  #setup .why { margin-top: 6px; }
+  textarea.copy { min-height: 140px; background: var(--fill); }
   .err { color: var(--ng); font-weight: 600; font-size: 15px; margin: 10px 0 0; }
-  .note.stale { border-left: 3px solid var(--ng); }
-  .soon { font-weight: 700; }
-  #asgNote .note, #asgNote .err { margin: 0 0 8px; }
-  /* 月末の残高を聞く小窓 */
-  .pop { position: fixed; inset: 0; z-index: 5; background: rgba(0,0,0,.45); overflow-y: auto; padding: 24px 16px; }
-  .pop[hidden] { display: none; }
-  .pop .card { max-width: 440px; margin: 0 auto; }
+  .soon { font-weight: 600; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs .in { display: flex; padding-left: 8px; padding-right: 8px; }
+  nav.tabs button { flex: 1; border: 0; border-top: 3px solid transparent; border-radius: 0; padding: 7px 0 9px; min-height: 58px; font-size: 15px; line-height: 1.3; color: var(--sub); margin-top: -1px; }
+  nav.tabs button[aria-pressed="true"] { border-top-color: var(--hue); color: var(--hue); font-weight: 600; }
+  nav.tabs small { display: block; font-size: 13px; min-height: 17px; font-variant-numeric: tabular-nums; }
+  footer { margin-top: 34px; font-size: 13px; color: var(--sub); }
+  footer .linkbtn { min-height: 40px; }
+  #setup { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 40px; }
+  #setup h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+  #setup label { display: block; font-size: 15px; font-weight: 600; margin: 18px 0 4px; }
+  .pop { position: fixed; inset: 0; z-index: 7; background: rgba(0,0,0,.5); overflow-y: auto; padding: 28px 16px; }
+  .pop .card { max-width: 440px; margin: 0 auto; background: var(--bg); padding: 20px; border-radius: 3px; }
   .bal { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .bal span { flex: 1; min-width: 0; font-size: 15px; }
   .bal input { width: 150px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
-<div class="wrap">
-
   <!-- 最初の設定（窓口のURLと合言葉）。合言葉が違うときもここに戻る -->
-  <section id="setup" hidden>
-    <header><h1>今日ページの設定</h1></header>
-    <div class="card">
-      <div class="why" style="margin-top:0">Google側の窓口（「今日ページの窓口」）のURLと合言葉を入れます。入れたものは、このスマホの中にだけ残ります。</div>
-      <div class="err" id="setupMsg" hidden></div>
-      <label for="fUrl">窓口のURL</label>
-      <input id="fUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
-      <label for="fKey">合言葉</label>
-      <input id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="英数字64文字">
-      <div class="why">合言葉は、窓口の setupApi を実行したときの「実行ログ」に出ています。</div>
-      <div class="row"><button class="main" id="saveCfg">保存して開く</button><button id="cancelCfg" hidden>やめる</button></div>
-    </div>
+  <section id="setup" class="in" hidden>
+    <h1>初期設定</h1>
+    <div class="why" style="margin-top:0">「今日ページの窓口」のURLと合言葉を入力してください。入力した内容は、この端末の中にだけ保存されます。</div>
+    <div class="err" id="setupMsg" hidden></div>
+    <label for="fUrl">窓口のURL</label>
+    <input id="fUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="fKey">合言葉</label>
+    <input id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="英数字64文字">
+    <div class="why">合言葉は、窓口の setupApi を実行したときの「実行ログ」に表示されています。</div>
+    <div class="row"><button class="main" id="saveCfg">保存して開く</button><button id="cancelCfg" hidden>戻る</button></div>
   </section>
 
-  <section id="main" hidden>
-  <header><h1 id="day">今日</h1><span class="meta"><span id="upd"></span><button class="linkbtn" id="reload">更新</button><button class="linkbtn" id="openCfg">設定</button></span></header>
+  <section id="main" data-tab="today" hidden>
+  <header class="top"><div class="in"><h1 id="tabName">今日</h1><span class="day" id="day"></span></div></header>
+  <div class="in">
   <div id="note"></div>
 
-  <h2>今やる</h2>
-  <div id="now"><div class="empty">読み込み中…</div></div>
+  <!-- 5つのレイヤー。どれも「いま」「このあと」の同じ形 -->
+  <div id="L-today">
+    <h2>いま<span id="nowN"></span></h2>
+    <ul class="rows" id="now"><li class="empty">読み込んでいます</li></ul>
+    <h2>このあと</h2>
+    <ul class="rows" id="events"></ul>
+    <details id="restBox" class="fold" hidden>
+      <summary id="restSum">そのほかの用件</summary>
+      <ul class="rows" id="rest"></ul>
+    </details>
+  </div>
 
-  <div id="rpWrap" hidden>
-    <h2>返信</h2>
+  <div id="L-reply" hidden>
+    <h2>いま<span id="rpN"></span></h2>
     <div id="rps"></div>
-    <div id="rpDone"></div>
+    <div id="rpWrap" hidden>
+      <h2>このあと</h2>
+      <div id="rpOld"></div>
+      <div id="rpDone"></div>
+    </div>
   </div>
 
-  <div id="apWrap" hidden>
-    <h2>押すだけ（送信OK）</h2>
-    <div id="bulk"></div>
-    <div id="aps"></div>
+  <div id="L-apply" hidden>
+    <h2>いま<span id="apN"></span></h2>
+    <div class="empty" id="apNone" hidden>承認や回答をお待ちしている応募はありません。</div>
+    <div id="apWrap" hidden><h3>承認待ち</h3><div id="bulk"></div><div id="aps"></div></div>
+    <div id="qWrap" hidden>
+      <h3>応募書類に必要な質問</h3>
+      <div class="why">保存した回答は、次回の準備で応募書類に反映します。</div>
+      <div id="qs"></div>
+    </div>
+    <h2>このあと</h2>
+    <div class="empty" id="apLater" hidden>予定されている作業はありません。</div>
+    <div id="loginWrap" hidden><h3>ログインが必要なサイト</h3><ul class="plain" id="login"></ul></div>
     <div id="decided"></div>
+    <details id="stepWrap" class="fold" hidden>
+      <summary id="stepSum">ご自身での手続き</summary>
+      <div class="why">適性検査や本登録など、ご本人の操作が必要なものです。</div>
+      <ul class="plain" id="steps"></ul>
+    </details>
   </div>
 
-  <div id="qWrap" hidden>
-    <h2>聞きたいこと（応募）</h2>
-    <div class="why" style="margin:0 2px 8px">答えを書いて保存すると、Claudeが次の回で応募に入れて先へ進めます。</div>
-    <div id="qs"></div>
+  <div id="L-plan" hidden>
+    <h2>いま<span id="ckN"></span></h2>
+    <h3>本日の予定</h3>
+    <ul class="rows" id="evToday"></ul>
+    <div id="ckWrap" hidden><h3>確認が必要な予定</h3><div id="cks"></div></div>
+    <div id="ppWrap" hidden><h3>カレンダーに無い予定</h3><div id="pps"></div></div>
+    <h2>このあと</h2>
+    <div id="plWrap" hidden><h3>会話をもとに追加した予定</h3><ul class="rows" id="pls"></ul></div>
+    <!-- 課題：朝のまとめメールの「■ 課題」と同じ行（scripts/apply.py が db/ から作る）。見るだけ -->
+    <div id="asgWrap" hidden>
+      <h3>大学の締切（14日以内）</h3>
+      <div id="asgNote"></div><ul class="plain" id="asg"></ul>
+      <div class="why" id="asgHint"></div>
+    </div>
+    <div id="upWrap" hidden><div id="ups"></div></div>
   </div>
 
-  <div id="loginWrap" hidden>
-    <h2>ログインしておくサイト</h2>
-    <div class="card"><ul class="plain" id="login"></ul>
-      <div class="why" style="margin-top:8px">「Googleでログイン」があればそれを使う。なければChromeにパスワードを作らせて保存。「ログインしたままにする」にチェック。</div></div>
+  <div id="L-prog" hidden>
+    <h2>いま<span id="wtN"></span></h2>
+    <h3>Claudeが回答を待っている件</h3>
+    <ul class="rows" id="wts"></ul>
+    <h2>このあと</h2>
+    <h3>話に出たまま、まだ済んでいない件</h3>
+    <ul class="rows" id="fds"></ul>
+    <!-- お金：月末の残高のまとめ（scripts/money.py の page）。人に見せたくないものなので、最初はたたんでおく（開くまで出さない） -->
+    <details id="moneyBox" class="fold" hidden>
+      <summary id="moneySum">お金</summary>
+      <div id="moneyBody"></div>
+      <div id="moneyAsk"></div>
+    </details>
   </div>
 
-  <div id="stepWrap" hidden>
-    <h2>残っている作業（応募）</h2>
-    <div class="card"><ul class="plain" id="steps"></ul>
-      <div class="why" style="margin-top:8px">適性検査や顔写真など、Claudeが代わりにできないもの。全部済むまで、応募は「完了」になりません。</div></div>
+  <footer><div id="upd"></div><button class="linkbtn" id="reload">最新の内容にする</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
   </div>
-
-  <h2>今日の予定</h2>
-  <div class="card"><ul class="plain" id="events"></ul></div>
-
-  <!-- 課題：朝のまとめメールの「■ 課題」と同じ行（scripts/apply.py が db/ から作る）。見るだけ。
-       済は、締切まで3日以内のものが「今やる」「ほかのやること」に出るので、そこで押す（同じ課題を2か所で押させない） -->
-  <div id="asgWrap" hidden>
-    <h2>課題（14日以内）</h2>
-    <div class="card"><div id="asgNote"></div><ul class="plain" id="asg"></ul>
-      <div class="why" id="asgHint" style="margin-top:8px"></div></div>
-  </div>
-
-  <details id="restBox" class="card" hidden>
-    <summary id="restSum">ほかのやること</summary>
-    <ul class="plain" id="rest" style="margin-top:6px"></ul>
-  </details>
-
-  <!-- お金：月末の残高のまとめ（scripts/money.py の page）。人に見せたくないものなので、最初はたたんでおく（開くまで出さない） -->
-  <details id="moneyBox" class="card" hidden>
-    <summary id="moneySum">お金</summary>
-    <div id="moneyBody"></div>
-    <div id="moneyAsk"></div>
-  </details>
+  <nav class="tabs" aria-label="レイヤー"><div class="in" id="tabs"></div></nav>
   </section>
 
   <!-- 月末の残高を聞く小窓。月の最後の日から次の月の7日まで、答えるまで開くたびに出す -->
   <div id="balPop" class="pop" role="dialog" aria-modal="true" aria-labelledby="balTitle" hidden>
     <div class="card">
-      <div id="balTitle" style="font-size:18px;font-weight:700"></div>
-      <div class="why">空のままの口座は、前回と同じとして数えます。</div>
+      <div id="balTitle" style="font-size:18px;font-weight:600"></div>
+      <div class="why">空欄の口座は、前回と同じ残高として集計します。</div>
       <div id="balRows"></div>
       <div class="err" id="balMsg" hidden></div>
-      <div class="row"><button class="main" id="balSave">保存</button><button id="balLater">あとで</button></div>
+      <div class="row"><button class="main" id="balSave">保存</button><button id="balLater">後で入力</button></div>
     </div>
   </div>
-</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -208,7 +250,14 @@ const OPENED = new Set();
 const okey = a => a.id + '|' + (a.hash || '');
 // 書きかけで、まだ保存していない文（キー n:<応募id> は直してほしいこと、q:<応募id>:<質問id> は答え）。描き直しても消さない
 const DRAFTS = {};
-const QSAVED = '保存した答え。Claudeが次の回で応募に入れます';
+const QSAVED = '保存済み。次回の準備で応募書類に反映します';
+// この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
+const PAGE_VERSION = 6;
+// 5つのレイヤー（下のボタン）。n は「いま」の件数
+const TABS = [['today', '今日'], ['reply', '返事'], ['apply', '応募'], ['plan', '予定'], ['prog', '進捗']];
+let TAB = 'today';
+const KEEP = new Set();   // 開いている行（描き直しても閉じない）
+const COUNT = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // リンクにしてよいのは http と https だけ（javascript: などは出さない）。link の label は esc 済みの文字を渡す
@@ -287,12 +336,12 @@ function showMain() { $('setup').hidden = true; $('main').hidden = false; }
 class BadKey extends Error {}
 async function readJson(resp) {
   const t = await resp.text();
-  try { return JSON.parse(t); } catch (e) { throw new Error('窓口の返事が読めません。URLを確かめてください'); }
+  try { return JSON.parse(t); } catch (e) { throw new Error('窓口の応答を読み取れません。URLをご確認ください'); }
 }
 function check(r) {
   if (r && r.ok === true) return r;
   if (r && r.ok === false && !r.error) throw new BadKey('合言葉が違います');
-  throw new Error((r && r.error) || '窓口の返事が読めません');
+  throw new Error((r && r.error) || '窓口の応答を読み取れません');
 }
 // 読むのも POST（合言葉をURLに入れない。履歴や記録に残らないように）
 async function getState() {
@@ -311,7 +360,7 @@ async function post(fn, args) {
 function call(fn, ...args) {
   return post(fn, args).catch(e => {
     if (e instanceof BadKey) showSetup('合言葉が違います');
-    else toast('失敗: ' + (e && e.message || e));
+    else toast('保存できませんでした：' + (e && e.message || e));
     throw e;
   });
 }
@@ -337,8 +386,8 @@ async function load(firstTime) {
   } catch (e) {
     loading = false;
     if (e instanceof BadKey) showSetup('合言葉が違います');
-    else if (!S) showSetup('窓口につながりません（' + (e && e.message || e) + '）');
-    else { fresh = false; render(); toast(navigator.onLine === false ? '電波がありません（前回の中身を表示中）' : '更新できませんでした（前回の中身を表示中）'); }
+    else if (!S) showSetup('窓口に接続できません（' + (e && e.message || e) + '）');
+    else { fresh = false; render(); toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
   } finally {
     loading = false; $('reload').disabled = false;
   }
@@ -366,7 +415,7 @@ function bulkItems() { return ((S.today || {}).approvals || []).filter(a => a.sh
 function drawBulk() {
   const n = bulkItems().length;
   $('bulk').innerHTML = n >= 2
-    ? '<div class="card"><div class="row" style="margin-top:0"><button class="ok" id="bulkOk">中身を見た短期 ' + n + '件をまとめてOK</button></div></div>' : '';
+    ? '<div class="row"><button class="ok" id="bulkOk">確認済みの短期 ' + n + '件をまとめて承認</button></div>' : '';
 }
 
 // 残っている作業の「済」。このページ（today）を作った後に押したものだけ済とみなす。
@@ -381,8 +430,8 @@ function stepDone(key) {
 // 送る仕組み（応募の送信）が動いているか。朝の係が today に sender_active を書く。無い（古い形）ときは、送るとは言わない
 // 言い方は scripts/apply.py の approval_label と同じにする
 const sendOn = () => !!(S && S.today && S.today.sender_active === true);
-const SEND_OFF = 'OK済み。ただ、送る仕組みがまだ止まっているので、自動ではまだ送りません';
-const okText = () => sendOn() ? 'OK（送る）' : 'OK';
+const SEND_OFF = '承認済み。自動送信が停止しているため、まだ送信していません';
+const okText = () => sendOn() ? '承認して送信する' : '承認する';
 
 // 出せたか確かめる作業（check）の答え。actions のうち、この today を作った後に押したもの（新しい方）
 function stepAnswer(acts) {
@@ -398,54 +447,99 @@ function todoState(id) {
   return t.state;
 }
 
+// ---------- 1行の形（何を／次にすること／期日） ----------
+// 題の頭の【大学】などの札は、題から外して下の行に回す
+function split(t) { const m = String(t == null ? '' : t).match(/^\s*【([^】]*)】\s*(.+)$/); return m ? { tag: m[1], t: m[2] } : { tag: '', t: String(t == null ? '' : t) }; }
+const short = d => { const m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; };
+// 今日から3日以内か（過ぎたものも入れる）
+function near(d) { const m = String(d || '').match(/^\d{4}-\d{2}-\d{2}/); return !!m && Date.parse(m[0]) - Date.parse(jstToday()) <= 3 * 86400000; }
+// o: { id, title, sub, due, right, body, check（済みにする印を出す）, off（済み） }
+function rowHtml(o) {
+  const x = split(o.title), subs = [x.tag, o.sub].filter(Boolean).join('・');
+  const head = '<span class="t">' + esc(x.t) + (subs ? '<small>' + esc(subs) + '</small>' : '') + '</span>' +
+    (o.right || short(o.due) ? '<span class="d' + (o.due && near(o.due) ? ' near' : '') + '">' + esc(o.right || short(o.due)) + '</span>' : '');
+  return '<li class="r' + (o.off ? ' off' : '') + '">' +
+    (o.check ? '<button class="chk' + (o.off ? ' on' : '') + '" aria-label="' + esc(x.t) + (o.off ? 'を未完了に戻す' : 'を済みにする') + '" data-todo="' + esc(o.id) + '" data-st="' + (o.off ? 'undo' : 'done') + '"></button>' : '') +
+    (o.body ? '<details data-keep="' + esc(o.id) + '"' + (KEEP.has(o.id) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + o.body + '</div></details>' : '<div class="s">' + head + '</div>') + '</li>';
+}
+const mins = x => (x.minutes ? '目安' + x.minutes + '分' : '');
+function todoRow(x) {
+  const st = todoState(x.id);
+  const body = (x.why ? '<div class="why">' + esc(x.why) + '</div>' : '') +
+    ((x.items || []).length ? '<ul class="plain">' + x.items.map(y => '<li><span>' + esc(y && y.title) + '</span></li>').join('') + '</ul>' : '') +
+    '<div class="row">' + link(x.link, '元のメールやページを開く', 'align-self:center') +
+    (st ? '' : '<button class="small" data-todo="' + esc(x.id) + '" data-st="later">明日以降にする</button>') + '</div>';
+  return rowHtml({ id: x.id, title: x.title, sub: [x.next, mins(x)].filter(Boolean).join('・'), due: x.deadline, body, check: true, off: st === 'done' });
+}
+// 会話から拾ったこと（scripts/loops.py の page）
+function loopRow(x, extra) {
+  const from = [x.source ? '「' + x.source + '」の会話' : '', short(x.said_at)].filter(Boolean).join('・');
+  return rowHtml({ id: x.id, title: x.title, sub: x.next, due: x.due, check: !extra, off: todoState(x.id) === 'done',
+    body: (from ? '<div class="why">' + esc(from) + (x.basis === 'inferred' ? '（Claudeの推測を含みます）' : '') + '</div>' : '') + (extra || '') });
+}
+// 長くなる欄は、最初の n 件だけ出して残りを畳む。開いた・閉じたは描き直しても変えない
+function some(key, rows, n, cls) {
+  const wrap = xs => cls === null ? xs.join('') : '<ul class="rows">' + xs.join('') + '</ul>';
+  return rows.length <= n + 1 ? wrap(rows) : wrap(rows.slice(0, n)) +
+    '<details class="fold" data-keep="' + key + '"' + (KEEP.has(key) ? ' open' : '') + '><summary>残り' + (rows.length - n) + (cls === null ? '日分' : '件') + '</summary>' + wrap(rows.slice(n)) + '</details>';
+}
+const empty = t => '<li class="empty">' + t + '</li>';
+const nKen = n => (n ? n + '件' : '');
+
+function showTab(t) {
+  if (!TABS.some(x => x[0] === t)) return;
+  TAB = t;
+  $('main').dataset.tab = t;
+  TABS.forEach(x => { $('L-' + x[0]).hidden = x[0] !== t; if (x[0] === t) $('tabName').textContent = x[1]; });
+  drawTabs();
+}
+function drawTabs() {
+  $('tabs').innerHTML = TABS.map(x => '<button data-tab="' + x[0] + '" aria-pressed="' + (x[0] === TAB) + '">' + x[1] + '<small>' + (COUNT[x[0]] || '') + '</small></button>').join('');
+}
+
 function render() {
   const T = S.today || {};
   S.actions = S.actions || { approvals: {}, todo: {}, notes: {} };
-  $('day').textContent = T.date ? md(T.date) : '今日';
-  // 上の小さい字：Claude が作った時刻と、窓口から取った時刻（いつの中身か）
-  $('upd').textContent = (T.generated_at ? 'Claude ' + String(T.generated_at).slice(11, 16) + ' 作成 ・ ' : '') + (asOf ? whenText(asOf) + ' 時点' : '');
+  $('day').textContent = T.date ? md(T.date) : '';
+  // 下の小さい字：Claude が作った時刻と、窓口から取った時刻（いつの中身か）、画面の版
+  $('upd').textContent = (T.generated_at ? 'Claude ' + String(T.generated_at).slice(11, 16) + ' 作成・' : '') + (asOf ? whenText(asOf) + ' 時点' : '');
+  $('ver').textContent = '第' + PAGE_VERSION + '版';
   // 前回の中身を出している間は、ずっと出しておく（消えるお知らせだけにしない）
-  const stale = fresh ? '' : '<div class="note stale">前回の中身（' + esc(whenText(asOf, true)) + '時点）・' + (loading ? '更新中…' : '更新できていません') + '</div>';
+  const stale = fresh ? '' : '<div class="note stale">前回の内容（' + esc(whenText(asOf, true)) + '時点）・' + (loading ? '更新しています' : '更新できていません') + '</div>';
   // today が今日（日本時間）の分でなければ（朝の係が止まった、まだ朝の分が来ていない）
-  const oldDay = T.date && T.date !== jstToday() ? '<div class="note stale">今日の分がまだ届いていません（' + md(T.date) + 'の中身）</div>' : '';
+  const oldDay = T.date && T.date !== jstToday() ? '<div class="note stale">本日分はまだ届いていません（' + md(T.date) + 'の内容です）</div>' : '';
   // 版：どちらが古いかで言い方を変える（日付の形 YYYY-MM-DD なので、文字で比べられる）。前回の中身では出さない
   const av = String(S.api_version || '');
   const oldVer = !fresh || av === API_VERSION ? ''
     : !av || av < API_VERSION
-      ? '<div class="note">Google側の「今日ページの窓口」のコードが古い版です（窓口 ' + esc(av || '版なし') + '、この画面 ' + API_VERSION + '）。Claude に「窓口が古い版」と伝えてください。</div>'
-      : '<div class="note">この画面が古い版です（この画面 ' + API_VERSION + '、窓口 ' + esc(av) + '）。電波のある所で閉じて開き直してください。直らなければ Claude に「今日ページの画面が古い」と伝えてください。</div>';
+      ? '<div class="note">Google側の「今日ページの窓口」のコードが古い版です（窓口 ' + esc(av || '版なし') + '、この画面 ' + API_VERSION + '）。Claudeに「窓口が古い版」とお伝えください。</div>'
+      : '<div class="note">この画面が古い版です（この画面 ' + API_VERSION + '、窓口 ' + esc(av) + '）。下の「最新の内容にする」を押してください。</div>';
   $('note').innerHTML = stale + oldDay + oldVer + (T.note ? '<div class="note">' + esc(T.note) + '</div>' : '');
 
-  // 今やる（終わったら次が出る）
+  // 今日：いま（3つまで。済んだら次が出る）
+  const L = T.loops && typeof T.loops === 'object' ? T.loops : {};
+  const list = k => (Array.isArray(L[k]) ? L[k] : []).filter(x => x && x.id);
   const seen = {}, all = [];
-  (T.now || []).concat(T.rest || []).forEach(x => { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; all.push(x); } });
+  // 会話から拾ったこと（回答待ちも）は、期日が3日以内なら今日に出す
+  (T.now || []).concat(list('waiting').concat(list('found')).filter(x => near(x.due)).map(x => ({ id: x.id, title: x.title, next: x.next, deadline: x.due, why: x.source ? '「' + x.source + '」の会話から' : '' })), T.rest || [])
+    .forEach(x => { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; all.push(x); } });
+  // 期日が今日までのものを先に。ほかは届いた順のまま
+  const urgent = x => { const m = String(x.deadline || '').match(/^\d{4}-\d{2}-\d{2}/); return m && m[0] <= jstToday() ? 0 : 1; };
+  all.sort((a, b) => urgent(a) - urgent(b));
   const open = all.filter(x => !todoState(x.id));
-  const top = open.slice(0, 2);
-  $('now').innerHTML = top.length ? top.map(x =>
-    '<div class="card big"><div class="title">' + esc(x.title) + '</div>' +
-    (x.why ? '<div class="why">' + esc(x.why) + '</div>' : '') +
-    '<div class="tags">' + (x.deadline ? '締切 <b>' + md(x.deadline) + '</b>　' : '') + (x.minutes ? '目安 ' + esc(x.minutes) + '分' : '') + '</div>' +
-    (safeUrl(x.link) ? '<div class="tags">' + link(x.link, '開く') + '</div>' : '') +
-    '<div class="row"><button class="main" data-todo="' + esc(x.id) + '" data-st="done">終わった</button>' +
-    '<button data-todo="' + esc(x.id) + '" data-st="later">あとで</button></div></div>').join('')
-    : '<div class="card"><div class="empty">今やることはありません。</div></div>';
-
-  // ほかのやること
+  const top = open.slice(0, 3);
+  $('now').innerHTML = top.length ? top.map(todoRow).join('') : empty('いま対応が必要な用件はありません。');
+  COUNT.today = top.length; $('nowN').textContent = nKen(top.length);
   const rest = all.filter(x => top.indexOf(x) < 0);
   $('restBox').hidden = !rest.length;
-  $('restSum').textContent = 'ほかのやること';
-  $('rest').innerHTML = rest.map(x => {
-    const st = todoState(x.id);
-    return '<li><span class="' + (st === 'done' ? 'done' : '') + '">' + esc(x.title) + (x.deadline ? '<br><small class="why">締切 ' + md(x.deadline) + '</small>' : '') + '</span>' +
-      (st ? '<button class="small" data-todo="' + esc(x.id) + '" data-st="undo">戻す</button>'
-          : '<button class="small" data-todo="' + esc(x.id) + '" data-st="done">済</button>') + '</li>';
-  }).join('');
+  $('restSum').textContent = 'そのほかの用件 ' + rest.length + '件';
+  $('rest').innerHTML = rest.map(todoRow).join('');
 
   // 承認
   const aps = (T.approvals || []);
   const pending = aps.filter(a => !apState(a));
   const decided = aps.filter(a => apState(a));
-  $('apWrap').hidden = !aps.length;
+  $('apWrap').hidden = !pending.length;
   drawBulk();
   $('aps').innerHTML = pending.map(a => {
     const saved = S.actions.notes && S.actions.notes[a.id] ? S.actions.notes[a.id].text : '';
@@ -453,46 +547,45 @@ function render() {
     const opened = OPENED.has(okey(a));
     // fields が無いのは、今の定期タスクが作る古い形（ESの最初の150字だけ）
     const full = Array.isArray(a.fields);
-    return '<div class="card ap"><div class="head"><div class="num">' + esc(a.n) + '</div><div style="flex:1;min-width:0">' +
-      '<div style="font-weight:700">' + esc(a.org || '') + (a.short ? '<span class="short">短期' + (a.days ? esc(a.days) + '日' : '') + '</span>' : '') + '</div>' +
-      '<div>' + esc(a.title || '') + '</div>' +
+    return '<div class="item">' +
+      '<div class="ttl">' + esc(a.n) + '. ' + esc(a.org || '') + '</div>' +
+      '<div>' + esc(a.title || '') + (a.short ? '（短期' + (a.days ? esc(a.days) + '日' : '') + '）' : '') + '</div>' +
       (a.label ? '<div class="tags"><span class="lbl">' + esc(a.label) + '</span></div>' : '') +
       (a.note ? '<div class="why">' + esc(a.note) + '</div>' : '') +
       '<div class="tags">' + (a.deadline ? '締切 <b>' + md(a.deadline) + '</b>　' : '') + (a.dates ? '日程 ' + esc(a.dates) : '') + '</div>' +
-      (a.warnings && a.warnings.length ? '<div class="why">注意: ' + esc(a.warnings.join(' / ')) + '</div>' : '') +
-      '</div></div>' +
-      '<details data-open="' + esc(a.id) + '"' + (opened ? ' open' : '') + '><summary>' + (full ? '中身を見る（全部）' : '中身を見る（一部だけ）') + '</summary>' +
+      (a.warnings && a.warnings.length ? '<div class="why">ご注意：' + esc(a.warnings.join(' / ')) + '</div>' : '') +
+      '<details data-open="' + esc(a.id) + '"' + (opened ? ' open' : '') + '><summary>' + (full ? '応募内容を確認する' : '応募内容を確認する（一部のみ）') + '</summary>' +
         detail(a) +
         (safeUrl(a.url) ? '<div class="tags">' + link(a.url, '募集ページ') + '</div>' : '') +
-        '<div class="tags" style="margin-top:10px">直してほしいこと（Claudeが次の回で直して、もう一度ここに出します）</div>' +
+        '<div class="tags" style="margin-top:10px">修正のご希望（次回の準備で反映し、改めてここに表示します）</div>' +
         '<textarea data-note="' + esc(a.id) + '">' + esc(note) + '</textarea>' +
-        '<div class="row"><button class="small" data-savenote="' + esc(a.id) + '">メモを保存</button></div>' +
+        '<div class="row"><button class="small" data-savenote="' + esc(a.id) + '">希望を保存</button></div>' +
       '</details>' +
-      '<div class="row"><button class="ok" data-dec="ok" data-id="' + esc(a.id) + '"' + (opened ? '>' + okText() : ' disabled>中身を見てからOK') + '</button>' +
-      '<button class="ng" data-dec="ng" data-id="' + esc(a.id) + '">やめる</button></div></div>';
+      '<div class="row"><button class="ok" data-dec="ok" data-id="' + esc(a.id) + '"' + (opened ? '>' + okText() : ' disabled>内容を確認すると承認できます') + '</button>' +
+      '<button class="ng" data-dec="ng" data-id="' + esc(a.id) + '">見送る</button></div></div>';
   }).join('');
   // 送る仕組みが止まっている間は「送ります」と言わない
-  const DLABEL = sendOn() ? { ok: 'OK・次の送信で送ります', ng: 'やめる', queued: 'OK済み・次の送信で送ります' }
-    : { ok: SEND_OFF, ng: 'やめる', queued: SEND_OFF };
+  const DLABEL = sendOn() ? { ok: '承認済み。次回の送信に含めます', ng: '見送り', queued: '承認済み。次回の送信に含めます' }
+    : { ok: SEND_OFF, ng: '見送り', queued: SEND_OFF };
   // OK済み（queued）の言い方は、窓口（応募の表）が label で送ってきたらそれを出す。ここで決めたものは、ここの言い方
   const dlabel = a => (apState(a) === 'queued' && a.label ? a.label : DLABEL[apState(a)] || '');
-  $('decided').innerHTML = decided.length ? '<div class="card"><ul class="plain">' + decided.map(a =>
+  $('decided').innerHTML = decided.length ? '<h3>承認・見送りの済んだ応募</h3><ul class="plain">' + decided.map(a =>
     '<li><span class="done">' + esc(a.n) + '. ' + esc(a.org || '') + ' ' + esc(a.title || '') + '<br><small>' + esc(dlabel(a)) + '</small>' +
       (a.note ? '<br><small class="why">' + esc(a.note) + '</small>' : '') + '</span>' +
-      '<button class="small" data-dec="cancel" data-id="' + esc(a.id) + '">取り消し</button></li>').join('') + '</ul></div>' : '';
+      '<button class="small" data-dec="cancel" data-id="' + esc(a.id) + '">取り消す</button></li>').join('') + '</ul>' : '';
 
   // 聞きたいこと（応募ごとの質問。答えは notes の q:<応募id>:<質問id> に保存し、Claudeが次の回で応募に入れる）
   const Q = T.questions || [];
   $('qWrap').hidden = !Q.length;
   const QG = []; Q.forEach(x => { const g = QG.find(y => y.id === x.id); if (g) g.items.push(x); else QG.push({ id: x.id, org: x.org, title: x.title, items: [x] }); });
-  $('qs').innerHTML = QG.map(g => '<div class="card"><div style="font-weight:700">' + esc(g.org || '') + '</div><div>' + esc(g.title || '') + '</div>' +
+  $('qs').innerHTML = QG.map(g => '<div class="item"><div class="ttl">' + esc(g.org || '') + '</div><div>' + esc(g.title || '') + '</div>' +
     g.items.map(x => {
       const key = 'q:' + x.id + ':' + x.qid;
       const saved = S.actions.notes && S.actions.notes[key] ? S.actions.notes[key].text : '';
       const v = DRAFTS[key] != null ? DRAFTS[key] : saved;
       return '<div class="q">' + esc(x.q) + '</div>' +
         '<textarea data-qa="' + esc(key) + '">' + esc(v) + '</textarea>' +
-        '<div class="row" style="margin-top:6px;align-items:center"><button class="small" data-saveqa="' + esc(key) + '">答えを保存</button>' +
+        '<div class="row" style="margin-top:6px;align-items:center"><button class="small" data-saveqa="' + esc(key) + '">回答を保存</button>' +
         '<span class="st okc" data-qst="' + esc(key) + '">' + (saved ? QSAVED : '') + '</span></div>';
     }).join('') + '</div>').join('');
 
@@ -501,44 +594,49 @@ function render() {
   const RS = S.reply_st || {};
   const rOpen = R.filter(r => r && r.id && !todoState(r.id));
   const rDone = R.filter(r => r && r.id && todoState(r.id));
-  $('rpWrap').hidden = !R.length;
   // 下書きを開くアカウントは、窓口が教えてくれる（このファイルにメールアドレスを書かない）
   const GM = 'https://mail.google.com/mail/' + (S.mail_user ? '?authuser=' + encodeURIComponent(S.mail_user) : '');
-  $('rps').innerHTML = rOpen.length ? rOpen.map(r => {
+  const card = r => {
     const st = RS[r.id] || {};
     const drafted = r.type === 'draft' || (r.type === 'alias' && st.state === 'drafted');
     let status = '', copy = true;
     if (r.stale) {
       // 古い返信（日付が過ぎた、今は当てはまらない話が入っている）：送らずに直す（2026-12-26。scripts/replies.py が見分ける）
-      status = '<div class="st">古いので、このままでは送らない（' + esc(r.stale) + '）。' + (drafted ? 'Gmailの下書きは直していない。' : '') + '直してほしければ Claude に頼む。</div>';
+      status = '<div class="st">内容が古くなったため、このままでは送れません（' + esc(r.stale) + '）。' + (drafted ? 'Gmailの下書きもそのままです。' : '') + '必要であれば、Claudeに書き直しをご依頼ください。</div>';
       copy = !drafted && !!r.body;
     } else if (drafted) {
-      status = '<div class="st okc">Gmailの下書きにあります' + (r.from && r.type === 'alias' ? '（差出人 ' + esc(r.from) + '）' : '') + '。中身を見て送るだけ。 <a href="' + esc(GM + '#drafts') + '" target="_blank" rel="noopener noreferrer">下書きを開く</a></div>';
+      status = '<div class="st okc">Gmailに下書きがあります' + (r.from && r.type === 'alias' ? '（差出人 ' + esc(r.from) + '）' : '') + '。内容を確認のうえ、そのまま送信できます。 <a href="' + esc(GM + '#drafts') + '" target="_blank" rel="noopener noreferrer">下書きを開く</a></div>';
       copy = false;
     } else if (r.type === 'alias') {
-      status = '<div class="st">' + (st.state === 'error' ? '下書きを作れなかったので' : esc(r.from_label || 'このアドレス') + 'がまだ仕事用Gmailの「他のアドレスから送信」に無いので') + '、下の文をコピーして' + esc(r.from_label || '元のアドレス') + 'のGmailから返信してください。</div>';
+      status = '<div class="st">' + (st.state === 'error' ? '下書きを作成できなかったため' : esc(r.from_label || 'このアドレス') + 'が仕事用Gmailの「他のアドレスから送信」に未登録のため') + '、下の文面をコピーし、' + esc(r.from_label || '元のアドレス') + 'のGmailからご返信ください。</div>';
     } else if (r.type === 'site') {
-      status = '<div class="st">メールに返信しても届きません。下の文をコピーして、' + esc(r.site || 'サイト') + 'の返信画面に貼ってください。</div>';
+      status = '<div class="st">メールへの返信では届きません。下の文面をコピーし、' + esc(r.site || 'サイト') + 'の返信画面に貼り付けてください。</div>';
     }
-    return '<div class="card"><div style="font-weight:700">' + (r.label ? '<span class="lbl">' + esc(r.label) + '</span>' : '') + esc(r.to_label || '') + '</div>' +
+    return '<div class="item"><div class="ttl">' + (r.label ? '<span class="lbl">' + esc(r.label) + '</span>' : '') + esc(r.to_label || '') + '</div>' +
       '<div>' + esc(r.subject || '') + '</div>' +
       (r.why ? '<div class="why">' + esc(r.why) + '</div>' : '') + status +
       (copy ? '<textarea class="copy" readonly data-copy="' + esc(r.id) + '">' + esc(r.body || '') + '</textarea>'
-            : '<details><summary>返信文を見る</summary><div class="es">' + esc(r.body || '') + '</div></details>') +
-      (r.check ? '<div class="why">送る前に: ' + esc(r.check) + '</div>' : '') +
+            : '<details><summary>文面を見る</summary><div class="es">' + esc(r.body || '') + '</div></details>') +
+      (r.check ? '<div class="why">送信前の確認：' + esc(r.check) + '</div>' : '') +
       '<div class="row">' +
         (copy ? '<button class="main" style="flex:0 0 auto;min-width:96px" data-docopy="' + esc(r.id) + '">コピー</button>' : '') +
         link(r.link, esc(r.link_label || '返信画面を開く'), 'align-self:center') +
-        '<button data-todo="' + esc(r.id) + '" data-st="done">返した</button></div></div>';
-  }).join('') : '<div class="card"><div class="empty">返信が必要なものはありません。</div></div>';
-  $('rpDone').innerHTML = rDone.length ? '<div class="card"><ul class="plain">' + rDone.map(r =>
-    '<li><span class="done">' + esc(r.to_label || '') + ' ' + esc(r.subject || '') + '<br><small>返した</small></span>' +
-    '<button class="small" data-todo="' + esc(r.id) + '" data-st="undo">戻す</button></li>').join('') + '</ul></div>' : '';
+        '<button data-todo="' + esc(r.id) + '" data-st="done">返信済みにする</button></div></div>';
+  };
+  // いま：そのまま返せるもの。このあと：古くなって書き直しが要るものと、返したもの
+  const rNow = rOpen.filter(r => !r.stale), rOld = rOpen.filter(r => r.stale);
+  $('rps').innerHTML = rNow.length ? rNow.map(card).join('') : '<div class="empty">返信が必要なメールはありません。</div>';
+  COUNT.reply = rNow.length; $('rpN').textContent = nKen(rNow.length);
+  $('rpWrap').hidden = !rOld.length && !rDone.length;
+  $('rpOld').innerHTML = rOld.length ? '<h3>書き直しが必要な返信</h3>' + rOld.map(card).join('') : '';
+  $('rpDone').innerHTML = rDone.length ? '<h3>返信済み</h3><ul class="plain">' + rDone.map(r =>
+    '<li><span class="done">' + esc(r.to_label || '') + ' ' + esc(r.subject || '') + '</span>' +
+    '<button class="small" data-todo="' + esc(r.id) + '" data-st="undo">戻す</button></li>').join('') + '</ul>' : '';
 
   // ログイン
-  const L = T.needs_login || [];
-  $('loginWrap').hidden = !L.length;
-  $('login').innerHTML = L.map(x => {
+  const LG = T.needs_login || [];
+  $('loginWrap').hidden = !LG.length;
+  $('login').innerHTML = LG.map(x => {
     // 「ログインした」は、そのサイトが必要になった時刻（since）より後に押したものだけ済とみなす。
     // 前に押したものが残っていても、また必要になったらボタンを出す（since の無い古い形は、押してあれば済）
     const key = 'login:' + x.site, t = S.actions.todo && S.actions.todo[key];
@@ -546,7 +644,7 @@ function render() {
     return '<li><span' + (did ? ' class="done"' : '') + '>' + esc(x.site) + (x.note ? '<br><small class="why">' + esc(x.note) + '</small>' : '') + '</span><span style="flex:0 0 auto">' +
       (safeUrl(x.url) ? link(x.url, '開く') + ' ' : '') +
       (did ? '<button class="small" data-todo="' + esc(key) + '" data-st="undo">戻す</button>'
-           : '<button class="small" data-todo="' + esc(key) + '" data-st="done">ログインした</button>') + '</span></li>';
+           : '<button class="small" data-todo="' + esc(key) + '" data-st="done">ログイン済みにする</button>') + '</span></li>';
   }).join('');
 
   // 残っている作業（応募ごとの、本人がやること）
@@ -556,20 +654,51 @@ function render() {
   const acts = x => (Array.isArray(x.actions) ? x.actions : []).filter(a => a && typeof a.key === 'string' && a.key);
   $('stepWrap').hidden = !P.length;
   const G = []; P.forEach(x => { const g = G.find(y => y.id === x.id); if (g) g.items.push(x); else G.push({ id: x.id, org: x.org, items: [x] }); });
+  $('stepSum').textContent = 'ご自身での手続き ' + P.length + '件';
+  const apN = pending.length + Q.length;
+  COUNT.apply = apN; $('apN').textContent = nKen(apN); $('apNone').hidden = !!apN;
+  $('apLater').hidden = !!(P.length || (T.needs_login || []).length || decided.length);
   $('steps').innerHTML = G.map(g => '<li style="display:block"><b>' + esc(g.org) + '</b>' + g.items.map(x => {
     const A = x.key ? [] : acts(x), ans = A.length ? stepAnswer(A) : null;
-    const btn = x.key ? '<button class="small" data-todo="' + esc(x.key) + '" data-st="done">済</button>'
+    const btn = x.key ? '<button class="small" data-todo="' + esc(x.key) + '" data-st="done">済みにする</button>'
       : ans ? '<button class="small" data-todo="' + esc(ans.key) + '" data-st="undo">戻す</button>'
       : A.length ? '<span style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
           A.map(a => '<button class="small" data-todo="' + esc(a.key) + '" data-st="done">' + esc(a.label || '') + '</button>').join('') + '</span>' : '';
     return '<div class="step"><span class="why' + (ans ? ' done' : '') + '">・' + (x.label ? '<span class="lbl">' + esc(x.label) + '</span>' : '') + esc(x.step || '') + (x.deadline ? '（' + md(x.deadline) + 'まで）' : '') +
-      (x.note ? '<br><small>' + esc(x.note) + '</small>' : '') + (ans ? '<br><small>' + esc(ans.label || '') + 'と答えた（次の回でClaudeが記録する）</small>' : '') + '</span>' + btn + '</div>';
+      (x.note ? '<br><small>' + esc(x.note) + '</small>' : '') + (ans ? '<br><small>' + esc(ans.label || '') + 'と回答済み（次回の準備で記録します）</small>' : '') + '</span>' + btn + '</div>';
   }).join('') + '</li>').join('');
 
-  // 予定
+  // 予定：今日の分は「今日」と「予定」の両方に出す
   const E = T.events || [];
-  $('events').innerHTML = E.length ? E.map(e => '<li><span><span class="time">' + esc(e.time || '終日') + '</span>' + esc(e.title) + '</span></li>').join('')
-    : '<li class="empty">予定なし</li>';
+  const evHtml = E.length ? E.map(e => rowHtml({ title: e.title, right: e.time || '終日' })).join('') : empty('予定はありません。');
+  $('events').innerHTML = evHtml; $('evToday').innerHTML = evHtml;
+  // 予定の食い違い（scripts/loops.py の checks）。「確認した」を押すと次の朝から出ない
+  const CK = list('checks').filter(x => todoState(x.id) !== 'done');
+  $('ckWrap').hidden = !CK.length; 
+  $('cks').innerHTML = some('f:cks', CK.map(x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="done">確認済みにする</button></div>')), 3);
+  // 会話やメールに出てくるが、カレンダーに無い予定。「追加する」を押すと、次の朝にカレンダーに入る
+  const PP = list('proposed').filter(x => todoState(x.id) !== 'done');
+  $('ppWrap').hidden = !PP.length; COUNT.plan = CK.length + PP.length; $('ckN').textContent = nKen(COUNT.plan);
+  $('pps').innerHTML = some('f:pps', PP.map(x => { const k = 'addcal:' + x.id, on = todoState(k) === 'done';
+    return loopRow(Object.assign({}, x, on ? { next: '翌朝、カレンダーに追加します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (on ? 'undo">追加をやめる' : 'done">カレンダーに追加する') + '</button>' +
+      (on ? '' : '<button class="small" data-todo="' + esc(x.id) + '" data-st="done">追加しない</button>') + '</div>'); }), 3);
+  // 会話から予定に入れたもの。外すと、次の朝にカレンダーから消える
+  const PL = list('planned');
+  $('plWrap').hidden = !PL.length;
+  $('pls').innerHTML = PL.map(x => { const k = 'uncal:' + x.id, off = todoState(k) === 'done';
+    return loopRow(Object.assign({}, x, off ? { next: '翌朝、カレンダーから外します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (off ? 'undo">外すのをやめる' : 'done">カレンダーから外す') + '</button></div>'); }).join('');
+  // この先の予定（2週間。今日の分は上にあるので、明日から）
+  const UP = (Array.isArray(L.upcoming) ? L.upcoming : []).filter(x => x && x.date > jstToday());
+  const days = []; UP.forEach(x => { const d = days.find(y => y.d === x.date); if (d) d.x.push(x); else days.push({ d: x.date, x: [x] }); });
+  $('upWrap').hidden = !days.length;
+  $('ups').innerHTML = some('f:ups', days.map(g => '<h3>' + md(g.d) + '</h3><ul class="rows">' + g.x.map(e =>
+    rowHtml({ title: e.title, sub: e.cal === '予定' ? '' : e.cal, right: e.until ? short(e.until) + 'まで' : e.time })).join('') + '</ul>'), 4, null);
+
+  // 進捗：Claudeが回答を待っていること、話したまま残っていること
+  const WT = list('waiting').filter(x => todoState(x.id) !== 'done'), FD = list('found');
+  $('wts').innerHTML = WT.length ? WT.map(x => loopRow(x)).join('') : empty('回答待ちの件はありません。');
+  $('fds').innerHTML = FD.length ? FD.map(x => loopRow(x)).join('') : empty('残っている件はありません。');
+  COUNT.prog = WT.length; $('wtN').textContent = nKen(WT.length);
 
   // 課題（朝のまとめメールの「■ 課題」と同じ行。締切の決まりは scripts/assignments.py の upcoming。ここでは並べ直さない）
   // 行は朝に作った文なので、開いている間に締切が過ぎた行（due が今より前）は隠す（メールと同じく、過ぎたものは出さない）。
@@ -585,10 +714,10 @@ function render() {
     $('asg').innerHTML = lines.length ? lines.map(x => {
       const s = String(x == null ? '' : x).replace(/^・/, '');
       return '<li><span' + (/（(今日|あと[0-3]日)）$/.test(s) ? ' class="soon"' : '') + '>' + esc(s) + '</span></li>';
-    }).join('') : AS.error ? '' : '<li class="empty">14日以内の締切はありません</li>';
+    }).join('') : AS.error ? '' : '<li class="empty">14日以内の締切はありません。</li>';
     const at = ts(AS.read_at);
-    $('asgHint').innerHTML = (isNaN(at) ? '' : esc(whenText(at, true)) + ' に読んだ締切。') +
-      '締切まで3日以内のものは「今やる」か「ほかのやること」にも出て、そこで「済」にできる（済にしたものは次の朝から消える）。';
+    $('asgHint').innerHTML = (isNaN(at) ? '' : esc(whenText(at, true)) + ' 時点の締切です。') +
+      '3日以内に迫ったものは「今日」にも表示し、そこで済みにできます。';
   }
 
   // お金（月末の残高のまとめ）。たたんだ箱の中に出す。開いた・閉じたは描き直しても変えない
@@ -600,12 +729,13 @@ function render() {
     const lines = Array.isArray(MO.lines) ? MO.lines : [];
     $('moneyBody').innerHTML = (MO.error ? '<div class="err">' + esc(MO.error) + '</div>' : '') +
       (lines.length ? '<ul class="plain" style="margin-top:6px">' + lines.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>'
-        : MO.error ? '' : '<div class="empty">まだ中身がありません</div>');
+        : MO.error ? '' : '<div class="empty">まだ記録がありません</div>');
     const ym = balMonth(), said = ym && balNote(ym);
     $('moneyAsk').innerHTML = !ym || !balAccounts().length ? ''
-      : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高は保存済み（次の朝に、まとめに入る）</span>' : '') +
-        '<button class="small" id="balOpen">' + (said || balAnswered(ym) ? '入れ直す' : balName(ym) + 'の残高を入れる') + '</button></div>';
+      : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高は保存済み（翌朝、まとめに反映します）</span>' : '') +
+        '<button class="small" id="balOpen">' + (said || balAnswered(ym) ? '入力し直す' : balName(ym) + 'の残高を入力する') + '</button></div>';
   }
+  drawTabs();
   balMaybe();
 }
 
@@ -662,14 +792,14 @@ function balNum(v) {
 function balSave() {
   const ym = balShown, items = {}, bad = [];
   balAccounts().forEach((a, i) => { const n = balNum($('bal' + i).value); if (n === null) return; if (isNaN(n)) bad.push(a.name || a.id); else items[a.id] = n; });
-  const err = bad.length ? '数字だけで入れてください：' + bad.join('、') : !Object.keys(items).length ? '1つ以上入れてください' : '';
+  const err = bad.length ? '数字だけで入力してください：' + bad.join('、') : !Object.keys(items).length ? '1つ以上入力してください' : '';
   $('balMsg').hidden = !err; $('balMsg').textContent = err;
   if (err) return;
   $('balSave').disabled = true;
   call('saveNote', balKey(ym), JSON.stringify({ items })).then(a => {
     gotActions(a); balClose(); render();
-    toast(balNote(ym) ? balName(ym) + 'の残高を保存しました' : '保存できていません。もう一度入れてください');
-  }, () => { $('balSave').disabled = false; $('balMsg').hidden = false; $('balMsg').textContent = '保存できませんでした。電波のある所でもう一度押してください'; });
+    toast(balNote(ym) ? balName(ym) + 'の残高を保存しました' : '保存できませんでした。もう一度入力してください');
+  }, () => { $('balSave').disabled = false; $('balMsg').hidden = false; $('balMsg').textContent = '保存できませんでした。通信できる場所で、もう一度お試しください'; });
 }
 
 // 応募の中身を全部見せる（フォームの各欄、添付、確認、OKの後に本人がやること）
@@ -684,16 +814,16 @@ function detail(a) {
       const v = String(f.value == null ? '' : f.value);
       const cnt = f.limit ? '（' + v.length + '／' + f.limit + '字）' : '';
       return '<div class="fl">' + esc(f.label) + esc(cnt) + '</div><div class="es">' + (v ? esc(v) : '<span class="why">（空）</span>') + '</div>';
-    }).join('') : '<div class="fl">書く欄はありません</div>';
+    }).join('') : '<div class="fl">入力項目はありません</div>';
   } else {
     // 古い形（今の定期タスクが作るもの）。OKは押せるが、全部ではないことをはっきり書く
-    h += '<div class="partial">この応募は、まだESの最初の150字しか出せません。全部は切り替えの後に見られます</div>' +
-      '<div class="es">' + (a.es_head ? esc(a.es_head) : '<span class="why">（ESの頭も入っていません）</span>') + '</div>';
+    h += '<div class="partial">この応募は、ESの冒頭150字のみ表示しています</div>' +
+      '<div class="es">' + (a.es_head ? esc(a.es_head) : '<span class="why">（ESはまだありません）</span>') + '</div>';
   }
   const FI = a.files || [];
   if (FI.length) h += '<div class="fl">添付</div><ul class="plain">' + FI.map(f => '<li><span>' + esc(f.label) + (f.file ? '（' + esc(f.file) + '）' : '') + '</span><span>' + (f.ok ? '用意済み' : '<b>未</b>') + '</span></li>').join('') + '</ul>';
   const ST = a.steps || [];
-  if (ST.length) h += '<div class="fl">OKの後に自分でやること</div><ul class="plain">' + ST.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>';
+  if (ST.length) h += '<div class="fl">承認後にご自身で行う手続き</div><ul class="plain">' + ST.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>';
   if (a.deadline_text) h += '<div class="fl">締切</div><div>' + esc(a.deadline_text) + '</div>';
   // 送り先（OKの後に実際に送る場所）が募集ページと違えば、その場所（ドメイン）を出す
   const to = hostOf(a.apply_url);
@@ -704,13 +834,14 @@ function detail(a) {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) return;
-  if (b.id === 'reload') { load(false); return; }
+  if (b.dataset.tab) { showTab(b.dataset.tab); if (typeof scrollTo === 'function') scrollTo(0, 0); return; }
+  if (b.id === 'reload') { updateApp(); return; }
   if (b.id === 'openCfg') { showSetup(''); return; }
   if (b.id === 'cancelCfg') { showMain(); return; }
   if (b.id === 'saveCfg') {
     const url = $('fUrl').value.trim(), key = $('fKey').value.trim();
-    if (!okApiUrl(url)) { showSetupMsg('窓口のURLは https:// で始まるものを入れてください'); return; }
-    if (!/^[0-9A-Za-z]{16,128}$/.test(key)) { showSetupMsg('合言葉は英数字だけです。コピーしたときの空白や改行が入っていないか確かめてください'); return; }
+    if (!okApiUrl(url)) { showSetupMsg('窓口のURLは https:// で始まるものを入力してください'); return; }
+    if (!/^[0-9A-Za-z]{16,128}$/.test(key)) { showSetupMsg('合言葉は英数字のみです。空白や改行が含まれていないかご確認ください'); return; }
     setCfg({ url, key });
     S = null; OPENED.clear();
     $('setupMsg').hidden = true;
@@ -723,7 +854,7 @@ document.addEventListener('click', ev => {
   if (b.id === 'balLater') {
     balSkip = jstToday();
     try { localStorage.setItem(K_BAL, balSkip); } catch (e) {}
-    balClose(); toast('あしたまた聞きます。すぐ入れるなら、下の「お金」から');
+    balClose(); toast('明日、改めてお伺いします。「進捗」の「お金」からも入力できます');
     return;
   }
   if (b.dataset.docopy) {
@@ -736,7 +867,7 @@ document.addEventListener('click', ev => {
   }
   if (b.dataset.todo) {
     b.disabled = true;
-    call('markTodo', b.dataset.todo, b.dataset.st).then(a => { gotActions(a); render(); toast(b.dataset.st === 'later' ? 'あとで' : b.dataset.st !== 'done' ? '戻しました' : /^(not)?sent:/.test(b.dataset.todo) ? '記録しました' : '終わり'); }, () => { b.disabled = false; });
+    call('markTodo', b.dataset.todo, b.dataset.st).then(a => { gotActions(a); render(); toast(b.dataset.st === 'later' ? '明日以降に回しました' : b.dataset.st !== 'done' ? '戻しました' : /^((not)?sent|uncal|addcal):/.test(b.dataset.todo) ? '記録しました' : '済みにしました'); }, () => { b.disabled = false; });
   } else if (b.dataset.dec) {
     const a = ((S.today || {}).approvals || []).find(x => x.id === b.dataset.id);
     b.disabled = true;
@@ -749,7 +880,7 @@ document.addEventListener('click', ev => {
     const id = b.dataset.savenote;
     const t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]').value;
     b.disabled = true;
-    call('saveNote', id, t).then(a => { gotActions(a); delete DRAFTS['n:' + id]; b.disabled = false; toast('メモを保存'); }, () => { b.disabled = false; });
+    call('saveNote', id, t).then(a => { gotActions(a); delete DRAFTS['n:' + id]; b.disabled = false; toast('保存しました'); }, () => { b.disabled = false; });
   } else if (b.dataset.saveqa) {
     const key = b.dataset.saveqa;
     const t = document.querySelector('textarea[data-qa="' + CSS.escape(key) + '"]').value;
@@ -759,7 +890,7 @@ document.addEventListener('click', ev => {
       const saved = !!(a.notes && a.notes[key]);
       const st = document.querySelector('[data-qst="' + CSS.escape(key) + '"]');
       if (st) st.textContent = saved ? QSAVED : '';
-      toast(saved ? '答えを保存' : '答えを消しました');
+      toast(saved ? '回答を保存しました' : '回答を削除しました');
     }, () => { b.disabled = false; });
   }
 });
@@ -775,15 +906,16 @@ function decideShown(ids, decision, hashes) {
       return !x || x.decision !== decision || (hashes[i] && x.hash !== hashes[i]);
     });
     render();
-    if (miss.length) toast('記録できませんでした。「更新」を押してからもう一度');
-    else if (decision === 'ok') toast((ids.length > 1 ? ids.length + '件 ' : '') + (sendOn() ? 'OK。次の送信で送ります' : 'OK。送る仕組みがまだ止まっているので、自動ではまだ送りません'));
-    else toast(decision === 'ng' ? 'やめました' : '取り消しました');
+    if (miss.length) toast('記録できませんでした。「最新の内容にする」を押してから、もう一度お試しください');
+    else if (decision === 'ok') toast((ids.length > 1 ? ids.length + '件 ' : '') + (sendOn() ? '承認しました。次回の送信に含めます' : '承認しました。自動送信が停止しているため、まだ送信していません'));
+    else toast(decision === 'ng' ? '見送りました' : '取り消しました');
   }, () => { if (S) render(); });
 }
 
 // 中身を開いたら、その応募のOKだけ押せるようにする（ページ全体は描き直さない。書きかけのメモを消さないため）
 document.addEventListener('toggle', e => {
   const d = e.target;
+  if (d.tagName === 'DETAILS' && d.dataset.keep) { if (d.open) KEEP.add(d.dataset.keep); else KEEP.delete(d.dataset.keep); return; }
   if (d.tagName !== 'DETAILS' || !d.dataset.open || !d.open || !S) return;
   const a = ((S.today || {}).approvals || []).find(x => x.id === d.dataset.open);
   if (!a || OPENED.has(okey(a))) return;
@@ -809,6 +941,21 @@ function maybeRefresh() {
 document.addEventListener('visibilitychange', maybeRefresh);
 window.addEventListener('pageshow', e => { if (e.persisted) maybeRefresh(); });
 
+// 「最新の内容にする」：新しい画面のファイルが出ていれば入れ替えて開き直し、同じ版なら中身だけ読み直す
+async function updateApp() {
+  try {
+    const r = await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' });
+    const m = r.ok && (await r.text()).match(/const PAGE_VERSION = (\d+);/);
+    if (m && Number(m[1]) > PAGE_VERSION) {
+      if (typeof caches !== 'undefined') for (const k of await caches.keys()) await caches.delete(k);
+      location.reload();
+      return;
+    }
+  } catch (e) {}
+  load(false);
+}
+
+showTab('today');
 load(true);
 
 // 電波が無くても開けるように、画面のファイルをこの端末に置いておく（sw.js）。中身は前回の分が出る
