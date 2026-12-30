@@ -527,7 +527,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 16;
+const PAGE_VERSION = 17;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -724,7 +724,7 @@ function drawPick() {
   $('bxOk').textContent = n ? '選んだ' + n + '件を' + (sendOn() ? '承認して送信する' : '承認する') : '承認するものを選んでください';
 }
 // ---------- 結果（応募の履歴。scripts/apply.py の history。新しい順。落ちたものも全部） ----------
-const RES = [['passed', '通過・受賞'], ['rejected', '不合格'], ['next', '次の段に進んだ'], ['wait', 'まだ連絡がない'], ['withdrawn', '辞退'], ['no_response', '連絡がないまま終了']];
+const RES = [['passed', '通過・受賞'], ['rejected', '不合格'], ['next', '次の段に進んだ'], ['wait', 'まだ連絡がない'], ['withdrawn', '辞退'], ['other', 'その他'], ['no_response', '連絡がないまま終了']];
 const resName = k => (RES.find(x => x[0] === k) || ['', ''])[1];
 const hists = () => { const H = (S.today || {}).history; return (Array.isArray(H) ? H : []).filter(x => x && x.id); };
 // この today を作った後に、ここで答えたもの（次の朝に表へ写る）
@@ -741,11 +741,12 @@ const RE = { kind: '' };
 function askHtml(x, few) {
   const on = REP.id === x.id;
   return '<div class="ask"><div class="ttl">' + esc(x.org) + '</div><div class="why" style="margin:0">' + esc([x.kind, x.title === x.org ? '' : x.title, x.on ? short(x.on) + ' 発表予定' : x.last ? short(x.last) + 'から動きなし' : '', isLater(x.id) && !few ? '後で回答' : ''].filter(Boolean).join('・')) + '</div>' +
-    '<div class="chips">' + RES.slice(0, few ? 4 : 6).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '">' + r[1] + '</button>').join('') + (few ? '<button data-asklater="' + esc(x.id) + '">後で回答する</button>' : '') + '</div>' +
-    (on ? '<textarea data-note="res:' + esc(x.id) + '" placeholder="' + (REP.r === 'passed' ? '賞の名前など（任意）' : REP.r === 'next' ? '次の段の内容（任意）' : '理由や感想（任意）') + '" aria-label="ひとこと">' + esc(DRAFTS['n:res:' + x.id] || '') + '</textarea><div class="row"><button class="main" data-ressave="' + esc(x.id) + '">この結果で保存</button></div>' : '') + '</div>';
+    '<div class="chips">' + RES.slice(0, few ? 6 : 7).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '">' + r[1] + '</button>').join('') + (few ? '<button data-asklater="' + esc(x.id) + '">後で回答する</button>' : '') + '</div>' +
+    (on ? '<textarea data-note="res:' + esc(x.id) + '" placeholder="' + (REP.r === 'passed' ? '賞の名前など（任意）' : REP.r === 'next' ? '次の段の内容（任意）' : REP.r === 'other' ? '内容を入力してください（必須）' : '理由や感想（任意）') + '" aria-label="ひとこと">' + esc(DRAFTS['n:res:' + x.id] || '') + '</textarea><div class="row"><button class="main" data-ressave="' + esc(x.id) + '">この結果で保存</button></div>' : '') + '</div>';
 }
 function saveResult(id, r, b) {
   const memo = String(DRAFTS['n:res:' + id] || '').trim().slice(0, 300);
+  if (r === 'other' && !memo) { toast('「その他」の内容を入力してください'); return; }
   if (b) b.disabled = true;
   call('saveNote', 'result:' + id, JSON.stringify(memo ? { r, memo } : { r })).then(a => {
     gotActions(a); REP.id = REP.r = ''; delete DRAFTS['n:res:' + id]; render(); drawMorning();
@@ -755,7 +756,7 @@ function saveResult(id, r, b) {
 function drawHist() {
   const H = hists(), st = x => { const s = resSaid(x.id); return s ? (s.r === 'wait' || s.r === 'next' ? 'pending' : s.r) : x.outcome || 'pending'; };
   const kinds = [...new Set(H.map(x => x.kind))], X = H.filter(x => !RE.kind || x.kind === RE.kind), n = k => X.filter(x => k.includes(st(x))).length;
-  $('reCnt').innerHTML = [['通過・受賞', ['passed']], ['不合格', ['rejected']], ['結果待ち', ['pending']], ['辞退など', ['withdrawn', 'no_response']]].map(k => '<div><b>' + n(k[1]) + '</b>' + k[0] + '</div>').join('');
+  $('reCnt').innerHTML = [['通過・受賞', ['passed']], ['不合格', ['rejected']], ['結果待ち', ['pending']], ['辞退など', ['withdrawn', 'no_response', 'other']]].map(k => '<div><b>' + n(k[1]) + '</b>' + k[0] + '</div>').join('');
   $('reKind').innerHTML = kinds.length < 2 ? '' : [''].concat(kinds).map(k => '<button data-of="res:' + esc(k) + '" aria-pressed="' + (RE.kind === k) + '">' + esc(k || 'すべて') + '</button>').join('');
   const A = resAsk().sort((a, b) => isLater(a.id) - isLater(b.id));
   $('reAsk').innerHTML = A.length ? '<div class="item" style="padding:0">' + A.map(x => askHtml(x)).join('') + '</div>' : '<div class="empty">回答をお待ちしている応募はありません。</div>';
@@ -765,7 +766,7 @@ function drawHist() {
       '<span class="d"><span class="rs ' + esc(k) + '">' + esc(s ? (s.r === 'passed' && s.memo) || resName(s.r) : x.result) + '</span>' + (day ? '<small style="display:block;text-align:right;font-weight:400;color:var(--sub)">' + short(day) + '</small>' : '') + '</span></summary><div class="b">' +
       (s ? '<div class="st okc">保存済み。翌朝、記録に反映します</div>' : '') +
       '<div class="why">' + esc(x.date ? md(x.date) + ' 応募' : '応募日の記録なし') + (x.on ? '・' + short(x.on) + ' 発表予定' : '') + '</div>' +
-      (x.reason ? '<div class="why">理由：' + esc(x.reason) + '</div>' : '') +
+      (x.reason ? '<div class="why">' + (x.outcome === 'other' ? '内容：' : '理由：') + esc(x.reason) + '</div>' : '') +
       ((x.stages || []).length ? '<ul class="plain">' + x.stages.map(t => '<li><span>' + esc(t) + '</span></li>').join('') + '</ul>' : '') +
       (x.proof ? '<div class="why">送信の確認：' + esc(x.proof) + '</div>' : '') +
       ((x.fields || []).length ? x.fields.map(f => '<div class="fl">' + esc(f.label) + '</div><div class="es">' + esc(f.value) + '</div>').join('') : '<div class="why">送った文章の控えはありません</div>') +
