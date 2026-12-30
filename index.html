@@ -125,7 +125,7 @@
   a { color: var(--hue); text-underline-offset: 3px; }
   .empty { color: var(--sub); font-size: 15px; padding: 10px 0; }
   .toast { position: fixed; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1b1d22; color: #fff;
-           padding: 10px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 6; }
+           padding: 10px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); z-index: 9; }
   .toast.on { opacity: 1; }
   .lbl { font-size: 13px; color: var(--hue); margin-right: 8px; }
   .st { font-size: 14px; margin-top: 6px; }
@@ -239,7 +239,7 @@
   /* 時間と調子 */
   select { width: 100%; font: inherit; font-size: 16px; min-height: 44px; border: 1px solid var(--edge); border-radius: 12px; padding: 8px 12px; background: var(--card); color: var(--ink); }
   #trk { margin-top: 16px; }
-  #trk .item, #tkCard { margin: 0; }
+  #trk .item { margin: 0; }
   .nowl { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; font-size: 15px; }
   .nowl span { color: var(--sub); font-size: 14px; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
   .nowl b { flex: 1; min-width: 0; }
@@ -527,7 +527,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 21;
+const PAGE_VERSION = 22;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -636,56 +636,77 @@ function check(r) {
   if (r && r.ok === false && !r.error) throw new BadKey('合言葉が違います');
   throw new Error((r && r.error) || '窓口の応答を読み取れません');
 }
-// 読むのも POST（合言葉をURLに入れない。履歴や記録に残らないように）
-async function getState() {
-  const c = getCfg();
-  const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ key: c.key, fn: 'state', args: [] }), cache: 'no-store', credentials: 'omit', redirect: 'follow' });
-  return check(await readJson(r));
+// 返事を待つのは、決めた長さまで。過ぎたら打ち切って、失敗として扱う（待ったままだと、更新も送信も止まる。2026-12-31）
+class NoReply extends Error {}
+async function timed(ms, go) {
+  const ab = typeof AbortController === 'function' ? new AbortController() : null, t = ab ? setTimeout(() => ab.abort(), ms) : 0;
+  try { return await go(ab ? { signal: ab.signal } : {}); }
+  catch (e) { throw ab && ab.signal.aborted ? new NoReply('返事がありません') : e; }
+  finally { if (t) clearTimeout(t); }
 }
+// 読むのも書くのも POST（合言葉をURLに入れない。履歴や記録に残らないように）。
+// 本文は JSON の文字（text/plain）。特別なヘッダーは付けない（余計な確認の通信が起きないように）
+let waitMs = 45000;   // 一度返事が無かったら、次からは2分まで待つ（遅いだけの窓口を、毎回失敗にしない）
+async function ask(fn, args) {
+  const c = getCfg();
+  try {
+    return await timed(waitMs, async o => check(await readJson(await fetch(c.url, Object.assign({ method: 'POST', body: JSON.stringify({ key: c.key, fn, args }), cache: 'no-store', credentials: 'omit', redirect: 'follow' }, o)))));
+  } catch (e) { if (e instanceof NoReply) waitMs = 120000; throw e; }
+}
+const getState = () => ask('state', []);
 // この画面が前提にしている窓口の版（apps-script/today-api/コード.gs の CODE_VERSION と同じにする）
 const API_VERSION = '2026-12-30';
-// 書く。本文は JSON の文字（text/plain）。特別なヘッダーは付けない（余計な確認の通信が起きないように）
-async function post(fn, args) {
-  const c = getCfg();
-  const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ key: c.key, fn: fn, args: args }), credentials: 'omit', redirect: 'follow' });
-  return check(await readJson(r)).actions;
-}
+const post = async (fn, args) => (await ask(fn, args)).actions;
 function call(fn, ...args) {
   return post(fn, args).catch(e => {
     if (e instanceof BadKey) showSetup('合言葉が違います');
-    else toast('保存できませんでした：' + (e && e.message || e));
+    else toast(e instanceof NoReply ? '返事がありません。「最新の内容にする」で、記録されたかご確認ください' : '保存できませんでした：' + (e && e.message || e));
     throw e;
   });
 }
 
-let lastLoad = 0, lastSeen = 0, loading = false;   // lastSeen：窓口にある記録を最後に見た時刻
+// 文を打っている間は、欄を作り直さない（打った字が消えないように）。欄を離れたら描き直す。
+// LATE：中身（S）は新しいのに、画面はまだ前のまま。この間は、見せていない中身を承認させない（下の click と toggle）
+let LATE = false, HELD = false;   // HELD：ボタンなどを押している途中
+const typing = tags => { const f = document.activeElement; return !!f && (tags || /^TEXTAREA$/).test(f.tagName || '') && !f.readOnly; };
+function redraw() { if (typing()) LATE = true; else render(); }
+
+let lastLoad = 0, lastSeen = 0, loading = false, turn = 0;   // lastSeen：窓口にある記録を最後に見た時刻。turn：何回目の読み込みか
 async function load(firstTime, quiet) {
   if (!getCfg()) { showSetup(''); return; }
   if (loading) return;
+  const me = ++turn;
   loading = true; keepQueue();
   $('reload').disabled = true;
   // 前回の中身があれば、待たずにすぐ出す（その後ろで新しい中身を取りに行く）。前回の中身だと、上にはっきり出す
   if (!S) {
     const c = readCache();
-    if (c) { S = c.s; S.actions = overlay(S.actions); fresh = false; asOf = ts(c.s.now) || Number(c.at) || 0; showMain(); render(); }
-  } else if (!fresh) render();
+    if (c) { S = c.s; S.actions = overlay(S.actions); fresh = false; asOf = ts(c.s.now) || Number(c.at) || 0; showMain(); try { render(); } catch (e) { S = null; } }   // 描けない中身が残っていても、窓口には頼む
+    else if ($('main').hidden && $('setup').hidden) showSetup('読み込んでいます。しばらくお待ちください');
+  } else if (!fresh) redraw();
   try {
     const s = await getState();
+    if (me !== turn) return;   // 待っている間に窓口を直した。古い窓口の返事は使わない
+    const first = !S;
+    if (!s.today) { s.lost = true; if (S && S.today) s.today = S.today; }   // 今日の中身が読めなければ、前の中身を残して知らせる
     s.actions = taken(s.actions, (s.today || {}).track);
+    clearTimeout(retryTimer);
     S = s; fresh = true; asOf = ts(s.now) || Date.now(); lastLoad = lastSeen = Date.now();
     recount(); keepEvents();
     saveCache();
     loading = false;
-    showMain(); render();
+    if (first) showMain();   // 自分で開いた設定は、読み込みが終わっても閉じない
+    redraw();
     if (!firstTime) toast('更新しました');
     flushQueue();
   } catch (e) {
+    if (me !== turn) return;
     loading = false;
     if (e instanceof BadKey) showSetup('合言葉が違います');
     else if (!S) showSetup('窓口に接続できません（' + (e && e.message || e) + '）');
-    else { fresh = false; render(); retryLater(); if (!quiet) toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
+    else { fresh = false; retryLater(); try { redraw(); } catch (x) {} if (!quiet) toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
   } finally {
-    loading = false; $('reload').disabled = false;
+    if (me === turn) { loading = false; $('reload').disabled = false; }
   }
 }
 
@@ -737,21 +758,21 @@ const resAsk = () => hists().filter(x => x.ask && !resSaid(x.id));
 // 「後で」にしたもの。朝の小窓では聞かず、回答待ちに残す（記録は21日で消えるので、3週間後にもう一度聞く）
 const isLater = id => todoState('later:' + id) === 'done';
 const REP = { id: '', r: '' };   // いま答えている応募と、選んだ結果
-const RE = { kind: '' };
+const RE = { kind: '' }, BUSY = new Set();   // BUSY：保存の返事を待っている応募。返事が来ると欄を閉じるので、待つ間は書き足せないようにする
 function askHtml(x, few) {
-  const on = REP.id === x.id;
+  const on = REP.id === x.id, off = BUSY.has(x.id) ? ' disabled' : '';
   return '<div class="ask"><div class="ttl">' + esc(x.org) + '</div><div class="why" style="margin:0">' + esc([x.kind, x.title === x.org ? '' : x.title, x.on ? short(x.on) + ' 発表予定' : x.last ? short(x.last) + 'から動きなし' : '', isLater(x.id) && !few ? '後で回答' : ''].filter(Boolean).join('・')) + '</div>' +
-    '<div class="chips">' + RES.slice(0, few ? 6 : 7).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '">' + r[1] + '</button>').join('') + (few ? '<button data-asklater="' + esc(x.id) + '">後で回答する</button>' : '') + '</div>' +
-    (on ? '<textarea data-note="res:' + esc(x.id) + '" placeholder="' + (REP.r === 'passed' ? '賞の名前など（任意）' : REP.r === 'next' ? '次の段の内容（任意）' : REP.r === 'other' ? '内容を入力してください（必須）' : '理由や感想（任意）') + '" aria-label="ひとこと">' + esc(DRAFTS['n:res:' + x.id] || '') + '</textarea><div class="row"><button class="main" data-ressave="' + esc(x.id) + '">この結果で保存</button></div>' : '') + '</div>';
+    '<div class="chips">' + RES.slice(0, few ? 6 : 7).map(r => '<button data-res="' + esc(r[0] + ':' + x.id) + '" aria-pressed="' + (on && REP.r === r[0]) + '"' + off + '>' + r[1] + '</button>').join('') + (few ? '<button data-asklater="' + esc(x.id) + '"' + off + '>後で回答する</button>' : '') + '</div>' +
+    (on ? '<textarea data-note="res:' + esc(x.id) + '" placeholder="' + (REP.r === 'passed' ? '賞の名前など（任意）' : REP.r === 'next' ? '次の段の内容（任意）' : REP.r === 'other' ? '内容を入力してください（必須）' : '理由や感想（任意）') + '" aria-label="ひとこと"' + (off && ' readonly') + '>' + esc(DRAFTS['n:res:' + x.id] || '') + '</textarea><div class="row"><button class="main" data-ressave="' + esc(x.id) + '"' + off + '>この結果で保存</button></div>' : '') + '</div>';
 }
-function saveResult(id, r, b) {
+function saveResult(id, r) {
   const memo = String(DRAFTS['n:res:' + id] || '').trim().slice(0, 300);
   if (r === 'other' && !memo) { toast('「その他」の内容を入力してください'); return; }
-  if (b) b.disabled = true;
+  BUSY.add(id); drawHist(); drawMorning();
   call('saveNote', 'result:' + id, JSON.stringify(memo ? { r, memo } : { r })).then(a => {
-    gotActions(a); REP.id = REP.r = ''; delete DRAFTS['n:res:' + id]; render(); drawMorning();
+    BUSY.delete(id); gotActions(a); if (REP.id === id) REP.id = REP.r = ''; delete DRAFTS['n:res:' + id]; render(); drawMorning();
     toast(!resSaid(id) ? '保存できませんでした。もう一度お試しください' : r === 'wait' ? '2週間後に、改めてお伺いします' : '結果を記録しました');
-  }, () => { if (b) b.disabled = false; });
+  }, () => { BUSY.delete(id); drawHist(); drawMorning(); });
 }
 function drawHist() {
   const H = hists(), st = x => { const s = resSaid(x.id); return s ? (s.r === 'wait' || s.r === 'next' ? 'pending' : s.r) : x.outcome || 'pending'; };
@@ -801,8 +822,11 @@ function stepAnswer(acts) {
 function todoState(id) {
   const t = S.actions.todo && S.actions.todo[id];
   if (!t) return '';
-  if (t.state === 'later' && t.date !== (S.today && S.today.date)) return '';
-  return t.state;
+  if (t.state !== 'later') return t.state;
+  // この today を作った後に押したか、その日の朝（7:30）から後に押したものだけ、回したとみなす。
+  // 夜中に押した分は、窓口の日付が「次の日」になるので、日付だけで見ると、出てほしい朝に出ない（2026-12-31）
+  const T = S.today || {}, same = t.date === T.date;
+  return isNaN(ts(t.at)) ? (same ? 'later' : '') : later(t.at, T.generated_at) || (same && jst(ts(t.at)).hm >= '07:30') ? 'later' : '';
 }
 
 // ---------- 1行の形（何を／次にすること／期日） ----------
@@ -867,7 +891,7 @@ function tableHtml(key, X, n) {
 }
 const bar4 = n => '<i class="bar4" style="--p:' + Math.max(0, Math.min(100, Number(n) || 0)) + '%"></i>';
 const cardHtml = x => '<button data-ofopen="' + esc(x.id) + '"><span class="tag" style="--k:var(--k-' + esc(x.kind) + ')">' + esc(kindName(x.kind)) + '</span><span class="n">' + esc(x.title) + '</span><span class="m">' + esc(ofMoney(x)) + '</span>' + (x.score ? bar4(x.score.total) : '') + '<span class="e' + (isNear(x) ? ' near' : '') + '">' +
-  (x.deadline ? '締切 ' + short(x.deadline) + (isNear(x) ? (daysTo(x.deadline) > 0 ? '（あと' + daysTo(x.deadline) + '日）' : '（今日まで）') : '') : OF_NOW.test(x.opens) ? '通年で受付' : dueText(x) === '未定' ? '時期未定' : dueText(x) + 'ごろ開始') + (x.ap ? '・' + (x.said === '承認済' ? '承認済み' : '確認待ち') : x.score ? '・' + esc(x.score.rank + ' ' + x.score.total + '点') : '') + '</span></button>';
+  (x.deadline ? '締切 ' + short(x.deadline) + (isNear(x) ? (daysTo(x.deadline) > 0 ? '（あと' + daysTo(x.deadline) + '日）' : daysTo(x.deadline) ? '（終了）' : '（今日まで）') : '') : OF_NOW.test(x.opens) ? '通年で受付' : dueText(x) === '未定' ? '時期未定' : dueText(x) + 'ごろ開始') + (x.ap ? '・' + (x.said === '承認済' ? '承認済み' : '確認待ち') : x.score ? '・' + esc(x.score.rank + ' ' + x.score.total + '点') : '') + '</span></button>';
 // おすすめの道筋（state/route.toml）
 function drawRoute(R) {
   const steps = R && R.steps || [];
@@ -995,7 +1019,7 @@ function drawExps() {
       '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>点の内訳、数字、使い方</summary>' +
       (s ? '<div class="pt wide">' + s.parts.map(p => '<span>' + esc(p[0]) + '</span><i style="--p:' + Math.round(p[1] / p[2] * 100) + '%"></i><span>' + p[1] + '/' + p[2] + '</span><em>' + esc(p[3]) + '</em>').join('') + '</div>' : '') +
       list('数字と結果', e.points || [], xs => '<ul class="pm plus">' + xs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>') + (e.learned ? '<div class="fl">学んだこと</div><div>' + esc(e.learned) + '</div>' : '') +
-      list('根拠と成果物', (e.links || []).filter(x => safeUrl(x.url)), xs => '<ul class="lk">' + xs.map(x => '<li>' + link(x.url, x.label) + '</li>').join('') + '</ul>') +
+      list('根拠と成果物', (e.links || []).filter(x => safeUrl(x.url)), xs => '<ul class="lk">' + xs.map(x => '<li>' + link(x.url, esc(x.label)) + '</li>').join('') + '</ul>') +
       list('テーマごとの使い方', Object.keys(e.how || {}), xs => '<dl class="fx" style="margin-top:6px">' + xs.map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(e.how[k]) + '</dd>').join('') + '</dl>') + (e.caution ? '<div class="fl">書くときの注意</div><div>' + esc(e.caution) + '</div>' : '') +
       list('足りないこと', G, xs => '<ul class="pm minus" style="margin-bottom:0">' + xs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>') +
       '<textarea data-note="' + esc(key) + '" placeholder="直したいところ、足したいこと" aria-label="' + esc(e.title) + 'に足すこと">' + esc(v) + '</textarea><div class="row"><button class="small" data-savenote="' + esc(key) + '">保存</button>' + (saved ? '<span class="st okc">保存済み。土曜の朝に反映します</span>' : '') + '</div></details>' +
@@ -1021,7 +1045,7 @@ function answers(id) {
   Object.keys(N).filter(k => k.startsWith('expa:' + id + ':')).sort((a, b) => (ts(N[a].at) || 0) - (ts(N[b].at) || 0)).forEach(k => { const x = readNote(k); if (x) Object.assign(out, x); });
   return out;
 }
-const openQ = e => { const A = answers(e.id); return (e.questions || []).filter(q => !q.answer && !A[q.id]); };
+const openQ = e => { const A = answers(e.id); return (e.questions || []).filter(q => !(q.id in A ? A[q.id] : q.answer)); };
 // 聞きたい活動。まだ点が無いもの（新しく終わった、書き足した）を先に、あとは伸びる点の大きい順
 const askExps = () => exps().filter(e => e.state !== 'ongoing' && openQ(e).length).sort((a, b) => !!a.score - !!b.score || (b.score ? b.score.room : 0) - (a.score ? a.score.room : 0));
 const qaSub = e => '質問' + openQ(e).length + '問・約' + Math.max(1, Math.ceil(openQ(e).length * .7)) + '分' + (e.score && e.score.room ? '。答えると+' + e.score.room + '点の目安' : '。お答えをもとに採点します');
@@ -1036,7 +1060,7 @@ function drawQa() {
   if (!e) { box.innerHTML = ''; return; }
   const A = answers(e.id), names = { role: '役割と主体性', action: '課題と工夫', result: '成果の数字', proof: '第三者の評価', learn: '学びと再現性', scale: '規模と継続' };
   box.innerHTML = '<div class="bar"><div><button data-qaopen="">‹ 戻る</button><b>' + esc(e.title) + '</b></div></div><div class="bd"><div class="why" style="margin:14px 0">短い言葉で構いません。分からないものは空欄のままにしてください。ほかの方のお名前は書かないでください。</div>' +
-    (e.questions || []).map(q => { const k = 'qa:' + e.id + ':' + q.id, v = DRAFTS['n:' + k] != null ? DRAFTS['n:' + k] : A[q.id] || q.answer || '';
+    (e.questions || []).map(q => { const k = 'qa:' + e.id + ':' + q.id, v = DRAFTS['n:' + k] != null ? DRAFTS['n:' + k] : q.id in A ? A[q.id] : q.answer || '';
       return '<div class="qa"><small>' + (names[q.part] || '') + '</small><div>' + esc(q.q) + '</div><textarea data-note="' + esc(k) + '" aria-label="' + esc(q.q) + '">' + esc(v) + '</textarea></div>'; }).join('') +
     '<div class="row"><button class="main" data-qasave="' + esc(e.id) + '">保存</button></div></div>';
 }
@@ -1046,7 +1070,8 @@ function saveQa(id) {
   if (!e) return;
   for (const q of e.questions || []) {
     const d = DRAFTS['n:qa:' + id + ':' + q.id], v = String(d != null ? d : A[q.id] || '').trim();
-    if (!v || (v === q.answer && !A[q.id])) continue;
+    // 空は、前の答えを消すときだけ送る（一度消した分も、控えごと置き換わるので入れ直す）
+    if (v ? v === q.answer && !(q.id in A) : !(q.id in A) && (d == null || !q.answer)) continue;
     if (JSON.stringify({ [q.id]: v }).length > NOTE_MAX) { toast('1つの答えは1900字ほどまでにしてください'); return; }
     const last = chunks[chunks.length - 1];
     if (JSON.stringify(Object.assign({}, last, { [q.id]: v })).length > NOTE_MAX) chunks.push({ [q.id]: v }); else last[q.id] = v;
@@ -1088,16 +1113,17 @@ function changes(p) {
 const ASK_MAX = 3;   // 1度に聞く数。残りは「実績」の「結果」に並ぶ
 // 出すのは、今の中身が取れていて、まだ見せていない朝の分のときだけ。閉じると残高の小窓に続く
 function mornMaybe() {
+  if (MORN && MORN.at !== (S.today || {}).generated_at) MORN = null;   // 閉じないまま次の朝の分が届いたら、作り直す
   drawMorning();
   if (MORN) return true;
-  if (!fresh || POP || !(S.today || {}).generated_at) return false;
+  if (!fresh || POP || $('main').hidden || !(S.today || {}).generated_at) return false;   // 設定を開いている間は、上に重ねない
   const p = lastSnap();
   if (p && p.at === S.today.generated_at) return false;
   const rows = changes(p), ask = resAsk().filter(x => !isLater(x.id));
   // 活動への質問：新しく終わった・書き足したものは2つまで。無ければ、前からの活動を1日に1つ
   const X = askExps().filter(e => !isLater('exp:' + e.id)), fre = X.filter(e => !e.score), exp = (fre.length ? fre.slice(0, 2) : X.slice(0, 1)).map(e => e.id);
   if (!rows.length && !ask.length && !exp.length) { keepSnap(); return false; }
-  MORN = { rows, exp, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
+  MORN = { at: S.today.generated_at, rows, exp, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
   drawMorning();
   return true;
 }
@@ -1160,6 +1186,7 @@ function drawTabs() {
 }
 
 function render() {
+  LATE = true;   // 途中で失敗したら、画面と中身が違うままと覚えておく
   const T = S.today || {};
   S.actions = S.actions || { approvals: {}, todo: {}, notes: {} };
   $('day').textContent = T.date ? md(T.date) : '';
@@ -1178,7 +1205,8 @@ function render() {
     : !av || av < API_VERSION
       ? '<div class="note">Google側の「マイボードの窓口」のコードが古い版です（窓口 ' + esc(av || '版なし') + '、この画面 ' + API_VERSION + '）。Claudeに「窓口が古い版」とお伝えください。</div>'
       : '<div class="note">この画面が古い版です（この画面 ' + API_VERSION + '、窓口 ' + esc(av) + '）。下の「最新の内容にする」を押してください。</div>';
-  $('note').innerHTML = stale + oldDay + oldVer + (T.note ? '<div class="note day">' + esc(T.note) + '</div>' : '');
+  const lost = !S.lost ? '' : '<div class="note stale">' + (T.date ? '最新の中身を読めませんでした。前の内容を表示しています' : '今日の中身を読めませんでした。しばらくしてから「最新の内容にする」を押してください') + '</div>';
+  $('note').innerHTML = stale + lost + oldDay + oldVer + (T.note ? '<div class="note day">' + esc(T.note) + '</div>' : '');
 
   // 今日：いま（3つまで。済んだら次が出る）
   const L = T.loops && typeof T.loops === 'object' ? T.loops : {};
@@ -1330,7 +1358,7 @@ function render() {
   $('stepWrap').hidden = !P.length;
   const G = []; P.forEach(x => { const g = G.find(y => y.id === x.id); if (g) g.items.push(x); else G.push({ id: x.id, org: x.org, items: [x] }); });
   $('stepSum').textContent = 'ご自身での手続き ' + P.length + '件';
-  const apN = pending.length + Q.length;
+  const apN = pending.length + batch.length + Q.length;
   COUNT.apply = apN; $('apN').textContent = nKen(apN); $('apNone').hidden = !!apN;
   $('apLater').hidden = !!(P.length || (T.needs_login || []).length || decided.length);
   $('steps').innerHTML = G.map(g => '<li style="display:block"><b>' + esc(g.org) + '</b>' + g.items.map(x => {
@@ -1351,13 +1379,14 @@ function render() {
   const evHtml = E.length ? E.map(e => rowHtml({ title: e.title, right: e.time || '終日' })).join('') : empty('予定はありません。');
   $('events').innerHTML = evHtml; $('evToday').innerHTML = evHtml;
   // 予定の食い違い（scripts/loops.py の checks）。「確認した」を押すと次の朝から出ない
-  const CK = list('checks').filter(x => todoState(x.id) !== 'done');
+  // 済みにしたものも、その日は同じ場所に残す（押し間違えたら戻せるように）。件数には入れない
+  const isOff = x => todoState(x.id) === 'done', CK = list('checks');
   $('ckWrap').hidden = !CK.length; 
-  $('cks').innerHTML = some('f:cks', CK.map(x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="done">確認済みにする</button></div>')), 3);
+  $('cks').innerHTML = some('f:cks', CK.map(x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="' + (isOff(x) ? 'undo">戻す' : 'done">確認済みにする') + '</button></div>')), 3);
   // 会話やメールに出てくるが、カレンダーに無い締切。ここに出すだけで、カレンダーには入れない（2026-12-30 本人の決定）。
   // 「追加する」のボタンは、Claudeから足す動きが動いているとき（cal_add が true）だけ出す。今は止めてある（automations.toml の calendar-add）
   const PP = list('proposed');
-  $('ppWrap').hidden = !PP.length; COUNT.plan = CK.length; $('ckN').textContent = nKen(COUNT.plan);
+  $('ppWrap').hidden = !PP.length; COUNT.plan = CK.filter(x => !isOff(x)).length; $('ckN').textContent = nKen(COUNT.plan);
   $('pps').innerHTML = some('f:pps', PP.map(x => { const k = 'addcal:' + x.id, on = todoState(k) === 'done';
     if (L.cal_add !== true) return loopRow(x, '', true);
     return loopRow(Object.assign({}, x, on ? { next: '翌朝、カレンダーに追加します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (on ? 'undo">追加をやめる' : 'done">カレンダーに追加する') + '</button></div>', true); }), 3);
@@ -1367,17 +1396,17 @@ function render() {
   $('pls').innerHTML = PL.map(x => { const k = 'uncal:' + x.id, off = todoState(k) === 'done';
     return loopRow(Object.assign({}, x, off ? { next: '翌朝、カレンダーから外します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (off ? 'undo">外すのをやめる' : 'done">カレンダーから外す') + '</button></div>'); }).join('');
   // この先の予定（2週間。今日の分は上にあるので、明日から）
-  const UP = (Array.isArray(L.upcoming) ? L.upcoming : []).filter(x => x && x.date > jstToday());
+  const UP = (Array.isArray(L.upcoming) ? L.upcoming : []).filter(x => x && x.date > (T.date || jstToday()));
   const days = []; UP.forEach(x => { const d = days.find(y => y.d === x.date); if (d) d.x.push(x); else days.push({ d: x.date, x: [x] }); });
   $('upWrap').hidden = !days.length;
   $('ups').innerHTML = some('f:ups', days.map(g => '<h3>' + md(g.d) + '</h3><ul class="rows">' + g.x.map(e =>
     rowHtml({ title: e.title, sub: e.cal === '予定' ? '' : e.cal, right: e.until ? short(e.until) + 'まで' : e.time })).join('') + '</ul>'), 4, null);
 
   // 進捗：Claudeが回答を待っていること、話したまま残っていること
-  const WT = list('waiting').filter(x => todoState(x.id) !== 'done'), FD = list('found');
+  const WT = list('waiting'), FD = list('found');
   $('wts').innerHTML = WT.length ? WT.map(x => loopRow(x)).join('') : empty('回答待ちの件はありません。');
   $('fds').innerHTML = FD.length ? FD.map(x => loopRow(x)).join('') : empty('残っている件はありません。');
-  COUNT.prog = WT.length; $('wtN').textContent = nKen(WT.length);
+  COUNT.prog = WT.filter(x => !isOff(x)).length; $('wtN').textContent = nKen(COUNT.prog);
 
   // 課題（朝のまとめメールの「■ 課題」と同じ行。締切の決まりは scripts/assignments.py の upcoming。ここでは並べ直さない）
   // 行は朝に作った文なので、開いている間に締切が過ぎた行（due が今より前）は隠す（メールと同じく、過ぎたものは出さない）。
@@ -1416,6 +1445,7 @@ function render() {
   }
   drawTrack();
   drawTabs();
+  LATE = false;
   if (!mornMaybe()) balMaybe();
 }
 
@@ -1561,17 +1591,19 @@ async function flushQueue() {
       keepQueue();
       gotActions(a);
     }
-    render();
+    redraw();
   } catch (e) {
     if (e instanceof BadKey) showSetup('合言葉が違います'); else drawTrack();
   } finally { flushing = false; SENDING = ''; }
   retryLater();
 }
-// まだ送れていないものがあれば、1分ごとに送り直す（前回の中身を出しているときは、読み直してから送る）
+// まだ送れていないものがあるか、読み直せていなければ、1分ごとにやり直す（前回の中身を出しているときは、読み直してから送る）。
+// 送るものが無ければ、設定を書いている間は待つ
 let retryTimer = 0;
 function retryLater() {
   clearTimeout(retryTimer);
-  if (S && Object.keys(QUEUE).length) retryTimer = setTimeout(() => flushQueue(), 60000);
+  const left = () => Object.keys(QUEUE).length;
+  if (S && (left() || !fresh)) retryTimer = setTimeout(() => (left() ? flushQueue() : $('main').hidden ? retryLater() : load(true, true)), 60000);
 }
 function readNote(k) {
   const n = S && S.actions && S.actions.notes && S.actions.notes[k];
@@ -2376,7 +2408,7 @@ function balNote(ym) {
 // 自分から出すのは、今の中身を窓口から取れていて、まだ答えていないときだけ（電波が無いと保存できないため）
 function balMaybe() {
   const ym = balMonth();
-  if (!ym || !fresh || balShown || !balAccounts().length || balNote(ym) || balAnswered(ym)) return;
+  if (!ym || !fresh || $('main').hidden || balShown || !balAccounts().length || balNote(ym) || balAnswered(ym)) return;
   let skip = balSkip;
   try { skip = localStorage.getItem(K_BAL) || skip; } catch (e) {}
   if (skip !== jstToday()) balOpen(ym);
@@ -2458,7 +2490,7 @@ document.addEventListener('click', ev => {
   if (b.id === 'reload' || b.id === 'verGo') { updateApp(); return; }
   if (b.id === 'verOk') { $('verBar').hidden = true; try { localStorage.setItem(K_SEEN, String(PAGE_VERSION)); } catch (e) {} return; }
   if (b.id === 'openCfg') { showSetup(''); return; }
-  if (b.id === 'cancelCfg') { showMain(); return; }
+  if (b.id === 'cancelCfg') { showMain(); if (S) render(); return; }
   if (b.id === 'copyCfg') {
     const c = getCfg();
     if (!c) return;
@@ -2473,12 +2505,18 @@ document.addEventListener('click', ev => {
     if (!/^[0-9A-Za-z]{16,128}$/.test(key)) { showSetupMsg('合言葉は英数字のみです。空白や改行が含まれていないかご確認ください'); return; }
     setCfg({ url, key });
     S = null; OPENED.clear();
+    turn++; loading = false;   // 前の窓口への読み込みが残っていれば、やめる
     $('setupMsg').hidden = true;
     load(true);
     return;
   }
   if (b.dataset.lookSet) { try { localStorage.setItem(K_LOOK, b.dataset.lookSet); } catch (e) {} applyLook(); return; }
   if (!S) return;
+  if (LATE && (b.dataset.dec || b.dataset.morn != null || /^(bxOk|bulkOk)$/.test(b.id))) {
+    let t = '内容が新しくなりました。ご確認のうえ、もう一度押してください';
+    try { render(); } catch (e) { t = '最新の内容を表示できないため、いまは操作できません'; }
+    toast(t); return;
+  }
   if (b.dataset.qaopen != null) { QA = b.dataset.qaopen; drawQa(); $('qaPop').scrollTop = 0; return; }
   if (b.dataset.qasave) { saveQa(b.dataset.qasave); return; }
   if (trackClick(b)) return;
@@ -2494,13 +2532,13 @@ document.addEventListener('click', ev => {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptOf(x)).then(ok, ng); else ng();
     return;
   }
-  if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r, b); return; } REP.id = id; REP.r = r; drawHist(); drawMorning(); return; }
+  if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r); return; } REP.id = id; REP.r = r; drawHist(); drawMorning(); return; }
   if (b.dataset.asklater) {
     b.disabled = true;
     call('markTodo', 'later:' + b.dataset.asklater, 'done').then(a => { gotActions(a); render(); toast(isLater(b.dataset.asklater) ? '「実績」の「回答待ち」に移しました' : '保存できませんでした。もう一度お試しください'); }, () => { b.disabled = false; });
     return;
   }
-  if (b.dataset.ressave) { if (REP.id === b.dataset.ressave) saveResult(REP.id, REP.r, b); return; }
+  if (b.dataset.ressave) { if (REP.id === b.dataset.ressave) saveResult(REP.id, REP.r); return; }
   if (b.dataset.morn != null) { closeMorning(b.dataset.morn); return; }
   if (b.id === 'balOpen') { balOpen(balMonth()); return; }
   if (b.id === 'balSave') { balSave(); return; }
@@ -2547,17 +2585,17 @@ document.addEventListener('click', ev => {
     const id = b.dataset.savenote;
     const t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]').value;
     if (tooLong(t)) return;
-    b.disabled = true;
     if (id === 'exp:new' && !t.trim()) { toast('入力されていません'); return; }
+    b.disabled = true;
     // 新しい活動は、続けて何件でも足せるように、1件ずつ別の名前で入れる
-    call('saveNote', id === 'exp:new' ? 'exp:new-' + Date.now().toString(36) : id, t).then(a => { gotActions(a); delete DRAFTS['n:' + id]; b.disabled = false; if (id === 'exp:new') render(); toast('保存しました'); }, () => { b.disabled = false; });
+    call('saveNote', id === 'exp:new' ? 'exp:new-' + Date.now().toString(36) : id, t).then(a => { gotActions(a); if (DRAFTS['n:' + id] === t) delete DRAFTS['n:' + id]; b.disabled = false; if (id === 'exp:new') render(); toast('保存しました'); }, () => { b.disabled = false; });
   } else if (b.dataset.saveqa) {
     const key = b.dataset.saveqa;
     const t = document.querySelector('textarea[data-qa="' + CSS.escape(key) + '"]').value;
     if (tooLong(t)) return;
     b.disabled = true;
     call('saveNote', key, t).then(a => {
-      gotActions(a); delete DRAFTS[key]; b.disabled = false;
+      gotActions(a); if (DRAFTS[key] === t) delete DRAFTS[key]; b.disabled = false;
       const saved = !!(a.notes && a.notes[key]);
       const st = document.querySelector('[data-qst="' + CSS.escape(key) + '"]');
       if (st) st.textContent = saved ? QSAVED : '';
@@ -2589,7 +2627,7 @@ function decideShown(ids, decision, hashes) {
 document.addEventListener('toggle', e => {
   const d = e.target;
   if (d.tagName === 'DETAILS' && d.dataset.keep) { if (d.open) KEEP.add(d.dataset.keep); else KEEP.delete(d.dataset.keep); return; }
-  if (d.tagName !== 'DETAILS' || !d.dataset.open || !d.open || !S) return;
+  if (d.tagName !== 'DETAILS' || !d.dataset.open || !d.open || !S || LATE) return;
   const a = ((S.today || {}).approvals || []).find(x => x.id === d.dataset.open);
   if (!a || OPENED.has(okey(a))) return;
   OPENED.add(okey(a));
@@ -2598,7 +2636,11 @@ document.addEventListener('toggle', e => {
   drawBulk();
 }, true);
 
-document.addEventListener('focusout', () => { if (WAITING) setTimeout(() => { if (WAITING && S) drawTrack(); }, 300); });
+// 後回しにした描き直し。欄を離れてから。ボタンを押している途中なら、放すまで待つ（作り直すと、押したことが消えるため）
+const catchUp = () => { if (LATE || WAITING) setTimeout(() => { if (!S || HELD) return; if (LATE && !typing()) render(); else if (WAITING) drawTrack(); }, 300); };
+document.addEventListener('focusout', catchUp);
+document.addEventListener('pointerdown', () => { HELD = true; }, true);
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { HELD = false; catchUp(); }, true));
 document.addEventListener('change', e => { if (S && e.target && e.target.dataset) trackChange(e.target); });
 // 書きかけの文を覚えておく（ほかのボタンで描き直しても消さない）
 document.addEventListener('input', e => {
@@ -2615,13 +2657,18 @@ function maybeRefresh() {
   if (Date.now() - lastLoad > 30000) { load(true); checkVersion(); } else drawTrack();
 }
 document.addEventListener('visibilitychange', maybeRefresh);
+// 開いたままでも、1分ごとに「いま」を進める。10分たつか日が変わったら読み直す（入力中と、小窓を開いているときは待つ）
+if (typeof setInterval === 'function') setInterval(() => {
+  if (document.visibilityState !== 'visible' || !S || !getCfg() || loading || $('main').hidden || POP || QA || OF.open || balShown || typing(/^(TEXTAREA|INPUT|SELECT)$/)) return;
+  if (fresh && (Date.now() - lastLoad >= 600000 || jst(lastLoad).ymd !== jstToday())) load(true, true); else drawTrack();
+}, 60000);
 window.addEventListener('pageshow', e => { if (e.persisted) maybeRefresh(); });
 
 // 「最新の内容にする」：新しい画面のファイルが出ていれば入れ替えて開き直し、同じ版なら中身だけ読み直す
 async function updateApp() {
   try {
-    const r = await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' });
-    const m = r.ok && (await r.text()).match(/const PAGE_VERSION = (\d+);/);
+    const t = await timed(10000, async o => { const r = await fetch('./index.html?v=' + Date.now(), Object.assign({ cache: 'no-store' }, o)); return r.ok ? r.text() : ''; });
+    const m = t.match(/const PAGE_VERSION = (\d+);/);
     if (m && Number(m[1]) > PAGE_VERSION) {
       if (typeof caches !== 'undefined') for (const k of await caches.keys()) if (/^today-shell-/.test(k)) await caches.delete(k);
       location.reload();
