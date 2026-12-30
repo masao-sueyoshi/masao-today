@@ -383,7 +383,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 11;
+const PAGE_VERSION = 12;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 const TABS = [['today', '今日', 'やること'], ['reply', '返事', '返すメール'], ['apply', '応募', '応募と選考'], ['plan', '予定', 'カレンダーと締切'], ['prog', '進捗', '進めているもの'], ['log', '記録', '時間と調子']];
 let TAB = 'today';
@@ -448,7 +448,14 @@ function saveCache() {
   try { if (S) localStorage.setItem(K_CACHE, JSON.stringify({ at: asOf || Date.now(), s: S })); } catch (e) {}
 }
 // 押した結果（窓口が返した actions）を入れて、置き直す
-function gotActions(a) { S.actions = overlay(a); saveCache(); }
+function gotActions(a) { S.actions = overlay(newest(a)); saveCache(); }
+// 返事は、押した順に届くとは限らない。遅れて届いた古い返事で、後に押したものを画面から消さない（2026-12-30）
+let LAST_AT = '';
+function newest(a) {
+  if (S && S.actions && ts(a && a.updated_at) < ts(LAST_AT)) return S.actions;
+  if (a && !isNaN(ts(a.updated_at))) LAST_AT = a.updated_at;
+  return a;
+}
 // 窓口のURLとして受け付けるもの: https のURL（試験用に、この機械の中の http だけは通す）
 function okApiUrl(u) {
   return /^https:\/\/[^\s]+$/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/[^\s]*$/i.test(u);
@@ -503,7 +510,7 @@ function call(fn, ...args) {
 }
 
 let lastLoad = 0, loading = false;
-async function load(firstTime) {
+async function load(firstTime, quiet) {
   if (!getCfg()) { showSetup(''); return; }
   if (loading) return;
   loading = true;
@@ -515,7 +522,7 @@ async function load(firstTime) {
   } else if (!fresh) render();
   try {
     const s = await getState();
-    s.actions = overlay(s.actions);
+    s.actions = overlay(newest(s.actions));
     S = s; fresh = true; asOf = ts(s.now) || Date.now(); lastLoad = Date.now();
     saveCache();
     loading = false;
@@ -526,7 +533,7 @@ async function load(firstTime) {
     loading = false;
     if (e instanceof BadKey) showSetup('合言葉が違います');
     else if (!S) showSetup('窓口に接続できません（' + (e && e.message || e) + '）');
-    else { fresh = false; render(); toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
+    else { fresh = false; render(); retryLater(); if (!quiet) toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
   } finally {
     loading = false; $('reload').disabled = false;
   }
@@ -940,6 +947,7 @@ const total = o => { const a = avg(o.state), b = avg(o.events); return a && b ? 
 
 // 電波が無くても押せるように、保存前のものはこの端末に置き、つながったら送る。画面には、押したものをすぐ出す
 const K_QUEUE = 'today.queue';
+let setShown = '';   // 「計画の決まり」の欄に最後に入れた値
 let QUEUE = {}, flushing = false;
 try { QUEUE = JSON.parse(localStorage.getItem(K_QUEUE) || '{}') || {}; } catch (e) {}
 function keepQueue() { try { localStorage.setItem(K_QUEUE, JSON.stringify(QUEUE)); } catch (e) {} }
@@ -975,7 +983,13 @@ async function flushQueue() {
   } catch (e) {
     if (e instanceof BadKey) showSetup('合言葉が違います'); else drawTrack();
   } finally { flushing = false; }
-  if (S && Object.keys(QUEUE).length && fresh && navigator.onLine !== false) setTimeout(flushQueue, 60000);
+  retryLater();
+}
+// まだ送れていないものがあれば、1分ごとに送り直す（前回の中身を出しているときは、読み直してから送る）
+let retryTimer = 0;
+function retryLater() {
+  clearTimeout(retryTimer);
+  if (S && Object.keys(QUEUE).length) retryTimer = setTimeout(() => (fresh ? flushQueue() : load(true, true)), 60000);
 }
 function readNote(k) {
   const n = S && S.actions && S.actions.notes && S.actions.notes[k];
@@ -1337,9 +1351,12 @@ function drawLog() {
   $('lgDay').innerHTML = !x ? '' : '<div class="item" style="margin-top:10px"><div class="ttl">' + md(LOGD) + '</div>' + (Number.isInteger(x.up) ? resultHtml(x) : moods(x)) +
     '<div class="why">' + [x.state ? STATE_L.map((l, i) => l + ' ' + (x.state[i] || '–')).join('・') : '', x.events ? EVENT_L.map((l, i) => l + ' ' + (x.events[i] || '–')).join('・') : ''].filter(Boolean).join('<br>') + '</div></div>';
   $('lgSee').innerHTML = insights(D).map(t => '<li><span>' + esc(t) + '</span></li>').join('');
-  if (!$('sBed').value) {
+  // 書きかけでなければ（前に入れた値のままなら）、ほかの端末で変えた設定も出す
+  const shown = () => ['sBed', 'sWake', 'sRatio', 'sMove', 'sPrep', 'sLunch', 'sDinner', 'sBath'].map(id => $(id).value).join('|');
+  if (!$('sBed').value || shown() === setShown) {
     $('sBed').value = s.bed; $('sWake').value = s.wake; $('sRatio').value = s.ratio; $('sMove').value = s.move;
     ['sPrep', 'sLunch', 'sDinner', 'sBath'].forEach((id, i) => { $(id).value = s.life[i]; });
+    setShown = shown();
   }
 }
 // 見たい関係。14日分たまるまでは出さない。一緒に動いているかだけを見る（どちらが原因かは分からない）
@@ -1615,11 +1632,13 @@ document.addEventListener('click', ev => {
   } else if (b.dataset.savenote) {
     const id = b.dataset.savenote;
     const t = document.querySelector('textarea[data-note="' + CSS.escape(id) + '"]').value;
+    if (tooLong(t)) return;
     b.disabled = true;
     call('saveNote', id, t).then(a => { gotActions(a); delete DRAFTS['n:' + id]; b.disabled = false; toast('保存しました'); }, () => { b.disabled = false; });
   } else if (b.dataset.saveqa) {
     const key = b.dataset.saveqa;
     const t = document.querySelector('textarea[data-qa="' + CSS.escape(key) + '"]').value;
+    if (tooLong(t)) return;
     b.disabled = true;
     call('saveNote', key, t).then(a => {
       gotActions(a); delete DRAFTS[key]; b.disabled = false;
@@ -1630,6 +1649,8 @@ document.addEventListener('click', ev => {
     }, () => { b.disabled = false; });
   }
 });
+// 窓口は2000字で切るので、長い文は送る前に知らせる（切れたまま「保存しました」と言わない）
+function tooLong(t) { const n = t.trim().length; if (n > 2000) toast('2000字以内にしてください（今 ' + n + '字）'); return n > 2000; }
 function showSetupMsg(t) { $('setupMsg').hidden = false; $('setupMsg').textContent = t; }
 
 // OK・やめる・取り消しを送る。見せていた中身の印（hash）を一緒に送り、その印で記録してもらう。
