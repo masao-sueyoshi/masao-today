@@ -280,7 +280,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 9;
+const PAGE_VERSION = 10;
 // 5つのレイヤー（下のボタン）。n は「いま」の件数
 const TABS = [['today', '今日', 'やること'], ['reply', '返事', '返すメール'], ['apply', '応募', '応募と選考'], ['plan', '予定', 'カレンダーと締切'], ['prog', '進捗', '進めているもの']];
 let TAB = 'today';
@@ -746,10 +746,12 @@ function render() {
   const CK = list('checks').filter(x => todoState(x.id) !== 'done');
   $('ckWrap').hidden = !CK.length; 
   $('cks').innerHTML = some('f:cks', CK.map(x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="done">確認済みにする</button></div>')), 3);
-  // 会話やメールに出てくるが、カレンダーに無い締切。ここに出すだけで、カレンダーには入れない（2026-12-30 本人の決定）。入れたいときだけ、行を開いて押す
+  // 会話やメールに出てくるが、カレンダーに無い締切。ここに出すだけで、カレンダーには入れない（2026-12-30 本人の決定）。
+  // 「追加する」のボタンは、Claudeから足す動きが動いているとき（cal_add が true）だけ出す。今は止めてある（automations.toml の calendar-add）
   const PP = list('proposed');
   $('ppWrap').hidden = !PP.length; COUNT.plan = CK.length; $('ckN').textContent = nKen(COUNT.plan);
   $('pps').innerHTML = some('f:pps', PP.map(x => { const k = 'addcal:' + x.id, on = todoState(k) === 'done';
+    if (L.cal_add !== true) return loopRow(x, '', true);
     return loopRow(Object.assign({}, x, on ? { next: '翌朝、カレンダーに追加します' } : {}), '<div class="row"><button class="small" data-todo="' + esc(k) + '" data-st="' + (on ? 'undo">追加をやめる' : 'done">カレンダーに追加する') + '</button></div>', true); }), 3);
   // 会話から予定に入れたもの。外すと、次の朝にカレンダーから消える
   const PL = list('planned');
