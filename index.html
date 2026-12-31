@@ -563,7 +563,9 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 36;
+const PAGE_VERSION = 37;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.0.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -1106,7 +1108,7 @@ function myItems() {
   AH.forEach(x => {
     const g = AH.filter(y => y.c && y.c === x.c && y.d === x.d);
     if (g.length < 3) add(x, x.d, x.t, r => aRow(x, r), x.h, 'asg');
-    else if (g[0] === x) add({ id: '' }, x.d, x.c, r => rowHtml({ id: 'asg:' + x.d + x.c, title: x.c, sub: '大学の締切 ' + g.length + '件', right: r || x.h, body: '<ul class="rows">' + g.map(y => aRow(y)).join('') + '</ul>' }), x.h, 'asg');
+    else if (g[0] === x) { const off = g.every(y => todoState(y.id) === 'done'), n = out.length; add({ id: '' }, x.d, x.c, r => rowHtml({ off, id: 'asg:' + x.d + x.c, title: x.c, sub: '大学の締切 ' + g.length + '件', right: r || x.h, body: '<ul class="rows">' + g.map(y => aRow(y)).join('') + '</ul>' }), x.h, 'asg'); if (out.length > n) out[n].off = off; }
   });
   calRows().filter(e => isDay(e.d)).forEach(e => {
     const right = e.u ? (e.h ? e.h + '–' + short(e.u) : short(e.u) + 'まで') : e.h || '終日';
@@ -1325,7 +1327,13 @@ function drawMorning() {
       return '<div class="ask"><div class="ttl">' + esc(e.title) + '</div>' + (lt ? '<div class="st okc">明日以降、改めてお伺いします</div>' : !n || Object.keys(answers(e.id)).length ? '<div class="st okc">回答を保存しました。次の土曜に採点します</div>' : '<div class="why" style="margin:0">' + esc(qaSub(e)) + '</div><div class="chips"><button data-qaopen="' + esc(e.id) + '">回答する</button><button data-asklater="exp:' + esc(e.id) + '">後で回答</button></div>') + '</div>'; }).join('') : '') +
     '<div class="row"><button class="main" data-morn="">確認しました</button></div>');
 }
-function closeMorning(go) { MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); if (go) showTab(go); balMaybe(); }
+// 選んだまま保存していない結果があれば、知らせて止める（同じ選択肢をもう一度押すと、選択を外せる）
+function repLeft() {
+  if (!REP.id || !REP.r || !resAsk().some(x => x.id === REP.id)) return false;
+  toast('選んだ結果をまだ保存していません。「この結果で保存」を押してください');
+  return true;
+}
+function closeMorning(go) { if (MORN && MORN.ask.includes(REP.id) && repLeft()) return; MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); drawHist(); if (go) showTab(go); balMaybe(); }
 
 // 長くなる欄は、最初の n 件だけ出して残りを畳む。開いた・閉じたは描き直しても変えない
 function some(key, rows, n, cls) {
@@ -1384,7 +1392,7 @@ function render() {
   $('asof').textContent = !fresh && loading && !FAILED ? '前回の内容（' + whenText(asOf, true) + '時点）・更新中' : '';
   // 下の小さい字：Claude が作った時刻、カレンダーを読んだ時刻、窓口から取った時刻（いつの中身か）、画面の版
   $('upd').textContent = (T.generated_at ? 'Claude ' + String(T.generated_at).slice(11, 16) + ' 作成・' : '') + (liveCal() && !isNaN(ts(S.month.at)) ? 'カレンダー ' + whenText(ts(S.month.at)) + '・' : '') + (asOf ? whenText(asOf) + ' 時点' : '');
-  $('ver').textContent = '第' + PAGE_VERSION + '版';
+  $('ver').textContent = 'ver ' + VER_NAME;
   // 前回の中身を出している間は、ずっと出しておく（消えるお知らせだけにしない）
   const stale = fresh || (loading && !FAILED) ? '' : '<div class="note stale">前回の内容（' + esc(whenText(asOf, true)) + '時点）・更新できませんでした' + (WHY ? '（' + esc(WHY) + '）' : '') + '</div>';
   // today が今日（日本時間）の分でなければ（朝の係が止まった、まだ朝の分が来ていない）
@@ -1865,7 +1873,7 @@ async function flushQueue() {
   // 前に押したまま残っていたものは、今日の分を見て、まだ意味があるか確かめてから送る
   if ((!fresh || Date.now() - lastSeen > 60000) && Object.values(PRESS).some(q => Date.now() - ts(q.at) > 60000)) { load(true, true); return; }
   flushing = true;
-  const was = seenOf(); let bad = false, again = false;
+  const was = seenOf(), had = Object.keys(QUEUE).length > 0; let bad = false, again = false;   // had：「この端末に保存しました」を消すため、送り終えたら描き直す
   try {
     let k;
     while ((k = Object.keys(PRESS)[0])) {
@@ -1894,7 +1902,7 @@ async function flushQueue() {
       if (Object.keys(PRESS).length) break;   // 送っている間に押したものを先に
     }
     again = Object.keys(PRESS).length > 0;
-    if (SENDBAD || seenOf() !== was) { SENDBAD = false; redraw(true); }
+    if (SENDBAD || had || seenOf() !== was) { SENDBAD = false; redraw(true); }
   } catch (e) {
     if (e instanceof BadKey) showSetup('合言葉が正しくありません'); else { SENDBAD = true; redraw(true); }
   } finally { flushing = false; SENDING = ''; SENDQ = null; }
@@ -2467,12 +2475,14 @@ const isAbroad = t => ((track() || {}).away || []).some(w => String(t || '').inc
 const FLIGHT = /飛行機|フライト|搭乗|\([A-Z]{3}\)/;
 const longRange = () => { const t = jstToday(), s = (track() || {}).start || '', a = t < s ? s : t; return [a, addDay(monthMove(a.slice(0, 7), 3) + '-01', -1)]; };
 const longEvents = () => calRows().filter(e => e.u && (e.h ? e.u > addDay(e.d, 1) : e.u > e.d) && !/^(締切|わせ|移動)/.test(e.c || ''));
+const REST = /試験|期間|週間|休み|休暇|休業/;   // 予定が入っていても、その間の時間は空いているもの
 let TPICK = {};   // 選んでいる途中の {始まりの日: 割合}
 function tripAsk() {
   const [a, z] = longRange(), L = longEvents(), T = trips(), F = calRows().filter(e => FLIGHT.test(e.t || ''));
   // はじめの選び方：もう始まっているものと、試験や休みの期間は減らさない。海外は勉強しない。ほかは半分
-  const guess = e => (e.d < a || /試験|期間|週間|休み|休暇/.test(e.t) ? 100 : isAbroad(e.t) || F.some(f => f.d >= addDay(e.d, -1) && f.d <= addDay(e.u, 1)) ? 0 : 50);
-  return L.filter((e, i) => e.u >= a && e.d <= z && !T.some(x => x.a <= e.u && x.b >= e.d) && !L.some((y, j) => j !== i && y.d <= e.d && y.u >= e.u && (y.d < e.d || y.u > e.u || j < i)))
+  const guess = e => (e.d < a || REST.test(e.t) ? 100 : isAbroad(e.t) || F.some(f => f.d >= addDay(e.d, -1) && f.d <= addDay(e.u, 1)) ? 0 : 50);
+  // 春休みや試験期間の中にある海外の予定などは、別に聞く。始まりの日は1件に保つ（保存の鍵になるため）
+  return L.filter((e, i) => e.u >= a && e.d <= z && !T.some(x => x.a <= e.u && x.b >= e.d && (x.k < 100 || x.a === e.d || !REST.test(x.n || ''))) && !L.some((y, j) => j !== i && y.d <= e.d && y.u >= e.u && (y.d === e.d && y.u === e.u ? j < i : !REST.test(y.t))) && !(REST.test(e.t) && L.some(y => y.d === e.d && y.u < e.u)))
     .sort((x, y) => (x.d < y.d ? -1 : 1)).map(e => ({ a: e.d, b: e.u, n: String(e.t).slice(0, 20), t: e.t, k: e.d in TPICK ? TPICK[e.d] : guess(e) }));
 }
 function tripHtml() {
@@ -2581,7 +2591,7 @@ function openFix(d) {
   drawPop();
 }
 // 就寝時刻（その日の0時からの分）。変えていなければ前の値のまま。起床より前の時刻は、翌日とみなす
-const fixBed = (o, up) => { const t = toMin(POP.at); return bedOf(o) != null && hm2(o.bed) === POP.at ? o.bed : t <= up ? t + 1440 : t; };
+const fixBed = (o, up) => { const t = toMin(POP.at); return bedOf(o) != null && o.bed > up && hm2(o.bed) === POP.at ? o.bed : t <= up ? t + 1440 : t; };
 function fixForm(err) {
   const o = allDays()[POP.d], up = toMin(POP.up), bed = fixBed(o, up);
   const L = POP.live || isNaN(up) || isNaN(bed) ? [] : dayEvents(POP.d, up, bed).concat((planOf(POP.d) || []).filter(b => b.k === 'work' && b.s < bed && b.e > up)).sort((a, b) => a.s - b.s);
@@ -2981,15 +2991,15 @@ async function checkVersion() {
     V = (JSON.parse(await r.text()) || []).filter(x => x && Number.isInteger(x.v));
   } catch (e) { return; }
   if (!V.length) return;
-  html('vers', V.map(x => '<li><span><b>第' + x.v + '版</b> ' + esc(x.text) + '</span><span class="why">' + esc(short(x.date) + (x.time ? ' ' + x.time : '')) + '</span></li>').join(''));
+  html('vers', V.map(x => '<li><span><b>' + esc(verName(x)) + '</b> ' + esc(x.text) + '</span><span class="why">' + esc(short(x.date) + (x.time ? ' ' + x.time : '')) + '</span></li>').join(''));
   let seen = 0;
   try { seen = Number(localStorage.getItem(K_SEEN)) || 0; } catch (e) {}
   const top = V[0], bar = $('verBar');
   if (top.v > PAGE_VERSION) {
-    bar.innerHTML = '<b>新しい版があります（第' + top.v + '版）</b>\n' + V.filter(x => x.v > PAGE_VERSION).map(x => esc(x.text)).join('\n') + '<div class="row"><button class="main" id="verGo">更新する</button></div>';
+    bar.innerHTML = '<b>新しい版があります（' + esc(verName(top)) + '）</b>\n' + V.filter(x => x.v > PAGE_VERSION).map(x => esc(x.text)).join('\n') + '<div class="row"><button class="main" id="verGo">更新する</button></div>';
     bar.hidden = false;
   } else if (top.v === PAGE_VERSION && seen < PAGE_VERSION) {
-    bar.innerHTML = '<b>第' + top.v + '版になりました</b>\n' + esc(top.text) + '<div class="row"><button class="small" id="verOk">確認しました</button></div>';
+    bar.innerHTML = '<b>' + esc(verName(top)) + ' になりました</b>\n' + esc(top.text) + '<div class="row"><button class="small" id="verOk">確認しました</button></div>';
     bar.hidden = false;
   } else bar.hidden = true;
 }
@@ -3154,8 +3164,9 @@ document.addEventListener('click', ev => {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptOf(x)).then(ok, ng); else ng();
     return;
   }
-  if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r); return; } REP.id = id; REP.r = r; drawHist(); drawMorning(); return; }
+  if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r); return; } if (REP.id === id && REP.r === r) REP.id = REP.r = ''; else { if (REP.id !== id && repLeft()) return; REP.id = id; REP.r = r; } drawHist(); drawMorning(); return; }
   if (b.dataset.asklater) {
+    if (REP.id === b.dataset.asklater) REP.id = REP.r = '';
     mark('later:' + b.dataset.asklater, 'done', '明日以降、改めてお伺いします');
     return;
   }
