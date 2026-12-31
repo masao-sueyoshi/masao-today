@@ -141,8 +141,8 @@
   .err { color: var(--ng); font-weight: 700; font-size: 15px; margin: 10px 0 0; }
   .soon { font-weight: 700; }
   nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-  nav.tabs .in { display: flex; gap: 4px; padding: 8px; }
-  nav.tabs button { flex: 1 1 auto; padding: 4px 2px; min-height: 54px; font-size: 12.5px; white-space: nowrap; line-height: 1.3; background: transparent; }
+  nav.tabs .in { display: flex; gap: 2px; padding: 8px; }
+  nav.tabs button { flex: 1 1 0; min-width: 0; padding: 4px 0; min-height: 54px; font-size: clamp(9.5px, 2.9vw, 12.5px); white-space: nowrap; line-height: 1.3; background: transparent; }
   nav.tabs button[aria-pressed="true"] { background: var(--tint); }
   nav.tabs b { display: block; font-size: 18px; line-height: 1.2; min-height: 22px; font-variant-numeric: tabular-nums; }
   /* 募集：おすすめ度の印、しぼり込み、要点の表 */
@@ -563,7 +563,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 37;   // 通し番号。新しいかどうかを比べるためだけに使う
+const PAGE_VERSION = 38;   // 通し番号。新しいかどうかを比べるためだけに使う
 const VER_NAME = '1.0.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
