@@ -527,7 +527,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 23;
+const PAGE_VERSION = 24;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -655,7 +655,7 @@ async function ask(fn, args) {
 }
 const getState = () => ask('state', []);
 // この画面が前提にしている窓口の版（apps-script/today-api/コード.gs の CODE_VERSION と同じにする）
-const API_VERSION = '2026-12-31';
+const API_VERSION = '2027-01-01';
 const post = async (fn, args) => (await ask(fn, args)).actions;
 function call(fn, ...args) {
   return post(fn, args).catch(e => {
@@ -1296,24 +1296,22 @@ function render() {
 
   // 返信（下書き・コピペ用）
   const R = (S.replies && Array.isArray(S.replies.items)) ? S.replies.items : [];
-  const RS = S.reply_st || {};
   const rOpen = R.filter(r => r && r.id && !todoState(r.id));
   const rDone = R.filter(r => r && r.id && todoState(r.id));
   // 下書きを開くアカウントは、窓口が教えてくれる（このファイルにメールアドレスを書かない）
   const GM = 'https://mail.google.com/mail/' + (S.mail_user ? '?authuser=' + encodeURIComponent(S.mail_user) : '');
   const card = r => {
-    const st = RS[r.id] || {};
-    const drafted = r.type === 'draft' || (r.type === 'alias' && st.state === 'drafted');
+    const drafted = r.type === 'draft';
     let status = '', copy = true;
     if (r.stale) {
       // 古い返信（日付が過ぎた、今は当てはまらない話が入っている）：送らずに直す（2026-12-26。scripts/replies.py が見分ける）
       status = '<div class="st">内容が古くなったため、このままでは送れません（' + esc(r.stale) + '）。' + (drafted ? 'Gmailの下書きもそのままです。' : '') + '必要であれば、Claudeに書き直しをご依頼ください。</div>';
       copy = !drafted && !!r.body;
     } else if (drafted) {
-      status = '<div class="st okc">Gmailに下書きがあります' + (r.from && r.type === 'alias' ? '（差出人 ' + esc(r.from) + '）' : '') + '。内容を確認のうえ、そのまま送信できます。 <a href="' + esc(GM + '#drafts') + '" target="_blank" rel="noopener noreferrer">下書きを開く</a></div>';
+      status = '<div class="st okc">Gmailに下書きがあります。内容を確認のうえ、そのまま送信できます。 <a href="' + esc(GM + '#drafts') + '" target="_blank" rel="noopener noreferrer">下書きを開く</a></div>';
       copy = false;
     } else if (r.type === 'alias') {
-      status = '<div class="st">' + (st.state === 'error' ? '下書きを作成できなかったため' : esc(r.from_label || 'このアドレス') + 'が仕事用Gmailの「他のアドレスから送信」に未登録のため') + '、下の文面をコピーし、' + esc(r.from_label || '元のアドレス') + 'のGmailからご返信ください。</div>';
+      status = '<div class="st">下の文面をコピーし、' + esc(r.from_label || '元のアドレス') + 'のGmailからご返信ください。</div>';
     } else if (r.type === 'site') {
       status = '<div class="st">メールへの返信では届きません。下の文面をコピーし、' + esc(r.site || 'サイト') + 'の返信画面に貼り付けてください。</div>';
     }
