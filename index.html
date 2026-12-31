@@ -33,7 +33,7 @@
   [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
   [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
   [data-tab="log"], [data-tab="prog"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
-  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-abroad: #0f766e; --k-home: #0f766e; --k-long: #be123c; --k-short: #be123c; --k-koubo: #4d6b00; --k-res: #565b64; --k-ev: #0b6796; --k-class: #0f766e; --k-work: #6d28d9; --k-due: #be123c; --k-asg: #a8480a; }   /* 募集の種類の色 */
+  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-abroad: #0f766e; --k-home: #0f766e; --k-long: #be123c; --k-short: #be123c; --k-koubo: #4d6b00; --k-res: #565b64; --k-ev: #0b6796; --k-class: #0f766e; --k-work: #6d28d9; --k-due: #be123c; --k-asg: #a8480a; --k-move: #565b64; }   /* 募集の種類の色 */
   :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
   :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
   [data-look="dark"], [data-look="dark"] [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
@@ -42,7 +42,7 @@
   [data-look="dark"] [data-tab="cal"], [data-look="dark"] [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
   [data-look="dark"] [data-tab="exp"], [data-look="dark"] [data-tab="res"], [data-look="dark"] [data-tab="wait"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
   [data-look="dark"] [data-tab="log"], [data-look="dark"] [data-tab="prog"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
-  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-abroad: #7ed3c6; --k-home: #7ed3c6; --k-long: #fb9fb3; --k-short: #fb9fb3; --k-koubo: #c3d97a; --k-res: #a9afba; --k-ev: #86c9ec; --k-class: #7ed3c6; --k-work: #c5a9fb; --k-due: #fb9fb3; --k-asg: #f0ab78; }
+  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-abroad: #7ed3c6; --k-home: #7ed3c6; --k-long: #fb9fb3; --k-short: #fb9fb3; --k-koubo: #c3d97a; --k-res: #a9afba; --k-ev: #86c9ec; --k-class: #7ed3c6; --k-work: #c5a9fb; --k-due: #fb9fb3; --k-asg: #f0ab78; --k-move: #a9afba; }
   [data-look="dark"] { --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #11151f; }
   [data-look="dark"] { --card: #20242d; --ink: #eceef2; --sub: #a9afba; --line: #343a46; --edge: #7d8593; --ng: #ff9c8f; --ok: #8fd3a5; --fill: #2a2f3a; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -271,6 +271,8 @@
   ol.gl .row { margin-top: 8px; }
   .ms1 { margin-top: 8px; }
   #tkCard label.fl { display: block; margin: 12px 0 4px; }
+  .it { display: flex; justify-content: space-between; gap: 2px 12px; font-size: 14px; margin-top: 6px; padding-left: 10px; font-variant-numeric: tabular-nums; }
+  .it > span:last-child { white-space: nowrap; } .it small { display: block; font-size: 13px; line-height: 1.5; color: var(--sub); } .ax { margin-top: 8px; }
   .goal i { flex: 1 1 100%; height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--fill); }
   .wk { margin-top: 12px; font-weight: 700; color: var(--hue); }
   .big { margin-top: 12px; font-size: 16px; }
@@ -311,7 +313,7 @@
   ul.tick b { flex: 0 0 24px; height: 24px; line-height: 20px; border: 2px solid var(--edge); border-radius: 6px; text-align: center; }
   ul.tick .off span { text-decoration: line-through; color: var(--sub); }
   ul.tick .off b { border-color: var(--ng); color: var(--ng); }
-  .addrow { display: flex; gap: 8px; margin-top: 8px; }
+  .addrow { display: flex; gap: 8px; margin-top: 8px; } #tpCal, #mCal { margin-top: 10px; }
   .addrow select { flex: 1; min-width: 0; } .addrow input { flex: 1; min-width: 0; }
   .added { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 15px; }
   #tkCard .ttl { font-size: 18px; font-weight: 700; }
@@ -561,7 +563,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 34;
+const PAGE_VERSION = 35;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -1071,13 +1073,13 @@ function kindPress(off, K, v) {
 }
 const kindChips = (off, K, act) => '<button data-of="' + act + ':all" aria-pressed="' + !off.size + '">すべて</button>' + K.map(k => '<button data-of="' + act + ':' + k[0] + '" aria-pressed="' + (off.size > 0 && !off.has(k[0])) + '">' + dot(k[0]) + k[1] + '</button>').join('');
 // ---------- 自分の予定のカレンダー（カレンダーの予定と、解約や提出などの細かい用事） ----------
-const MY_KIND = [['ev', '予定'], ['class', '授業'], ['asg', '大学の課題'], ['work', '仕事'], ['due', '用件・締切']];
+const MY_KIND = [['ev', '予定'], ['class', '授業'], ['asg', '大学の課題'], ['work', '仕事'], ['move', '移動'], ['due', '用件・締切']];
 const MY = { off: new Set(), month: '', day: '' };
 const ERRAND = /解約|更新|支払|振込|振替|入金|返金|返却|締切|〆切|期限|提出|申込|申請/;   // 終日の予定のうち、用事として出すもの
 // 大学の課題と試験。【大学】の用件と授業のカレンダーは広く、札の無いもの（会話から拾った締切など）は、大学のものと分かる言葉だけで見分ける
 const SCHOOL = /レポート|課題|試験|テスト|クイズ|\b(?:exam|quiz|assignment)\b/i;
 const isSchool = t => (/^【大学】/.test(t) ? SCHOOL.test(t) : !/^【/.test(t) && /(期末|中間|学期末)(レポート|試験|テスト|課題)|小テスト|ミニテスト|クイズ/.test(t));
-const calKind = e => ((/^授業/.test(e.c) ? SCHOOL.test(e.t) : isSchool(e.t)) ? 'asg' : /^授業/.test(e.c) ? 'class' : /^(仕事|担当生徒)/.test(e.c) ? 'work' : /^締切/.test(e.c) || (!e.h && !e.u && ERRAND.test(e.t)) ? 'due' : 'ev');
+const calKind = e => (/^移動/.test(e.c || '') || /^移動/.test(e.t || '') ? 'move' : (/^授業/.test(e.c) ? SCHOOL.test(e.t) : isSchool(e.t)) ? 'asg' : /^授業/.test(e.c) ? 'class' : /^(仕事|担当生徒)/.test(e.c) ? 'work' : /^締切/.test(e.c) || (!e.h && !e.u && ERRAND.test(e.t)) ? 'due' : 'ev');
 // カレンダーの予定 [{ d, u, h, t, c }]。窓口が毎時0分の書き出しから作った分（S.month）があれば、その最初の日（昨日）から先はそちらを使う。無ければ朝の分
 const liveCal = () => { const M = S.month; return M && Array.isArray(M.rows) && M.from ? M : null; };
 function calRows() {
@@ -1106,13 +1108,13 @@ function myItems() {
     if (g.length < 3) add(x, x.d, x.t, r => aRow(x, r), x.h, 'asg');
     else if (g[0] === x) add({ id: '' }, x.d, x.c, r => rowHtml({ id: 'asg:' + x.d + x.c, title: x.c, sub: '大学の締切 ' + g.length + '件', right: r || x.h, body: '<ul class="rows">' + g.map(y => aRow(y)).join('') + '</ul>' }), x.h, 'asg');
   });
-  calRows().filter(e => isDay(e.d) && !/^移動/.test(e.c || '')).forEach(e => {
+  calRows().filter(e => isDay(e.d)).forEach(e => {
     const right = e.u ? (e.h ? e.h + '–' + short(e.u) : short(e.u) + 'まで') : e.h || '終日';
     // 同じ日の同じ用事が、やることにもあれば、済みにできる方に、時刻と最後の日を足して1つにする
     const same = out.find(y => y.id && y.d === e.d && bare(y.t) === bare(e.t));
     if (same) { if (e.h || e.u) { same.h = e.h || same.h; same.u = isDay(e.u) ? e.u : ''; same.right = right; } return; }
     const k = calKind(e), c = String(e.c || '').replace(/（Claude）$/, '');
-    out.push({ d: e.d, u: isDay(e.u) ? e.u : '', h: e.h || '', t: split(e.t).t, k, row: r => rowHtml({ title: e.t, sub: /^(予定|)$/.test(c) ? '' : c, right: r || right }) });
+    out.push({ d: e.d, u: isDay(e.u) ? e.u : '', h: e.h || '', t: split(e.t).t, k, row: r => rowHtml({ title: e.t, sub: /^(予定|移動|)$/.test(c) ? '' : c, right: r || right }) });
   });
   return out.sort((a, b) => (a.u ? 0 : 1) - (b.u ? 0 : 1) || (a.h < b.h ? -1 : a.h > b.h ? 1 : 0));
 }
@@ -1124,7 +1126,9 @@ function drawMine() {
   if (MY.on !== now) { MY.on = now; MY.day = now; MY.month = now.slice(0, 7); }   // 開いたまま日が変わったら、今日に戻す
   html('myKind', kindChips(MY.off, K, 'mycal'));
   $('myMonth').textContent = monthName(MY.month);
-  html('myGrid', monthGrid(MY.month, MY.day, 'myday', on, (g, d, w) => g.slice(0, g.length > MY_LINES ? MY_LINES - 1 : MY_LINES).map(i =>
+  // 移動は1日に3件ほど入り、ほかの予定を隠すので、月のます目には「移動」だけに絞ったときに出す
+  const some = X.some(i => i.k !== 'move'), cell = d => on(d).filter(i => !some || i.k !== 'move');
+  html('myGrid', monthGrid(MY.month, MY.day, 'myday', cell, (g, d, w) => g.slice(0, g.length > MY_LINES ? MY_LINES - 1 : MY_LINES).map(i =>
     '<em' + (i.off ? ' class="off"' : '') + ' style="--k:var(--k-' + i.k + ')">' + (i.u && i.d < d && w && !/-01$/.test(d) ? '&nbsp;' : esc(i.t)) + '</em>').join('') + (g.length > MY_LINES ? '<small>+' + (g.length - MY_LINES + 1) + '</small>' : '')));
   const G = on(MY.day), school = !MY.off.has('asg') && MY.off.size === MY_KIND.length - 1;
   // 「大学の課題」だけに絞ったときは、この先の課題を締切の近い順に並べる
@@ -1599,7 +1603,7 @@ function render() {
   const days = []; UP.forEach(x => { const d = days.find(y => y.d === x.date); if (d) d.x.push(x); else days.push({ d: x.date, x: [x] }); });
   $('upWrap').hidden = !days.length;
   html('ups', some('f:ups', days.map(g => '<h3>' + md(g.d) + '</h3><ul class="rows">' + g.x.map(e =>
-    rowHtml({ title: e.title, sub: e.cal === '予定' ? '' : e.cal, right: e.until ? short(e.until) + 'まで' : e.time })).join('') + '</ul>'), 4, null));
+    rowHtml({ title: e.title, sub: /^(予定|移動)$/.test(e.cal) ? '' : e.cal, right: e.until ? short(e.until) + 'まで' : e.time })).join('') + '</ul>'), 4, null));
 
   // 進捗：Claudeが回答を待っていること、話したまま残っていること
   const WT = list('waiting'), FD = list('found');
@@ -1942,11 +1946,23 @@ function bedTarget(o) { const nap = Math.max(0, ...(o.naps || []).map(x => x[1])
 const forgot = o => isOpen(o) && minOf(o.d, Date.now()) > bedTarget(o) + 180;
 
 // ---------- 予定と分類 ----------
+// 分類は、軸（frame）→ 項目 → 内訳 の3段。up のある分類（授業、睡眠など）は、その項目の中の自動で数える分
+// 内訳の名前は、分類の subs（[{n 名前, w 言葉}]）にあればそれ、無ければカレンダーの予定の題から取る
+const wordsOf = c => (c.words || []).concat(...(c.subs || []).map(x => x.w || []));
+const catRow = c => (track() || { cats: [] }).cats.find(x => x.id === c) || {};
+const itemOf = c => catRow(c).up || c;
+function subName(c, title) {
+  const x = catRow(c), t = String(title || ''), l = t.toLowerCase(), g = (x.subs || []).find(y => (y.w || []).some(w => l.includes(String(w).toLowerCase())));
+  return x.up ? x.name : g ? g.n : t.replace(/【[^】]*】|（仮）|株式会社/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) || x.name || '';
+}
+// {項目: {内訳の名前: 分}} に足す。予定の並び [{c, t, m 分}] から
+const addSubs = (M, L) => { L.forEach(e => { const k = itemOf(e.c), n = subName(e.c, e.t), r = M[k] = M[k] || {}; r[n] = (r[n] || 0) + e.m; }); return M; };
+const subText = r => Object.keys(r || {}).sort((a, b) => r[b] - r[a]).map(n => esc(n) + ' ' + dur(r[n])).join('、');
 function classify(title, cal) {
   const R = settings().rules.find(r => r[0] === title);
   if (R) return R[1];
   const C = (track() || { cats: [] }).cats, t = String(title || '').toLowerCase();
-  const w = C.find(c => (c.words || []).some(x => t.includes(String(x).toLowerCase())));
+  const w = C.find(c => wordsOf(c).some(x => t.includes(String(x).toLowerCase())));
   if (w) return w.id;
   const k = C.find(c => (c.cals || []).includes(cal));
   return k ? k.id : '';
@@ -2035,8 +2051,8 @@ function viewRows(s, v) {
   }
   const R = {};
   Object.keys(cats).forEach(c => {
-    const x = (track() || { cats: [] }).cats.find(y => y.id === c) || {}, k = x[v] || '未分類', r = R[k] = R[k] || { name: k, min: 0, sub: [] };
-    r.min += cats[c]; r.sub.push([c, cats[c]]);
+    const i = v === 'frame' ? itemOf(c) : c, k = catRow(i)[v] || '未分類', r = R[k] = R[k] || { name: k, min: 0, sub: [] }, y = r.sub.find(z => z[0] === i);
+    r.min += cats[c]; if (y) y[1] += cats[c]; else r.sub.push([i, cats[c]]);
   });
   return Object.values(R).sort((a, b) => b.min - a.min).map(r => Object.assign(r, { sub: r.sub.sort((a, b) => b[1] - a[1]) }));
 }
@@ -2130,11 +2146,13 @@ function propose(x) {
   };
   const put = (s, e, c, t, k, more) => { if (e > s) { out.push(Object.assign({ s, e, c, t, k }, more)); busy.push([s, e]); } };
   // 移動：外出の前後に、カレンダーの「移動」が無ければ目安の時間を置く
-  const moves = x.events.filter(e => e.c === 'move'), outs = x.events.filter(e => e.o && e.c !== 'move');
+  // 移動がカレンダーに入っている日（scripts/travel.py）は、授業も外出に数える。目安の時間は、前にも後にも移動が無い外出にだけ足す
+  const moves = x.events.filter(e => e.c === 'move'), cls = e => !e.o && e.c === 'class' && moves.length > 0 && !/オンライン/.test(e.t || ''), outs = x.events.filter(e => (e.o || cls(e)) && e.c !== 'move');
+  const told = e => cls(e) || (moves.some(m => m.s < e.s) && moves.some(m => m.e > e.e));
   const [prep, lunch, dinner, bath] = set.life, lastOut = Math.max(...outs.map(e => e.e));
   let ate = 0;   // 帰る前に外食する分
   outs.forEach(e => {
-    if (set.move && !moves.some(m => m.e <= e.s + 5 && m.e > e.s - 60)) {
+    if (set.move && !told(e) && !moves.some(m => m.e <= e.s + 5 && m.e > e.s - 60)) {
       const g = gaps(Math.max(x.from, e.s - set.move), e.s).pop();
       if (g && g[1] === e.s) put(g[0], g[1], 'move', '移動（目安）', 'move');
     }
@@ -2144,7 +2162,7 @@ function propose(x) {
     if (set.eat === 'out' && dinner && e.e === lastOut && !ate && e.e >= 1020 && e.e < 1350 && !gaps(Math.max(1050, x.from), e.e).some(g => g[1] - g[0] >= dinner)) {
       const g = gaps(e.e, x.bed)[0]; if (g && g[0] === e.e && g[1] - g[0] >= dinner) { put(e.e, e.e + dinner, 'life', OUT_L, 'life'); ate = dinner; } }
     const at = e.e === lastOut ? e.e + ate : e.e;
-    if (set.move && !moves.some(m => m.s >= e.e - 5 && m.s < at + 60)) {
+    if (set.move && !told(e) && !moves.some(m => m.s >= e.e - 5 && m.s < at + 60)) {
       const g = gaps(at, Math.min(x.bed, at + set.move))[0];
       if (g && g[0] === at) put(g[0], g[1], 'move', '移動（目安）', 'move');
     }
@@ -2339,7 +2357,12 @@ const bare = o => { const x = Object.assign({}, o); ['d', 'plan', 'cal', 'plan_k
 const saveDay = (o, patch, more) => putNote('day:' + o.d, bare(Object.assign({}, o, patch)), bare(allDays()[o.d] || {}), more);
 
 // ---------- 今日の一番上 ----------
-const catOptions = (sel, first) => (first ? '<option value="">' + first + '</option>' : '') + (track() || { cats: [] }).cats.map(c => '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+// 分類を選ぶ欄。項目だけを軸ごとに並べる。goal なら、目標を立てない項目（役割が「整える」）を外す
+function catOptions(sel, first, goal) {
+  const C = (track() || { cats: [] }).cats.filter(c => !c.up && !(goal && /^整える/.test(c.role || ''))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = itemOf(sel);
+  const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+  return (first ? '<option value="">' + first + '</option>' : '') + F.map(f => (f ? '<optgroup label="' + esc(f) + '">' : '') + C.filter(c => (c.frame || '') === f).map(opt).join('') + (f ? '</optgroup>' : '')).join('');
+}
 // 字の色を濃い色の上用に変える点（明るい画面、暗い画面）。色の比を計算して、読みやすい方になる所で変える
 const DEEP = { mt: [3.4, 2.5], ms: [3.9, 3.3], me: [4.3, 2.9] };
 const deep = (cls, v) => { const a = ['l', 'd'].filter((_, i) => v > DEEP[cls][i]).join(' '); return a ? ' data-deep="' + a + '"' : ''; };
@@ -2369,15 +2392,23 @@ function resultHtml(o, log) {
   return moods(o) + (kind && !o.off ? '<div class="why">計画：' + kind + '</div>' : '') + (o.off ? '<div class="why">休養日</div>' : r == null ? '' : '<div class="big">目標の達成 <b>' + r + '%</b></div>' + goalHtml(G)) +
     '<div class="why">' + hm(o.up) + ' 起床' + (Number.isInteger(o.bed) ? '・' + hm(o.bed) + ' 就寝' : '') + '・空白 ' + dur(s.blank || 0) + '</div>' +
     (Number.isInteger(o.bed) && o.d === (current() || {}).d ? '<div class="why">' + hm(toMin(settings().wake)) + 'に起きると、睡眠は ' + dur((((toMin(settings().wake) - o.bed) % 1440) + 1440) % 1440) + 'です</div>' : '') +
-    (log && C.length && hasViews() ? viewHtml(s) : C.length ? '<details data-keep="cat:' + o.d + '"' + (KEEP.has('cat:' + o.d) ? ' open' : '') + '><summary>時間の内訳</summary><ul class="plain">' + C.map(c => '<li><span>' + esc(c === 'none' ? '未分類' : catName(c)) + '</span><span>' + dur(s.cats[c]) + '</span></li>').join('') + '</ul></details>' : '');
+    (log && C.length && hasViews() ? viewHtml(s, [o]) : C.length ? '<details data-keep="cat:' + o.d + '"' + (KEEP.has('cat:' + o.d) ? ' open' : '') + '><summary>時間の内訳</summary><ul class="plain">' + C.map(c => '<li><span>' + esc(c === 'none' ? '未分類' : catName(c)) + '</span><span>' + dur(s.cats[c]) + '</span></li>').join('') + '</ul></details>' : '');
 }
 // 「記録」で日付を押したときの内訳。3つの見方を切り替える
 let LOGV = 'frame';
 const hasViews = () => (track() || { cats: [] }).cats.some(c => c.frame && c.role);
-function viewHtml(s) {
-  const R = viewRows(s, LOGV), all = R ? R.reduce((n, r) => n + r.min, 0) : 0;
+// L：内訳を出す日の記録。項目の中の自動で数える分（授業、睡眠など）は集計から、ほかはカレンダーの予定から
+function daySubs(L, cats) {
+  const M = {};
+  L.filter(x => Number.isInteger(x.up)).forEach(x => { const end = Number.isInteger(x.bed) ? x.bed : minOf(x.d, Date.now()), skip = x.skip || []; addSubs(M, dayEvents(x.d, x.up, end).filter(e => e.c && !catRow(e.c).up && !skip.includes(evKey(e))).map(e => ({ c: e.c, t: e.t, m: Math.min(e.e, end) - Math.max(e.s, x.up) }))); });
+  Object.keys(cats).filter(c => catRow(c).up).forEach(c => { const r = M[itemOf(c)] = M[itemOf(c)] || {}; r[catRow(c).name] = cats[c]; });
+  return M;
+}
+const itemRow = (name, min, sub) => '<div class="it"><span>' + esc(name) + (sub ? '<small>' + sub + '</small>' : '') + '</span><span>' + dur(min) + '</span></div>';
+function viewHtml(s, L) {
+  const R = viewRows(s, LOGV), M = LOGV === 'frame' ? daySubs(L || [], s.cats || {}) : {}, all = R ? R.reduce((n, r) => n + r.min, 0) : 0;
   return '<div class="seg">' + TRACK_VIEWS.map(v => '<button data-view="' + v[0] + '" aria-pressed="' + (LOGV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' +
-    (R ? R.map(r => '<div class="goal"><span>' + esc(r.name) + '</span><span>' + dur(r.min) + '</span><i style="--p:' + Math.round(r.min / all * 100) + '%"></i>' + (r.sub.length ? '<small>' + r.sub.map(x => esc(x[0] === 'none' ? '未分類' : catName(x[0])) + ' ' + dur(x[1])).join('、') + '</small>' : '') + '</div>').join('') +
+    (R ? R.map(r => '<div class="goal"><span>' + esc(r.name) + '</span><span>' + dur(r.min) + '</span><i style="--p:' + Math.round(r.min / all * 100) + '%"></i>' + (LOGV === 'frame' || !r.sub.length ? '' : '<small>' + r.sub.map(x => esc(x[0] === 'none' ? '未分類' : catName(x[0])) + ' ' + dur(x[1])).join('、') + '</small>') + '</div>' + (LOGV === 'frame' ? r.sub.map(x => itemRow(x[0] === 'none' ? '未分類' : catName(x[0]), x[1], subText(M[x[0]]))).join('') : '')).join('') +
       '<div class="why">合計 ' + dur(all) + (LOGV === 'q' ? '。「対象外」は、睡眠や休憩など、用件や目標に当たらない時間です' : '') + '</div>'
       : '<div class="why">緊急度と重要度の記録がありません。</div>');
 }
@@ -2426,15 +2457,32 @@ function weekHtml(o) {
     (L.length ? '<details data-keep="wk:was"' + (KEEP.has('wk:was') ? ' open' : '') + '><summary>先週の結果' + (r == null ? '' : '（達成 ' + r + '%）') + '</summary>' + goalHtml(L) + '</details>' : '') +
     '<div class="row"><button class="small" id="wkEdit">今週の目標を変更</button></div></div>';
 }
-// カレンダーに、2日以上の終日予定が2週間以内に始まるなら、その間の目標を減らすかを聞く。答えたものと、もっと長い予定の中に入るものは聞かない
-const TRIP_AHEAD = 14, TRIP_K = [[0, '勉強しない'], [50, '半分にする']];
+// 長い予定の間の目標：カレンダーの2日以上の予定を、今月から2か月先の月末までまとめて出し、その間の勉強の量を選んでもらう（2026-12-31 本人）
+// 月が変わると、次の1か月分が増える。答えたものと、もっと長い予定の中に入るものは出さない
+const TRIP_K = [[0, '勉強しない'], [50, '半分にする'], [100, '減らさない']];
+// 海外とみなす言葉は today の track.away（scripts/track.py の AWAY）から来る
+const isAbroad = t => ((track() || {}).away || []).some(w => String(t || '').includes(w));
+const FLIGHT = /飛行機|フライト|搭乗|\([A-Z]{3}\)/;
+const longRange = () => { const t = jstToday(), s = (track() || {}).start || '', a = t < s ? s : t; return [a, addDay(monthMove(a.slice(0, 7), 3) + '-01', -1)]; };
+const longEvents = () => calRows().filter(e => e.u && (e.h ? e.u > addDay(e.d, 1) : e.u > e.d) && !/^(締切|わせ|移動)/.test(e.c || ''));
+let TPICK = {};   // 選んでいる途中の {始まりの日: 割合}
 function tripAsk() {
-  const t = jstToday(), L = calRows().filter(e => e.u && e.u > e.d && !e.h && !/^(締切|わせ|移動)/.test(e.c || '')), T = trips();
-  return L.filter(e => e.d >= t && e.d <= addDay(t, TRIP_AHEAD) && !T.some(x => x.a <= e.u && x.b >= e.d) && !L.some(y => y !== e && y.d <= e.d && y.u >= e.u && (y.d < e.d || y.u > e.u))).sort((a, b) => (a.d < b.d ? -1 : 1))[0] || null;
+  const [a, z] = longRange(), L = longEvents(), T = trips(), F = calRows().filter(e => FLIGHT.test(e.t || ''));
+  // はじめの選び方：もう始まっているものと、試験や休みの期間は減らさない。海外は勉強しない。ほかは半分
+  const guess = e => (e.d < a || /試験|期間|週間|休み|休暇/.test(e.t) ? 100 : isAbroad(e.t) || F.some(f => f.d >= addDay(e.d, -1) && f.d <= addDay(e.u, 1)) ? 0 : 50);
+  return L.filter((e, i) => e.u >= a && e.d <= z && !T.some(x => x.a <= e.u && x.b >= e.d) && !L.some((y, j) => j !== i && y.d <= e.d && y.u >= e.u && (y.d < e.d || y.u > e.u || j < i)))
+    .sort((x, y) => (x.d < y.d ? -1 : 1)).map(e => ({ a: e.d, b: e.u, n: String(e.t).slice(0, 20), t: e.t, k: e.d in TPICK ? TPICK[e.d] : guess(e) }));
 }
 function tripHtml() {
-  const e = track() && goalBook().g.length ? tripAsk() : null, b = (k, n) => '<button class="small" data-trip="' + k + '" data-a="' + esc(e.d) + '">' + n + '</button>';
-  return !e ? '' : '<div class="gap"><span>「' + esc(e.t) + '」（' + span([e.d, e.u]) + '）の間、勉強の目標を減らしますか</span></div><div class="row">' + TRIP_K.map(k => b(k[0], k[1])).join('') + b(100, '減らさない') + '</div>';
+  const L = track() && goalBook().g.length ? tripAsk() : [], [a, z] = longRange(), mon = d => +d.slice(5, 7) + '月';
+  return !L.length ? '' : '<div class="gap" style="display:block"><b>長い予定の間の目標（' + mon(a) + '〜' + mon(z) + '）</b><div class="why">カレンダーから' + L.length + '件取り込みました。その間の勉強の量を選んでください。</div>' +
+    L.map(e => '<div class="fl">' + esc(e.t) + '<span class="why"> ' + span([e.a, e.b]) + '</span></div><div class="seg k3">' + TRIP_K.map(k => '<button data-tpk="' + esc(e.a) + '|' + k[0] + '" aria-pressed="' + (e.k === k[0]) + '">' + k[1] + '</button>').join('') + '</div>').join('') +
+    '<div class="row"><button class="main" id="tpAll">この内容で登録</button></div><div class="row"><button class="small" id="tpNew2">カレンダーに無い期間を入力</button></div></div>';
+}
+// カレンダーの予定から選ぶ欄。値は「始まり|終わり|題」。授業、勤務、移動は出さない。kinds：出す種類（calKind）
+function calPick(id, first, kinds) {
+  const t = jstToday(), seen = new Set(), L = calRows().filter(e => (e.u || e.d) >= t && !/^(授業|仕事|担当生徒|わせ|移動)/.test(e.c || '') && !(e.h && e.u) && kinds.includes(calKind(e))).filter(e => { const k = e.d + e.t; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => (x.d < y.d ? -1 : 1));
+  return !L.length ? '' : '<select id="' + id + '" aria-label="' + first + '"><option value="">' + first + '</option>' + L.map(e => '<option value="' + esc([e.d, e.u || e.d, split(e.t).t.slice(0, 20)].join('|')) + '">' + (e.u ? span([e.d, e.u]) : short(e.d)) + ' ' + esc(split(e.t).t) + '</option>').join('') + '</select>';
 }
 function drawDay() {
   const o = current(), wait = tripHtml() + gapHtml() + (unsaved() ? '<div class="why">保存が完了していません。通信が回復すると送信します。それまで、この画面を閉じないでください。</div>' : Object.keys(QUEUE).length ? '<div class="why">この端末に保存しました。通信が回復すると、自動で送信します。</div>' : '');
@@ -2625,6 +2673,14 @@ const goalDay = () => { const o = current(); return isOpen(o) || (o && o.nap) ? 
 const thisWeek = () => { const a = weekOf(goalDay())[0], f = weekOf((track() || {}).start || goalDay())[0]; return a < f ? f : a; };
 const showWeek = () => LOGW || thisWeek();
 const hoursText = h => (!h ? '時間の目標なし' : [h.d ? '1日あたり ' + dur(h.d) : '', h.w ? '週あたり ' + dur(h.w) : ''].filter(Boolean).join('・'));
+// a の週に、カレンダーで時刻の決まっている予定。軸 → 項目 → 予定の名前ごとの時間。生活（睡眠、移動など）は出さない
+function fixedHtml(a) {
+  const W = new Set(weekDays(a)), sum = {}, M = {}, L = calRows().filter(e => W.has(e.d) && !e.u && /–/.test(e.h || '')).map(e => { const m = e.h.split('–').map(toMin); return { c: classify(e.t, e.c), t: e.t, m: m[1] <= m[0] ? m[1] + 1440 - m[0] : m[1] - m[0] }; })
+    .filter(e => e.m > 0 && e.c && !/^整える/.test(catRow(itemOf(e.c)).role || '') && e.c !== 'move');
+  addSubs(M, L); L.forEach(e => { const k = itemOf(e.c); sum[k] = (sum[k] || 0) + e.m; });
+  const I = (track() || { cats: [] }).cats.filter(c => sum[c.id]), F = Array.from(new Set(I.map(c => c.frame || '')));
+  return !I.length ? '' : '<div class="fl">カレンダーで決まっている時間<span class="why"> 合計 ' + dur(I.reduce((n, c) => n + sum[c.id], 0)) + '</span></div>' + F.map(f => (f ? '<div class="why ax">' + esc(f) + '</div>' : '') + I.filter(c => (c.frame || '') === f).map(c => itemRow(c.name, sum[c.id], subText(M[c.id]))).join('')).join('');
+}
 function goalsHtml() {
   const B = goalBook(), a = showWeek(), w = weekOf(a), now = thisWeek(), old = a < now, P = periodOf(B, a) || { o: B.g.map(g => g.c), h: {} }, R = weekRows(a), n = weekDays(a).length, L = trips().filter(t => t.k < 100);
   const day = d => short(d) + '（' + '日月火水木金土'[new Date(day0(d) + 9 * 3600000).getUTCDay()] + '）', cutBy = L.filter(t => t.a <= w[1] && t.b >= w[0]), kind = k => (TRIP_K.find(x => x[0] === k) || ['', k + '%'])[1];
@@ -2634,11 +2690,11 @@ function goalsHtml() {
   const list = !B.g.length ? '<div class="empty" style="padding:0">目標はまだありません。追加すると、朝の計画と毎日の達成度に反映します。</div>'
     : (R.length ? '<div class="why">合計 ' + (a <= now ? dur(sumBy(R, 'today')) + ' / ' : '') + dur(sumBy(R, 'target')) + '</div>' : '') + '<ol class="gl">' + P.o.map((c, i) => { const g = B.g.find(x => x.c === c), r = R.find(x => x.c === c), h = P.h[c];
       return '<li><b>' + (i + 1) + '. ' + esc(catName(c)) + '</b><div>' + (g.g ? esc(g.g) + '<br>' : '') + milestones(g).map(m => '中間目標：' + esc(m.n) + '（' + short(m.d) + 'まで）' + (m.past ? ' 合計 ' : ' 累計 ') + dur(m.min) + '<br>').join('') +
-        '時間：' + hoursText(h) + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
+        '時間：' + hoursText(h) + ((track() || { cats: [] }).cats.some(x => x.up === c && x.cals) ? '（' + (track().cats.filter(x => x.up === c && x.cals).map(x => esc(x.name)).join('、')) + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
         (old ? '' : '<div class="row"><button class="small" data-gup="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を上げる"' + (i ? '' : ' disabled') + '>↑</button><button class="small" data-gdn="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を下げる"' + (i < P.o.length - 1 ? '' : ' disabled') + '>↓</button>' +
         '<button class="small" data-gedit="' + esc(c) + '">編集</button></div>') + '</li>'; }).join('') + '</ol>';
   const T = L.filter(t => t.b >= jstToday());
-  return nav + note + list + (T.length ? '<div class="fl">目標を減らす期間</div>' + T.map(t => '<div class="added"><span>' + span([t.a, t.b]) + (t.n ? ' ' + esc(t.n) : '') + '（' + kind(t.k) + '）</span><button class="small" data-tpedit="' + esc(t.a) + '">編集</button></div>').join('') : '');
+  return nav + note + list + fixedHtml(a) + (T.length ? '<div class="fl">目標を減らす期間</div>' + T.map(t => '<div class="added"><span>' + span([t.a, t.b]) + (t.n ? ' ' + esc(t.n) : '') + '（' + kind(t.k) + '）</span><button class="small" data-tpedit="' + esc(t.a) + '">編集</button></div>').join('') : '');
 }
 // a から始まる週の設定を f で変える。only なら、次の週からは今の設定に戻す。only でなければ、次に決めてある週の前まで続く
 function setWeek(B, a, only, f) {
@@ -2662,10 +2718,10 @@ function openGoal(c) {
 function goalForm(err) {
   const w = weekOf(POP.f), later = goalBook().p.find(x => x.f > w[1]), v = (a, b, on) => '<option value="' + a + '"' + ((on == null ? POP.unit === a : on) ? ' selected' : '') + '>' + b + '</option>';
   return '<div class="ttl">' + (POP.isNew ? '目標を追加' : esc(catName(POP.c))) + '</div>' +
-    (POP.isNew ? '<label class="fl" for="gCat">項目</label><select id="gCat">' + catOptions(POP.c, '項目を選択') + '</select>' : '') +
+    (POP.isNew ? '<label class="fl" for="gCat">項目</label><select id="gCat">' + catOptions(POP.c, '項目を選択', true) + '</select>' : '') +
     '<label class="fl" for="gGoal">目標</label><input id="gGoal" type="text" maxlength="40" value="' + esc(POP.g) + '">' +
     '<div class="fl">中間目標（名称と期限）</div>' + POP.m.map((m, i) => '<div class="ms1"><input id="gMn' + i + '" type="text" maxlength="30" aria-label="中間目標の名称" value="' + esc(m[0]) + '"><div class="addrow"><input id="gMd' + i + '" type="date" aria-label="期限" value="' + esc(m[1]) + '"><button class="small" data-mdel="' + i + '">削除</button></div></div>').join('') +
-    '<div class="row"><button class="small" id="mAdd">中間目標を追加</button></div>' +
+    calPick('mCal', 'カレンダーの予定を中間目標に追加', ['ev', 'asg', 'due']) + '<div class="row"><button class="small" id="mAdd">カレンダーに無いものを入力</button></div>' +
     '<label class="fl" for="gUnit">時間（' + span(w) + 'の週）</label><div class="addrow" style="margin-top:0"><select id="gUnit">' + v('d', '1日あたり') + v('w', '週あたり') + v('', '目標なし') + '</select><input id="gHours" type="text" inputmode="decimal" placeholder="時間数" aria-label="時間数" value="' + esc(POP.hours) + '"></div>' +
     '<label class="fl" for="gScope">時間を適用する週</label><select id="gScope">' + v('on', 'この週から先も', !POP.only) + v('one', 'この週だけ', POP.only) + '</select>' +
     '<div class="why">' + (later ? '「この週から先も」は、次に設定がある' + short(later.f) + 'の前まで続きます。' : '「この週から先も」は、次に変更するまで続きます。') + '</div>' + err +
@@ -2678,9 +2734,9 @@ function openTrip(a) {
   drawPop();
 }
 function tripForm(err) {
-  return '<div class="ttl">目標を減らす期間を' + (POP.was ? '変更' : '登録') + '</div><div class="why">旅行や試験など、勉強の時間が取れない期間を登録します。その日数に合わせて、週の目標と毎朝の計画を減らします。</div>' +
+  return '<div class="ttl">目標を減らす期間を' + (POP.was ? '変更' : '登録') + '</div><div class="why">旅行や試験など、勉強の時間が取れない期間を登録します。その日数に合わせて、週の目標と毎朝の計画を減らします。</div>' + (POP.was ? '' : calPick('tpCal', 'カレンダーの予定から選ぶ', ['ev', 'asg'])) +
     '<label class="tf"><span>開始日</span><input id="tpA" type="date" value="' + esc(POP.a) + '"></label><label class="tf"><span>終了日</span><input id="tpB" type="date" value="' + esc(POP.b) + '"></label>' +
-    '<label class="tf"><span>勉強の量</span><select id="tpK">' + TRIP_K.map(k => '<option value="' + k[0] + '"' + (+POP.k === k[0] ? ' selected' : '') + '>' + k[1] + '</option>').join('') + '</select></label>' +
+    '<label class="tf"><span>勉強の量</span><select id="tpK">' + TRIP_K.slice(0, 2).map(k => '<option value="' + k[0] + '"' + (+POP.k === k[0] ? ' selected' : '') + '>' + k[1] + '</option>').join('') + '</select></label>' +
     '<label class="fl" for="tpN">名称（任意）</label><input id="tpN" type="text" maxlength="20" value="' + esc(POP.n) + '">' + err +
     '<div class="row"><button class="main" id="tpSave">保存</button><button id="tkClose">戻る</button></div>' + (POP.was ? '<div class="row"><button id="tpDel">この期間を削除</button></div>' : '');
 }
@@ -2802,7 +2858,7 @@ function monthHtml(D, m) {
   return '<div class="item" style="margin-top:10px"><div class="ttl">' + n + '月のまとめ</div><div class="why">記録 ' + L.length + '日' + (S2.length < L.length ? '（うち集計済み ' + S2.length + '日）' : '') + '</div>' +
     '<div class="fl">計画の選択</div>' + pick + '<div class="fl">1日の平均</div><ul class="plain">' + day + '</ul>' +
     more('ms:mood', '体調と振り返りの平均', mood && '<ul class="plain">' + mood + '</ul>') + more('ms:goal', '目標ごとの合計', goalHtml(Object.values(G))) +
-    more('ms:cat', '時間の内訳', Object.keys(C).length && hasViews() ? viewHtml({ cats: C, q: S2.every(x => Array.isArray(x.sum.q)) ? q : null }) : '') +
+    more('ms:cat', '時間の内訳', Object.keys(C).length && hasViews() ? viewHtml({ cats: C, q: S2.every(x => Array.isArray(x.sum.q)) ? q : null }, S2) : '') +
     '<div class="why">未実施の予定 ' + skip + '件・予定外の活動 ' + dur(extra) + '</div></div>';
 }
 // 見たい関係。14日分たまるまでは出さない。一緒に動いているかだけを見る（どちらが原因かは分からない）
@@ -2876,11 +2932,12 @@ function trackClick(b) {
   } else if (x.view) { LOGV = x.view; drawLog(); }
   else if (b.id === 'lgWPrev' || b.id === 'lgWNext') { const w = weekOf(showWeek()), to = weekOf(addDay(w[b.id === 'lgWPrev' ? 0 : 1], b.id === 'lgWPrev' ? -1 : 1))[0]; LOGW = to === thisWeek() ? '' : to; drawLog(); }
   else if (b.id === 'wkEdit') { LOGW = ''; drawLog(); showTab('log'); if (typeof scrollTo === 'function') scrollTo(0, 0); }
-  else if (b.id === 'tpNew') openTrip('');
+  else if (b.id === 'tpNew' || b.id === 'tpNew2') openTrip('');
+  else if (x.tpk) { const k = x.tpk.split('|'); TPICK[k[0]] = +k[1]; drawTrack(); }
+  else if (b.id === 'tpAll') { const L = tripAsk(); if (L.length && saveTrips(trips().concat(L.map(e => ({ a: e.a, b: e.b, k: e.k, n: e.n }))), L.some(e => e.k < 100) ? '保存しました。週の目標と、次回の計画に反映します' : '保存しました。目標は変えません')) TPICK = {}; }
   else if (x.tpedit) openTrip(x.tpedit);
   else if (b.id === 'tpSave') saveTrip();
   else if (b.id === 'tpDel') saveTrips(trips().filter(t => t.a !== POP.was), '期間を削除しました');
-  else if (x.trip != null) { const e = tripAsk(); if (e && e.d === x.a) saveTrips(trips().concat([{ a: e.d, b: e.u, k: +x.trip, n: String(e.t).slice(0, 20) }]), +x.trip < 100 ? '保存しました。週の目標と、次回の計画に反映します' : '保存しました。目標は変えません'); }
   else if (x.gup != null) moveGoal(x.gup, -1);
   else if (x.gdn != null) moveGoal(x.gdn, 1);
   else if (x.gedit != null) openGoal(x.gedit);
@@ -2903,7 +2960,12 @@ function trackClick(b) {
 function trackChange(t) {
   const x = t.dataset || {}, o = current();
   if ((x.pcat != null || x.evcat != null) && t.blur) t.blur();
-  if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, { c: t.value, t: '', k: 'work', q: undefined, key: undefined }) : b)));
+  const pick = /^(tpCal|mCal)$/.test(t.id || '') && POP && t.value ? t.value.split('|') : null;
+  if (pick) {
+    keepPop();
+    if (t.id === 'tpCal') Object.assign(POP, { a: pick[0], b: pick[1], n: pick[2] || '' }); else POP.m.push([pick[2] || '', pick[1]]);
+    drawPop();
+  } else if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, { c: t.value, t: '', k: 'work', q: undefined, key: undefined }) : b)));
   else if (x.evcat != null && t.value) saveSettings({ rules: settings().rules.filter(r => r[0] !== x.evcat).concat([[x.evcat, t.value]]) });
 }
 
