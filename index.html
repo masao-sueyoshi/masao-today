@@ -527,7 +527,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 22;
+const PAGE_VERSION = 23;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -634,7 +634,7 @@ async function readJson(resp) {
 function check(r) {
   if (r && r.ok === true) return r;
   if (r && r.ok === false && !r.error) throw new BadKey('合言葉が違います');
-  throw new Error((r && r.error) || '窓口の応答を読み取れません');
+  throw Object.assign(new Error((r && r.error) || '窓口の応答を読み取れません'), { why: (r && r.error) || '' });
 }
 // 返事を待つのは、決めた長さまで。過ぎたら打ち切って、失敗として扱う（待ったままだと、更新も送信も止まる。2026-12-31）
 class NoReply extends Error {}
@@ -655,7 +655,7 @@ async function ask(fn, args) {
 }
 const getState = () => ask('state', []);
 // この画面が前提にしている窓口の版（apps-script/today-api/コード.gs の CODE_VERSION と同じにする）
-const API_VERSION = '2026-12-30';
+const API_VERSION = '2026-12-31';
 const post = async (fn, args) => (await ask(fn, args)).actions;
 function call(fn, ...args) {
   return post(fn, args).catch(e => {
@@ -671,6 +671,7 @@ let LATE = false, HELD = false;   // HELD：ボタンなどを押している途
 const typing = tags => { const f = document.activeElement; return !!f && (tags || /^TEXTAREA$/).test(f.tagName || '') && !f.readOnly; };
 function redraw() { if (typing()) LATE = true; else render(); }
 
+let WHY = '';   // 更新できなかった理由（窓口が返したときだけ）
 let lastLoad = 0, lastSeen = 0, loading = false, turn = 0;   // lastSeen：窓口にある記録を最後に見た時刻。turn：何回目の読み込みか
 async function load(firstTime, quiet) {
   if (!getCfg()) { showSetup(''); return; }
@@ -691,7 +692,7 @@ async function load(firstTime, quiet) {
     if (!s.today) { s.lost = true; if (S && S.today) s.today = S.today; }   // 今日の中身が読めなければ、前の中身を残して知らせる
     s.actions = taken(s.actions, (s.today || {}).track);
     clearTimeout(retryTimer);
-    S = s; fresh = true; asOf = ts(s.now) || Date.now(); lastLoad = lastSeen = Date.now();
+    S = s; fresh = true; WHY = ''; asOf = ts(s.now) || Date.now(); lastLoad = lastSeen = Date.now();
     recount(); keepEvents();
     saveCache();
     loading = false;
@@ -704,7 +705,7 @@ async function load(firstTime, quiet) {
     loading = false;
     if (e instanceof BadKey) showSetup('合言葉が違います');
     else if (!S) showSetup('窓口に接続できません（' + (e && e.message || e) + '）');
-    else { fresh = false; retryLater(); try { redraw(); } catch (x) {} if (!quiet) toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
+    else { fresh = false; WHY = e && e.why || ''; retryLater(); try { redraw(); } catch (x) {} if (!quiet) toast(navigator.onLine === false ? '通信できないため、前回の内容を表示しています' : '更新できなかったため、前回の内容を表示しています'); }
   } finally {
     if (me === turn) { loading = false; $('reload').disabled = false; }
   }
@@ -1194,7 +1195,7 @@ function render() {
   $('upd').textContent = (T.generated_at ? 'Claude ' + String(T.generated_at).slice(11, 16) + ' 作成・' : '') + (asOf ? whenText(asOf) + ' 時点' : '');
   $('ver').textContent = '第' + PAGE_VERSION + '版';
   // 前回の中身を出している間は、ずっと出しておく（消えるお知らせだけにしない）
-  const stale = fresh ? '' : '<div class="note stale">前回の内容（' + esc(whenText(asOf, true)) + '時点）・' + (loading ? '更新しています' : '更新できていません') + '</div>';
+  const stale = fresh ? '' : '<div class="note stale">前回の内容（' + esc(whenText(asOf, true)) + '時点）・' + (loading ? '更新しています' : '更新できていません' + (WHY ? '（' + esc(WHY) + '）' : '')) + '</div>';
   // today が今日（日本時間）の分でなければ（朝の係が止まった、まだ朝の分が来ていない）
   // 夜中から朝の更新までは、前の日の分で正しいので出さない（「寝る」を押すころに毎晩出てしまうため）
   const early = T.date === addDay(jstToday(), -1) && jst(Date.now()).hm < '07:30';
@@ -1206,7 +1207,8 @@ function render() {
       ? '<div class="note">Google側の「マイボードの窓口」のコードが古い版です（窓口 ' + esc(av || '版なし') + '、この画面 ' + API_VERSION + '）。Claudeに「窓口が古い版」とお伝えください。</div>'
       : '<div class="note">この画面が古い版です（この画面 ' + API_VERSION + '、窓口 ' + esc(av) + '）。下の「最新の内容にする」を押してください。</div>';
   const lost = !S.lost ? '' : '<div class="note stale">' + (T.date ? '最新の中身を読めませんでした。前の内容を表示しています' : '今日の中身を読めませんでした。しばらくしてから「最新の内容にする」を押してください') + '</div>';
-  $('note').innerHTML = stale + lost + oldDay + oldVer + (T.note ? '<div class="note day">' + esc(T.note) + '</div>' : '');
+  const bad = unsaved() ? '<div class="note stale">この端末に保存できません。押したものは、この画面の中にだけあります。送り終わるまで、閉じないでください</div>' : '';
+  $('note').innerHTML = bad + stale + lost + oldDay + oldVer + (T.note ? '<div class="note day">' + esc(T.note) + '</div>' : '');
 
   // 今日：いま（3つまで。済んだら次が出る）
   const L = T.loops && typeof T.loops === 'object' ? T.loops : {};
@@ -1473,10 +1475,24 @@ const total = o => { const a = avg(o.state), b = avg(o.events); return a && b ? 
 const K_QUEUE = 'today.queue';
 const SET_F = ['sBed', 'sWake', 'sRatio', 'sMove', 'sPrep', 'sLunch', 'sDinner', 'sBath'];
 let setShown = '';   // 「計画の決まり」の欄に最後に入れた値
-let QUEUE = {}, flushing = false;
+let QUEUE = {}, flushing = false, SAVE_BAD = false;
 try { QUEUE = JSON.parse(localStorage.getItem(K_QUEUE) || '{}') || {}; } catch (e) {}
 let KNOWN = Object.keys(QUEUE);   // この画面が知っているもの。別の画面が置いたものは、消さずに引き取る
-function keepQueue() { try { const d = JSON.parse(localStorage.getItem(K_QUEUE) || '{}') || {}; Object.keys(d).forEach(k => { if (QUEUE[k] ? ts(d[k].at) > ts(QUEUE[k].at) : !KNOWN.includes(k)) QUEUE[k] = d[k]; }); KNOWN = Object.keys(QUEUE); localStorage.setItem(K_QUEUE, JSON.stringify(QUEUE)); } catch (e) {} }
+function keepQueue() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(K_QUEUE) || '{}') || {}; Object.keys(d).forEach(k => { if (QUEUE[k] ? ts(d[k].at) > ts(QUEUE[k].at) : !KNOWN.includes(k)) QUEUE[k] = d[k]; }); } catch (e) {}
+  KNOWN = Object.keys(QUEUE);
+  SAVE_BAD = !putLocal(K_QUEUE, JSON.stringify(QUEUE));
+  if (!SAVE_BAD) return;
+  KNOWN = KNOWN.concat(Object.keys(d));   // 置き直せないので、端末には古い控えが残る。送り終えたものを拾い直さない
+  if (!Object.keys(QUEUE).length) { try { localStorage.removeItem(K_QUEUE); } catch (e) {} }
+}
+// 置く。いっぱいで置けなければ、前回の中身（窓口から取り直せる）を捨てて、もう一度。それでもだめなら false
+function putLocal(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch (e) {}
+  try { localStorage.removeItem(K_CACHE); localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+const unsaved = () => SAVE_BAD && Object.keys(QUEUE).length > 0;   // 押したものが、この画面の中にしか無い
 function overlay(a) {
   const x = a && typeof a === 'object' ? a : {};
   x.notes = Object.assign({}, x.notes);
@@ -2012,7 +2028,7 @@ function drawTrack() {
   drawLog();
 }
 function drawDay() {
-  const o = current(), wait = Object.keys(QUEUE).length ? '<div class="why">この端末に保存しました。通信できしだい、自動で送ります。</div>' : '';
+  const o = current(), wait = unsaved() ? '<div class="why">まだ保存できていません。通信できしだい送ります。それまで、この画面を閉じないでください。</div>' : Object.keys(QUEUE).length ? '<div class="why">この端末に保存しました。通信できしだい、自動で送ります。</div>' : '';
   if (!isOpen(o) || forgot(o)) {
     const nap = o && !isOpen(o) && o.nap, done = o && !isOpen(o) && !nap && minOf(o.d, Date.now()) - o.bed < 960, wk = done ? weekLine(goalRows(o.d, (o.sum || {}).cats)) : '';
     $('trk').innerHTML = '<div class="item">' + (done ? '<div class="ttl">' + md(o.d) + 'の集計</div>' + resultHtml(o) + (wk ? '<div class="wk">' + esc(wk) + '</div>' : '')
