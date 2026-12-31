@@ -33,7 +33,7 @@
   [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
   [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
   [data-tab="log"], [data-tab="prog"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
-  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-program: #0f766e; --k-intern: #be123c; --k-koubo: #4d6b00; --k-res: #565b64; --k-ev: #0b6796; --k-class: #0f766e; --k-work: #6d28d9; --k-due: #be123c; }   /* 募集の種類の色 */
+  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-abroad: #0f766e; --k-home: #0f766e; --k-long: #be123c; --k-short: #be123c; --k-koubo: #4d6b00; --k-res: #565b64; --k-ev: #0b6796; --k-class: #0f766e; --k-work: #6d28d9; --k-due: #be123c; }   /* 募集の種類の色 */
   :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
   :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
   [data-look="dark"], [data-look="dark"] [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
@@ -42,7 +42,7 @@
   [data-look="dark"] [data-tab="cal"], [data-look="dark"] [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
   [data-look="dark"] [data-tab="exp"], [data-look="dark"] [data-tab="res"], [data-look="dark"] [data-tab="wait"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
   [data-look="dark"] [data-tab="log"], [data-look="dark"] [data-tab="prog"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
-  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-program: #7ed3c6; --k-intern: #fb9fb3; --k-koubo: #c3d97a; --k-res: #a9afba; --k-ev: #86c9ec; --k-class: #7ed3c6; --k-work: #c5a9fb; --k-due: #fb9fb3; }
+  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-abroad: #7ed3c6; --k-home: #7ed3c6; --k-long: #fb9fb3; --k-short: #fb9fb3; --k-koubo: #c3d97a; --k-res: #a9afba; --k-ev: #86c9ec; --k-class: #7ed3c6; --k-work: #c5a9fb; --k-due: #fb9fb3; }
   [data-look="dark"] { --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #11151f; }
   [data-look="dark"] { --card: #20242d; --ink: #eceef2; --sub: #a9afba; --line: #343a46; --edge: #7d8593; --ng: #ff9c8f; --ok: #8fd3a5; --fill: #2a2f3a; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -161,7 +161,8 @@
   .seg button { flex: 1; min-height: 44px; padding: 6px 2px; font-size: 14px; white-space: nowrap; background: transparent; color: var(--ink); }
   .seg button[aria-pressed="true"] { background: var(--band); color: #fff; }
   .dot { flex: 0 0 auto; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--k, var(--sub)); }
-  .chips .dot { margin-right: 6px; } .chips button[aria-pressed="true"] .dot { background: #fff; }
+  .dot.ring { background: none; box-shadow: inset 0 0 0 2px var(--k, var(--sub)); }   /* 同じ仲間のもう一方（国内で完結、短期インターン）は、同じ色の輪 */
+  .chips .dot { margin-right: 6px; } .chips button[aria-pressed="true"] .dot { background: #fff; } .chips button[aria-pressed="true"] .dot.ring { background: none; box-shadow: inset 0 0 0 2px #fff; }
   .chips.one { flex-wrap: nowrap; overflow-x: auto; margin: 14px -16px 0; padding: 0 16px 4px; scrollbar-width: none; } .chips.one::-webkit-scrollbar { display: none; } .chips.one button { flex: 0 0 auto; }
   #main:not([data-tab="today"]) #verBar, #main:not([data-tab="today"]) .note.day { display: none; }   /* 版と朝のひとことは「今日」だけに出す */
   /* 募集の早見表 */
@@ -212,11 +213,11 @@
   .mc .ds { display: flex; gap: 3px; height: 8px; } .mc .dot { width: 7px; height: 7px; padding: 0; }
   /* 実績と結果 */
   .bar4 { display: block; height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--line); } .shelf .bar4 { width: 100%; } .pop.full .bd > .bar4 { margin: 0 0 12px; } .pop.full .bd > .row button:not(.main) { background: var(--card); }
+  .rd { display: block; width: 100%; max-width: 380px; margin: 6px auto 4px; } .rd circle, .rd line { fill: none; stroke: var(--line); stroke-width: 1; } .rd polygon { fill: var(--hue); fill-opacity: .2; stroke: var(--hue); stroke-width: 2; stroke-linejoin: round; } .rd .p { fill: var(--hue); stroke: var(--card); stroke-width: 2; }
+  .rd text { font-size: 12px; fill: var(--ink); } .rd tspan { font-size: 13px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .cr { position: relative; height: 14px; } .cr::before, .cr i { content: ''; position: absolute; top: 4px; height: 6px; border-radius: 3px; } .cr::before { left: 0; right: 0; background: var(--line); } .cr i { left: var(--a); right: calc(100% - var(--b)); background: var(--sub); }
+  .cm { display: grid; grid-template-columns: 8em minmax(0, 1fr) 4em; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--sub); } .cm span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
   .ex .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; } .ex .n { font-size: 26px; line-height: 1.1; font-weight: 700; color: var(--hue); font-variant-numeric: tabular-nums; text-align: right; } .ex .n small { display: block; font-size: 12px; line-height: 1.5; margin-top: 2px; } .ex .bar4 { margin: 10px 0 12px; }
-  .dv { position: relative; height: 34px; margin: 10px 0 4px; } .dv::before, .dv i, .dv b, .dv s { content: ''; position: absolute; top: 4px; } .dv::before { left: 0; right: 0; height: 6px; border-radius: 3px; background: var(--line); }
-  .dv i { left: var(--a); width: calc(var(--b) - var(--a)); height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--hue) 40%, var(--card)); } .dv b { left: var(--n); top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 2px var(--card); z-index: 1; }
-  .dv s { top: 14px; transform: translateX(-50%); padding-top: 4px; font-size: 11px; line-height: 14px; color: var(--sub); text-decoration: none; white-space: nowrap; } .dv s::before { content: ''; position: absolute; left: 50%; top: -12px; height: 14px; border-left: 1px solid var(--sub); }
-  .ex .to { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: 14px; color: var(--sub); } .ex .to b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .lk { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; } .lk a { display: block; padding: 7px 0; } .tags a, .row a { display: inline-block; padding: 8px 0; margin: -4px 0; }
   .qa { border-top: 1px solid var(--line); padding: 14px 0 16px; } .qa small { color: var(--hue); font-size: 13px; font-weight: 700; } .qa div { font-weight: 700; line-height: 1.4; } .qa textarea { min-height: 64px; }
   .pop.full .qa { border: 0; background: var(--card); border-radius: 16px; padding: 14px 16px 16px; margin-bottom: 10px; } #qaPop { z-index: 8; }   /* 質問は、朝のお知らせの上に出す */
@@ -238,10 +239,6 @@
   .rt { margin: 14px 0 0; padding: 0; list-style: none; }
   .rt li { border-left: 3px solid var(--hue); padding: 0 0 16px 14px; } .rt li:last-child { padding-bottom: 0; }
   .rt b { display: block; } .rt small { color: var(--hue); font-size: 14px; font-weight: 700; }
-  .pt { display: grid; grid-template-columns: 5.2em 1fr 3.4em; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: 14px; }
-  .pt i { height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--fill); }
-  .pt span:nth-child(3n) { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
-  .pt.wide { grid-template-columns: 7em 1fr 3.4em; gap: 4px 10px; } .pt.wide em { grid-column: 1 / -1; font-style: normal; color: var(--sub); font-size: 13px; margin-bottom: 8px; } .pt.wide span { white-space: nowrap; } .pt.wide span:nth-of-type(even) { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; } .pt.wide span:nth-of-type(odd) { text-align: left; color: var(--ink); }
   .look { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .look .seg { margin: 0; flex: 1; max-width: 260px; }
   footer { margin-top: 24px; font-size: 13px; color: var(--sub); }
   footer .linkbtn { min-height: 40px; }
@@ -295,7 +292,7 @@
   ul.tl .b { padding: 0 0 14px 60px; }
   ul.tl .fl { margin-top: 0; display: block; }
   .tf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 15px; }
-  .tf input { width: 140px; flex: 0 0 auto; }
+  .tf input, .tf select { width: 140px; flex: 0 0 auto; }
   .dots { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
   .dots span { flex: 1; font-size: 15px; }
   .dots button { width: 42px; min-height: 42px; padding: 0; border-radius: 50%; background: var(--fill); color: var(--ink); }
@@ -458,6 +455,7 @@
   <!-- 実績（ガクチカ）：もとは db/experiences.json。活動は何に使えるか、結果は落ちたものも含めて全部 -->
   <div id="L-exp" hidden>
     <div class="note stale" id="exErr" hidden></div>
+    <div id="exMe" style="margin-top:14px"></div>
     <div class="chips one" id="exKind"></div>
     <div id="exs" style="margin-top:12px"></div>
     <div class="item"><div class="hd">ここに無い活動を足す</div>
@@ -507,7 +505,10 @@
       <label class="tf"><span>支度・朝食（分）</span><input id="sPrep" type="text" inputmode="numeric"></label>
       <label class="tf"><span>昼食（分）</span><input id="sLunch" type="text" inputmode="numeric"></label>
       <label class="tf"><span>夕食（分）</span><input id="sDinner" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>風呂・寝る支度（分）</span><input id="sBath" type="text" inputmode="numeric"></label>
+      <label class="tf"><span>帰宅してから休む（分）</span><input id="sBack" type="text" inputmode="numeric"></label>
+      <label class="tf"><span>風呂（分）</span><input id="sBath" type="text" inputmode="numeric"></label>
+      <label class="tf"><span>風呂に入るころ</span><select id="sBathAt"><option value="home">帰宅してすぐ</option><option value="dinner">夕食の後</option><option value="bed">寝る直前</option></select></label>
+      <label class="tf"><span>寝る支度（分）</span><input id="sReady" type="text" inputmode="numeric"></label>
       <label class="tf"><span>外出の片道の目安（分）</span><input id="sMove" type="text" inputmode="numeric"></label>
       <div class="why">片道の目安は、カレンダーに「移動」が無い外出にだけ使います。</div>
       <div class="row"><button class="main" id="sSave">設定を保存</button></div></div></details>
@@ -551,7 +552,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 29;
+const PAGE_VERSION = 30;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -914,14 +915,16 @@ function loopRow(x, extra, check) {
     body: (from ? '<div class="why">' + esc(from) + (x.basis === 'inferred' ? '（Claudeの推測を含みます）' : '') + '</div>' : '') + (extra || (todoState(x.id) ? '' : '<div class="row">' + dropBtn(x.id) + '</div>')) });
 }
 // ---------- 募集（提案） ----------
-const OF_KIND = [['all', 'すべて'], ['bizcon', 'ビジコン'], ['koubo', '公募'], ['program', '海外・研修'], ['hackathon', 'ハッカソン'], ['intern', 'インターン'], ['essay', '懸賞']];
+const OF_KIND = [['all', 'すべて'], ['bizcon', 'ビジコン'], ['koubo', '公募'], ['abroad', '海外へ行ける'], ['home', '国内で完結'], ['hackathon', 'ハッカソン'], ['long', '長期インターン'], ['short', '短期インターン'], ['essay', '懸賞']];
+// 画面での区分け。cat は scripts/offers.py が付ける（無いのは、分ける前に作った today）
+const catOf = x => x.cat || { program: 'abroad', intern: 'short' }[x.kind] || x.kind;
 const OF_NOW = /^(通年|受付中)$/;   // 締切が無く、いま出せるもの
 const OF = { kind: 'all', sort: 'score', view: 'shelf', open: '', copied: '', month: '', day: '' };
 const OF_PART = [['prestige', '格', 30], ['ev', '期待値', 20], ['fit', '合い方', 20], ['next', 'その先', 15], ['chance', '通りやすさ', 15]];
 const ofYen = n => n >= 10000 ? (Math.round(n / 1000) / 10) + '万円' : Number(n || 0).toLocaleString('ja-JP') + '円';
 const daysTo = d => Math.round((Date.parse(d) - Date.parse(jstToday())) / 86400000);
 const kindName = k => (OF_KIND.find(x => x[0] === k) || ['', ''])[1];
-const dot = k => '<i class="dot" style="--k:var(--k-' + esc(k) + ')"></i>';
+const dot = k => '<i class="dot' + (k === 'home' || k === 'short' ? ' ring' : '') + '" style="--k:var(--k-' + esc(k) + ')"></i>';
 // 押したもの。want 気になる、pass 見送る、did 応募した。次の朝、表に写る
 const ofState = x => x.ap ? '' : todoState('did:' + x.id) === 'done' ? 'did' : todoState('pass:' + x.id) === 'done' ? 'pass' : x.want || todoState('want:' + x.id) === 'done' ? 'want' : '';
 const offers = () => { const T = (S.today || {}).offers; return (Array.isArray(T) ? T : []).filter(x => x && x.id); };
@@ -936,7 +939,7 @@ const ofMoney = x => x.prize || (x.kind === 'intern' ? '経験' : '―');
 const dueText = x => x.deadline ? short(x.deadline) : OF_NOW.test(x.opens) ? '通年' : /^\d{4}-\d{2}/.test(x.opens || '') ? (x.opens.slice(0, 4) === jstToday().slice(0, 4) || daysTo(x.opens.slice(0, 7) + '-01') < 330 ? '' : x.opens.slice(2, 4) + '年') + Number(x.opens.slice(5, 7)) + '月' : '未定';
 const isNear = x => x.deadline && daysTo(x.deadline) <= 7;
 const SORT = { score: (a, b) => pt(b) - pt(a) || (dueKey(a) < dueKey(b) ? -1 : 1), yen: (a, b) => (b.yen || 0) - (a.yen || 0) || pt(b) - pt(a), due: (a, b) => dueKey(a) < dueKey(b) ? -1 : dueKey(a) > dueKey(b) ? 1 : pt(b) - pt(a) };
-const lineHtml = x => '<button class="l" data-ofopen="' + esc(x.id) + '"><span class="n">' + dot(x.kind) + '<span>' + (x.fresh && !OF.flood ? '<span class="new">新着</span>' : '') + esc(x.title) + '</span></span>' +
+const lineHtml = x => '<button class="l" data-ofopen="' + esc(x.id) + '"><span class="n">' + dot(catOf(x)) + '<span>' + (x.fresh && !OF.flood ? '<span class="new">新着</span>' : '') + esc(x.title) + '</span></span>' +
   '<span class="m' + (x.yen ? '' : ' w') + '">' + esc(ofMoney(x)) + '</span><span' + (isNear(x) ? ' class="near"' : '') + '>' + esc(dueText(x)) + '</span><span class="p">' + esc(x.ap ? x.said : x.score ? x.score.rank + ' ' + x.score.total : '―') + '</span></button>';
 function tableHtml(key, X, n) {
   const rows = X.sort(SORT[OF.sort]).map(lineHtml), head = '<div class="h"><span>募集</span>' + [['yen', 'もらえる額'], ['due', '締切'], ['score', '点']].map(k => '<button data-of="sort:' + k[0] + '" aria-pressed="' + (OF.sort === k[0]) + '">' + k[1] + (OF.sort === k[0] ? (k[0] === 'due' ? ' ▲' : ' ▼') : '') + '</button>').join('') + '</div>';
@@ -945,7 +948,17 @@ function tableHtml(key, X, n) {
 const noAi = x => x.kind === 'koubo' && x.ai_policy === 'banned';   // 生成AIで書いたものを出せない公募
 const workText = h => (h < 1 ? '約' + Math.round(h * 60) + '分' : '約' + h + '時間');
 const bar4 = n => '<i class="bar4" style="--p:' + Math.max(0, Math.min(100, Number(n) || 0)) + '%"></i>';
-const cardHtml = x => '<button data-ofopen="' + esc(x.id) + '"><span class="tags2"><span class="tag" style="--k:var(--k-' + esc(x.kind) + ')">' + esc(x.genre || kindName(x.kind)) + '</span>' + (noAi(x) ? '<span class="tag ai">AI不可</span>' : '') + '</span><span class="n">' + esc(x.title) + '</span><span class="m">' + esc(ofMoney(x)) + '</span>' + (x.score ? bar4(x.score.total) : '') + '<span class="e' + (isNear(x) ? ' near' : '') + '">' +
+// 丸いグラフ（レーダー）。P は [[名前, 0〜1, 出す値], …]。上から時計回り。輪は満点の5分の1ずつ
+function radar(P, label) {
+  const R = 76, X = 160, Y = 116, f = v => Math.round(v * 10) / 10, at = (i, r) => { const a = -Math.PI / 2 + 2 * Math.PI * i / P.length; return [f(X + Math.cos(a) * r), f(Y + Math.sin(a) * r)]; };
+  const v = P.map((p, i) => at(i, R * Math.max(0, Math.min(1, p[1]))));
+  return '<svg class="rd" viewBox="0 0 320 242" role="img" aria-label="' + esc((label ? label + '。' : '') + P.map(p => p[0] + ' ' + p[2]).join('、')) + '">' +
+    [1, 2, 3, 4, 5].map(n => '<circle cx="' + X + '" cy="' + Y + '" r="' + f(R * n / 5) + '"/>').join('') + P.map((p, i) => { const [x, y] = at(i, R); return '<line x1="' + X + '" y1="' + Y + '" x2="' + x + '" y2="' + y + '"/>'; }).join('') +
+    '<polygon points="' + v.map(p => p.join()).join(' ') + '"/>' + v.map(p => '<circle class="p" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/>').join('') +
+    P.map((p, i) => { const [x, y] = at(i, R + 13), c = Math.abs(x - X) < 2 ? 'middle' : x > X ? 'start' : 'end', up = y < Y - R ? -14 : y > Y + R ? 12 : -2;
+      return '<text text-anchor="' + c + '" x="' + x + '" y="' + f(y + up) + '">' + esc(p[0]) + '<tspan x="' + x + '" dy="16">' + esc(p[2]) + '</tspan></text>'; }).join('') + '</svg>';
+}
+const cardHtml = x => '<button data-ofopen="' + esc(x.id) + '"><span class="tags2"><span class="tag" style="--k:var(--k-' + esc(catOf(x)) + ')">' + esc(x.genre || kindName(catOf(x))) + '</span>' + (noAi(x) ? '<span class="tag ai">AI不可</span>' : '') + '</span><span class="n">' + esc(x.title) + '</span><span class="m">' + esc(ofMoney(x)) + '</span>' + (x.score ? bar4(x.score.total) : '') + '<span class="e' + (isNear(x) ? ' near' : '') + '">' +
   (x.deadline ? '締切 ' + short(x.deadline) + (isNear(x) ? (daysTo(x.deadline) > 0 ? '（あと' + daysTo(x.deadline) + '日）' : daysTo(x.deadline) ? '（終了）' : '（今日まで）') : '') : OF_NOW.test(x.opens) ? '通年で受付' : dueText(x) === '未定' ? '時期未定' : dueText(x) + 'ごろ開始') + (x.ap ? '・' + (x.said === '承認済' ? '承認済み' : '確認待ち') : x.score ? '・' + esc(x.score.rank + ' ' + x.score.total + '点') : '') + '</span></button>';
 // おすすめの道筋（state/route.toml）
 function drawRoute(R) {
@@ -960,10 +973,10 @@ function drawOffers() {
   $('ofErr').hidden = !(T && T.error); $('ofErr').textContent = T && T.error || '';
   OF.flood = all.filter(x => x.fresh).length > 30;   // まとめて入れた日は「新着」を付けない
   const mine = all.filter(x => !/^(did|pass)$/.test(ofState(x))), live = mine.concat(prizes());
-  html('ofKind', OF_KIND.map(k => { const n = k[0] === 'all' ? live.length : live.filter(x => x.kind === k[0]).length;
+  html('ofKind', OF_KIND.map(k => { const n = k[0] === 'all' ? live.length : live.filter(x => catOf(x) === k[0]).length;
     return n || k[0] === 'all' ? '<button data-of="kind:' + k[0] + '" aria-pressed="' + (OF.kind === k[0]) + '">' + (k[0] === 'all' ? '' : dot(k[0])) + k[1] + ' ' + n + '</button>' : ''; }).join(''));
   html('ofView', [['shelf', '棚で見る'], ['table', '表で見る']].map(k => '<button data-of="view:' + k[0] + '" aria-pressed="' + (OF.view === k[0]) + '">' + k[1] + '</button>').join(''));
-  const X = live.filter(x => OF.kind === 'all' || x.kind === OF.kind), want = X.filter(x => ofState(x) === 'want');
+  const X = live.filter(x => OF.kind === 'all' || catOf(x) === OF.kind), want = X.filter(x => ofState(x) === 'want');
   const far = x => !x.deadline && /^\d{4}-/.test(x.opens) && daysTo(x.opens.slice(0, 7) + '-01') > 365;
   const open = X.filter(x => x.deadline || OF_NOW.test(x.opens)), late = X.filter(far), soon = X.filter(x => !open.includes(x) && !late.includes(x));
   const sec = (t, xs, h) => xs.length ? '<h2>' + t + '<span>' + nKen(xs.length) + '</span></h2>' + h : '';
@@ -976,7 +989,7 @@ function drawOffers() {
     const own = open.filter(x => !x.ap);
     html('ofList', row('気になる', want.slice(), 'due') + row('おすすめ度が高い', own.slice(), 'score') + row('締切が近い', own.filter(x => x.deadline && daysTo(x.deadline) <= 21), 'due') + row('賞金が大きい', own.filter(x => x.yen && /^(bizcon|hackathon|koubo)$/.test(x.kind)), 'yen') +
       row('エッセイ・論文などの公募', own.filter(x => x.kind === 'koubo'), 'score', 'pick:koubo') + row('1時間ほどで出せる公募', own.filter(x => x.kind === 'koubo' && x.score && x.score.hours <= 1), 'yen', 'pick:koubo') +
-      row('海外・支給あり', own.filter(x => x.kind === 'program' && x.prize && x.prize !== '参加無料'), 'score', 'pick:program') + row('自動で応募する懸賞', open.filter(x => x.ap), 'due', 'go:apply') + row('これから募集が始まる', soon.slice(), 'score') + (X.length ? '' : '<div class="empty">募集はありません。</div>'));
+      row('海外へ行ける・支給あり', own.filter(x => catOf(x) === 'abroad' && x.prize && x.prize !== '参加無料'), 'score', 'pick:abroad') + row('長期インターン', own.filter(x => catOf(x) === 'long'), 'score', 'pick:long') + row('自動で応募する懸賞', open.filter(x => x.ap), 'due', 'go:apply') + row('これから募集が始まる', soon.slice(), 'score') + (X.length ? '' : '<div class="empty">募集はありません。</div>'));
   }
   drawRoute((S.today || {}).route);
   const done = all.filter(x => /^(did|pass)$/.test(ofState(x)));
@@ -1000,16 +1013,14 @@ function drawOffer() {
   const li = a => a.map(v => '<li>' + esc(v) + '</li>').join(''), fact = (k, v) => v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : '';
   const press = (k, on, a, cls) => '<button' + (cls ? ' class="' + cls + '"' : '') + ' data-todo="' + esc(k + ':' + x.id) + '" data-st="' + (on ? 'undo' : 'done') + '">' + a + '</button>';
   box.innerHTML = '<div class="bar"><div><button data-of="close:1">‹ 戻る</button><b>' + esc(x.title) + '</b></div></div><div class="bd">' +
-    '<div class="item big3"><div><small>' + esc(x.genre || kindName(x.kind)) + '</small><b>' + esc(ofMoney(x)) + '</b></div><div><small>' + (x.deadline ? '締切' : '時期') + '</small><b' + (isNear(x) ? ' style="color:var(--ng)"' : '') + '>' + esc(dueText(x)) + '</b></div><div><small>点</small><b style="color:var(--hue)">' + esc(s ? s.rank + ' ' + s.total : '―') + '</b></div></div>' + (s ? bar4(s.total) : '') +
+    '<div class="item big3"><div><small>' + esc(x.genre || kindName(catOf(x))) + '</small><b>' + esc(ofMoney(x)) + '</b></div><div><small>' + (x.deadline ? '締切' : '時期') + '</small><b' + (isNear(x) ? ' style="color:var(--ng)"' : '') + '>' + esc(dueText(x)) + '</b></div><div><small>点</small><b style="color:var(--hue)">' + esc(s ? s.rank + ' ' + s.total : '―') + '</b></div></div>' + (s ? '<div class="item">' + radar(OF_PART.map(p => [p[1], (s.points[p[0]] || 0) / p[2], (s.points[p[0]] || 0) + '/' + p[2]]), '点の内訳') + '<div class="why" style="text-align:center;margin:0">通過率 ' + pct + (s.guess ? '（推定）' : '（公表値）') + ' × ' + ofYen(s.value) + ' ＝ 期待値 ' + ofYen(s.ev) + '</div></div>' : '') +
     '<div class="item"><div>' + esc(x.summary) + '</div>' + (plus.length ? '<div class="hd g" style="margin-top:12px">メリット</div><ul class="pm plus">' + li(plus) + '</ul>' : '') + (minus.length ? '<div class="hd b">デメリット</div><ul class="pm minus">' + li(minus) + '</ul>' : '') + '</div>' +
     (useOf(x).length ? '<div class="item"><div class="hd">この応募で使う実績</div>' + useOf(x).map(u => '<div style="margin-top:10px"><b>' + esc(u.e.title) + '</b><div class="why" style="margin:0">' + esc((u.e.how || {})[u.t] || '') + '</div></div>').join('') + '</div>' : '') +
     '<button class="main" style="width:100%" data-prompt="' + esc(x.id) + '">' + (noAi(x) ? '構成と規定の確認を相談する' : 'Claudeで書類づくりを始める') + '</button>' +
     (OF.copied === x.id ? '<div class="note"><b>指示文をコピーしました。</b>\nClaudeを開き、貼り付けて送ってください。<div class="row">' + link('https://claude.ai/new', 'Claudeを開く', 'font-weight:700') + '</div></div>' : '<div class="why" style="margin:8px 0 0">' + (noAi(x) ? '生成AIで書いた文章は応募できません。本文を書かせず、題材と構成の相談だけをする指示文をコピーします。' : '公式リンク、条件、使う実績、書き方の決まりを入れた指示文をコピーします。') + '</div>') +
     '<details data-keep="of:p"' + (KEEP.has('of:p') ? ' open' : '') + '><summary>指示文を見る</summary><textarea class="copy" readonly data-copy="of:prompt">' + esc(promptOf(x)) + '</textarea></details>' +
     '<div class="row">' + (st === 'want' ? press('did', false, '応募した', 'main') + (x.want ? '' : press('want', true, '「気になる」から外す')) : press('want', false, '気になる') + press('did', false, '応募した')) + press('pass', false, '見送る') + '</div>' +
-    '<div class="item" style="margin-top:14px"><dl class="fx" style="margin:0">' + fact('主催', x.org) + fact('賞・支給', x.reward) + fact('対象', x.who) + fact('提出物', x.needs) + (x.kind === 'koubo' ? fact('生成AI', { allowed: '使用できます（条件は公式ページで確認）', banned: '使用できません。本文はご自身で書いてください' }[x.ai_policy] || '決まりの記載は見つかっていません') + fact('題材', x.experience ? 'ご自身の体験に限ります' : '') + fact('名前', x.needs_real_name ? '本名での応募です' : '') : '') + fact('日程', x.schedule) + fact('締切', x.deadline_text) + fact('結果発表', x.result_on ? md(x.result_on) : '') + fact('確認', x.checked) + '</dl><div class="tags">' + link(x.url, '公式ページを開く') + '</div></div>' +
-    (s ? '<div class="item"><div class="hd">点の内訳</div><div class="pt">' + OF_PART.map(p => '<span>' + p[1] + '</span><i style="--p:' + Math.round((s.points[p[0]] || 0) / p[2] * 100) + '%"></i><span>' + esc(s.points[p[0]]) + '/' + p[2] + '</span>').join('') + '</div>' +
-      '<div class="why">通過率 ' + pct + (s.guess ? '（推定）' : '（公表値）') + ' × ' + ofYen(s.value) + ' ＝ 期待値 ' + ofYen(s.ev) + '</div></div>' : '') + '</div>';
+    '<div class="item" style="margin-top:14px"><dl class="fx" style="margin:0">' + fact('主催', x.org) + fact('賞・支給', x.reward) + fact('対象', x.who) + fact('提出物', x.needs) + (x.kind === 'koubo' ? fact('生成AI', { allowed: '使用できます（条件は公式ページで確認）', banned: '使用できません。本文はご自身で書いてください' }[x.ai_policy] || '決まりの記載は見つかっていません') + fact('題材', x.experience ? 'ご自身の体験に限ります' : '') + fact('名前', x.needs_real_name ? '本名での応募です' : '') : '') + fact('日程', x.schedule) + fact('締切', x.deadline_text) + fact('結果発表', x.result_on ? md(x.result_on) : '') + fact('確認', x.checked) + '</dl><div class="tags">' + link(x.url, '公式ページを開く') + '</div></div>' + '</div>';
 }
 // Claude に渡す指示文。書き方の決まりは profile/rules.md と同じ。氏名や連絡先は入れない
 function promptOf(x) {
@@ -1086,7 +1097,7 @@ function drawMine() {
 // ---------- 募集の締切のカレンダー ----------
 const CX = { off: new Set() };
 function calItems() {
-  const I = offers().filter(x => x.deadline && !/^(did|pass)$/.test(ofState(x))).concat(prizes().filter(x => x.deadline)).map(x => ({ d: x.deadline, k: x.kind, x }));
+  const I = offers().filter(x => x.deadline && !/^(did|pass)$/.test(ofState(x))).concat(prizes().filter(x => x.deadline)).map(x => ({ d: x.deadline, k: catOf(x), x }));
   return I.concat(hists().filter(h => h.on).map(h => ({ d: h.on, k: 'res', x: { id: h.id, res: true, title: h.org, kind: 'res', prize: '結果発表' } })));
 }
 function drawCal() {
@@ -1099,9 +1110,9 @@ function drawCal() {
   const m = OF.month;
   $('cxMonth').textContent = monthName(m);
   html('cxGrid', monthGrid(m, OF.day, 'day', key => X.filter(i => i.d === key), g => '<span class="ds">' + g.map(i => i.k).sort().slice(0, 3).map(dot).join('') + '</span>'));
-  const G = X.filter(i => i.d === OF.day).map(i => i.x), line = x => '<li><button class="linkbtn" style="text-align:left;text-decoration:none;color:var(--ink);flex:1;min-width:0;display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;align-items:baseline;font-size:15px" data-ofopen="' + esc(x.id) + '">' + dot(x.kind) + '<span><b>' + esc(x.title) + '</b><br><small style="color:var(--sub)">' + esc(x.res ? '結果が発表される日' : x.ap ? (x.said === '承認済' ? '承認済み。自動で応募します' : '確認待ち') : 'ご自身で応募' + (x.score ? '・' + x.score.rank + ' ' + x.score.total + '点' : '')) + '</small></span></button><b style="flex:0 1 auto;text-align:right;font-size:14px">' + esc(ofMoney(x)) + '</b></li>';
+  const G = X.filter(i => i.d === OF.day).map(i => i.x), line = x => '<li><button class="linkbtn" style="text-align:left;text-decoration:none;color:var(--ink);flex:1;min-width:0;display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;align-items:baseline;font-size:15px" data-ofopen="' + esc(x.id) + '">' + dot(catOf(x)) + '<span><b>' + esc(x.title) + '</b><br><small style="color:var(--sub)">' + esc(x.res ? '結果が発表される日' : x.ap ? (x.said === '承認済' ? '承認済み。自動で応募します' : '確認待ち') : 'ご自身で応募' + (x.score ? '・' + x.score.rank + ' ' + x.score.total + '点' : '')) + '</small></span></button><b style="flex:0 1 auto;text-align:right;font-size:14px">' + esc(ofMoney(x)) + '</b></li>';
   html('cxDay', OF.day.slice(0, 7) !== m ? '' : '<h2>' + md(OF.day) + 'の締切<span>' + nKen(G.length) + '</span></h2><div class="item" style="padding:0"><ul class="plain">' + (G.length ? G.map(line).join('') : '<li class="empty">この日の締切はありません。</li>') + '</ul></div>');
-  const O = offers().filter(x => !x.deadline && String(x.opens || '').slice(0, 7) === m && !CX.off.has(x.kind) && !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
+  const O = offers().filter(x => !x.deadline && String(x.opens || '').slice(0, 7) === m && !CX.off.has(catOf(x)) && !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
   html('cxOpen', O.length ? '<h2>この月に募集が始まる見込み<span>' + O.length + '件</span></h2>' + tableHtml('f:cxo', O, 6) : '');
 }
 function ofPress(k, v) {
@@ -1121,26 +1132,35 @@ function ofPress(k, v) {
 }
 // ---------- 実績（ガクチカ。scripts/gakuchika.py の page） ----------
 const EX = { kind: '' };
-// 偏差値の目盛り。35〜70のどこか。帯は幅、丸は値、細い線は50（受ける人の平均）と56（内定した人の平均の推定）
-const devBar = d => { const at = n => Math.max(0, Math.min(100, Math.round((n - 35) / 35 * 1000) / 10)) + '%'; return '<div class="dv" role="img" aria-label="偏差値' + d.n + '。幅は' + d.lo + 'から' + d.hi + '" style="--a:' + at(d.lo) + ';--b:' + at(d.hi) + ';--n:' + at(d.n) + '"><i></i><b></b><s style="left:' + at(50) + '">平均</s><s style="left:' + at(56) + '">内定</s></div>'; };
+// 就活偏差値（本人全体で1つ。scripts/career.py）。目盛りは40〜80。会社の目安の名前は today で渡す
+const devAt = n => Math.max(0, Math.min(100, Math.round((n - 40) * 25) / 10)) + '%';
+function drawCareer() {
+  const C = (S.today || {}).profile, on = C && Array.isArray(C.parts);
+  html('exMe', !C ? '' : !on ? '<div class="note stale">' + esc(C.error || '') + '</div>' :
+    '<div class="item ex"><div class="top"><div><div class="ttl">就活偏差値</div><div class="why" style="margin:2px 0 0">就活をする大学生全体の平均が50。Claudeの見立てです</div></div><div class="n">' + esc(C.n) + '<small>' + esc(C.lo) + '〜' + esc(C.hi) + '</small></div></div>' +
+    radar(C.parts.map(p => [p[0], (p[1] - 40) / 40, String(p[1])]), '就活偏差値の内訳') +
+    '<dl class="fx" style="margin-top:6px">' + C.parts.map(p => '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[2]) + '</dd>').join('') + '</dl>' + (C.next ? '<div class="why">' + esc(C.next) + '</div>' : '') +
+    '<details data-keep="exme"' + (KEEP.has('exme') ? ' open' : '') + '><summary>会社の目安と、付けた理由</summary>' +
+    '<div class="cm" style="margin-top:8px"><span>いま</span><div class="cr" style="--a:' + devAt(C.lo) + ';--b:' + devAt(C.hi) + '"><i style="background:var(--hue)"></i></div><span>' + esc(C.lo) + '〜' + esc(C.hi) + '</span>' + (C.marks || []).map(m => '<span>' + esc(m[0]) + '</span><div class="cr" style="--a:' + devAt(m[1]) + ';--b:' + devAt(m[2]) + '"><i></i></div><span>' + esc(m[1]) + '〜' + esc(m[2]) + '</span>').join('') + '</div>' +
+    '<div class="why">会社の値は、就活サイトが出している非公式の就職偏差値です。サイトによって1〜3違います。</div>' +
+    '<dl class="fx" style="margin-top:6px">' + C.parts.map(p => '<dt>' + esc(p[0]) + ' ' + esc(p[1]) + '</dt><dd>' + esc(p[3]) + '</dd>').join('') + '</dl>' + (C.missing ? '<div class="why">' + esc(C.missing) + '</div>' : '') + '</details></div>');
+}
 function drawExps() {
+  drawCareer();
   const T = (S.today || {}).exps, E = exps(), themes = [...new Set(E.flatMap(e => e.themes || []))].filter(t => E.filter(e => (e.themes || []).includes(t)).length > 1);
   $('exErr').hidden = !(T && T.error); $('exErr').textContent = T && T.error || '';
   html('exKind', [''].concat(themes).map(k => '<button data-of="exp:' + esc(k) + '" aria-pressed="' + (EX.kind === k) + '">' + esc(k || 'すべて ' + E.length) + '</button>').join(''));
   const live = offers().filter(x => !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
   const D = (S.today || {}).exp_doc || {}, on = E.filter(e => e.state === 'ongoing' && !(todoState('expend:' + e.id) === 'done' || todoState('expdrop:' + e.id) === 'done')), off = E.filter(e => e.state === 'ongoing' && !on.includes(e));
-  const kind = e => !EX.kind || (e.themes || []).includes(EX.kind), sc = e => e.dev && e.dev.n || -1;
+  const kind = e => !EX.kind || (e.themes || []).includes(EX.kind), sc = e => e.score ? e.score.total : -1;
   const list = (t, xs, h) => xs.length ? '<div class="fl">' + t + '</div>' + h(xs) : '';
   const card = e => {
-    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = noteOf(key), v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, Q = openQ(e), G = (e.gaps || []).concat(Q.map(q => q.q)), s = e.score, d = e.dev || {};
-    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (d.n ? '<div class="n">' + d.n + '<small>' + d.lo + '〜' + d.hi + '</small></div>' : '<div class="why" style="margin:0">' + (e.state === 'ongoing' ? '参加中' : e.minor ? '' : '採点前') + '</div>') + '</div>' +
-      (d.n ? devBar(d) + '<div class="to">' + (d.to || []).map(t => '<span>' + esc(t[0]) + ' <b>' + t[1] + '</b></span>').join('') + '</div>' : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
-      (d.next ? '<div class="why">' + (d.n ? '上げるには：' : 'これが分かると付けられます：') + esc(d.next) + '</div>' : '') +
+    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = noteOf(key), v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, Q = openQ(e), G = (e.gaps || []).concat(Q.map(q => q.q)), s = e.score;
+    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (s ? '<div class="n">' + s.total + '<small>' + s.rank + (s.room ? '　+' + s.room : '') + '</small></div>' : '<div class="why" style="margin:0">' + (e.state === 'ongoing' ? '参加中' : '採点前') + '</div>') + '</div>' + (s ? radar(s.parts.map(p => [p[0], p[1] / p[2], p[1] + '/' + p[2]]), e.title + 'の点の内訳') : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
       (e.state === 'ongoing' ? '<div class="why">' + (e.ends_on ? short(e.ends_on) + ' に終わる予定です。翌朝に質問をお出しし、採点します。' : '終わったら押してください。翌朝に質問をお出しし、採点します。') + '</div><div class="row"><button class="small" data-todo="expend:' + esc(e.id) + '" data-st="done">終わった</button><button class="small" data-todo="expdrop:' + esc(e.id) + '" data-st="done">参加しなかった</button></div>' : '') +
-      (e.state !== 'ongoing' && Q.length ? '<div class="row"><button class="small" data-qaopen="' + esc(e.id) + '">質問' + Q.length + '問に答える</button></div>' : '') +
-      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>' + (d.n ? '付けた理由、数字、使い方' : '数字、使い方') + '</summary>' +
-      (d.n ? '<div class="fl">付けた理由</div><div>' + esc(d.why) + '</div>' + list('志望先ごとの足し引き', (d.to || []).filter(t => t[2]), xs => xs.map(t => '<div style="margin-top:4px">' + esc(t[0]) + '（' + (t[1] > d.n ? '+' : '−') + Math.abs(t[1] - d.n) + '）：' + esc(t[2]) + '</div>').join('')) : '') +
-      (s ? '<div class="fl">項目ごとの強さ（5段階）</div><div class="pt wide">' + s.parts.map(p => '<span>' + esc(p[0]) + '</span><i style="--p:' + Math.round(p[1] / p[2] * 100) + '%"></i><span>' + Math.round(p[1] / p[2] * 5) + '/5</span><em>' + esc(p[3]) + '</em>').join('') + '</div>' : '') +
+      (e.state !== 'ongoing' && Q.length ? '<div class="row"><button class="small" data-qaopen="' + esc(e.id) + '">質問' + Q.length + '問に答える' + (s && s.room ? '（+' + s.room + '点の目安）' : '') + '</button></div>' : '') +
+      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>点の理由、数字、使い方</summary>' +
+      (s ? '<dl class="fx" style="margin-top:6px">' + s.parts.map(p => '<dt>' + esc(p[0]) + ' ' + p[1] + '/' + p[2] + '</dt><dd>' + esc(p[3]) + '</dd>').join('') + '</dl>' : '') +
       list('数字と結果', e.points || [], xs => '<ul class="pm plus">' + xs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>') + (e.learned ? '<div class="fl">学んだこと</div><div>' + esc(e.learned) + '</div>' : '') +
       list('根拠と成果物', (e.links || []).filter(x => safeUrl(x.url)), xs => '<ul class="lk">' + xs.map(x => '<li>' + link(x.url, esc(x.label)) + '</li>').join('') + '</ul>') +
       list('テーマごとの使い方', Object.keys(e.how || {}), xs => '<dl class="fx" style="margin-top:6px">' + xs.map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(e.how[k]) + '</dd>').join('') + '</dl>') + (e.caution ? '<div class="fl">書くときの注意</div><div>' + esc(e.caution) + '</div>' : '') +
@@ -1151,7 +1171,7 @@ function drawExps() {
   const fold = (key, t, xs) => xs.length ? '<details class="fold" data-keep="' + key + '" style="margin-bottom:10px"' + (KEEP.has(key) ? ' open' : '') + '><summary>' + t + ' ' + xs.length + '件</summary>' + xs.map(card).join('') + '</details>' : '';
   const done = E.filter(e => e.state !== 'ongoing' && kind(e)).sort((a, b) => sc(b) - sc(a));
   html('exs', !E.length ? (T && T.error ? '' : '<div class="empty">次の朝の更新から表示します。</div>') :
-    '<div class="why" style="margin:0 0 14px">志望先を受ける学生の平均を50とした偏差値です。測った値ではなく、いまの記録をもとにした見立てで、質問に答えていただくと付け直します。内定した人の平均は56ほどと推定しています。1〜2の差には意味がありません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全部をまとめた資料を開く（Googleドキュメント）') : '') + '</div>' +
+    '<div class="why" style="margin:0 0 14px">点はガクチカとしての強さです。役割20・課題と工夫20・成果の数字20・第三者の評価15・学び15・規模10の100点満点で、S 80点以上、A 65点以上、B 50点以上。記録に無いことには点を付けていません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全部をまとめた資料を開く（Googleドキュメント）') : '') + '</div>' +
     fold('f:exon', '参加中', on.filter(kind)) + off.map(e => '<div class="item"><b>' + esc(e.title) + '</b><div class="st okc">' + (todoState('expend:' + e.id) === 'done' ? '終わったと記録しました。翌朝に質問をお出しします' : '参加しなかったと記録しました') + '</div><div class="row"><button class="small" data-todo="' + (todoState('expend:' + e.id) === 'done' ? 'expend:' : 'expdrop:') + esc(e.id) + '" data-st="undo">戻す</button></div></div>').join('') +
     [['大学に入ってから', e => e.stage !== 'high'], ['高校まで', e => e.stage === 'high']].map(([t, f]) => [t, done.filter(e => !e.minor && f(e))]).map(([t, xs]) => xs.length ? '<h2>' + t + '</h2>' + xs.map(card).join('') : '').join('') + fold('f:exs', 'そのほかの活動', done.filter(e => e.minor)));
   const nw = DRAFTS['n:exp:new'] != null ? DRAFTS['n:exp:new'] : '';
@@ -1171,7 +1191,7 @@ function answers(id) {
 const openQ = e => { const A = answers(e.id); return (e.questions || []).filter(q => !(q.id in A ? A[q.id] : q.answer)); };
 // 聞きたい活動。まだ点が無いもの（新しく終わった、書き足した）を先に、あとは伸びる点の大きい順
 const askExps = () => exps().filter(e => e.state !== 'ongoing' && openQ(e).length).sort((a, b) => !!a.score - !!b.score || (b.score ? b.score.room : 0) - (a.score ? a.score.room : 0));
-const qaSub = e => '質問' + openQ(e).length + '問・約' + Math.max(1, Math.ceil(openQ(e).length * .7)) + '分' + (e.dev && e.dev.n ? '。お答えをもとに付け直します' : '。お答えをもとに採点します');
+const qaSub = e => '質問' + openQ(e).length + '問・約' + Math.max(1, Math.ceil(openQ(e).length * .7)) + '分' + (e.score && e.score.room ? '。答えると+' + e.score.room + '点の目安' : '。お答えをもとに採点します');
 function drawQaList() {
   const X = askExps();
   $('qaN').textContent = nKen(X.length);
@@ -1212,8 +1232,8 @@ let mornSeen = null;   // 保存できない端末では、開いている間だ
 function snap() {
   const o = {}; offers().forEach(x => { o[x.id] = x.deadline || ''; });
   const h = {}; hists().forEach(x => { h[x.id] = x.result; });
-  const v = {}; exps().forEach(e => { if (e.dev && e.dev.n) v[e.id] = e.dev.n; });   // 前の版の x（100点の点）とは比べない
-  return { v, at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
+  const x = {}; exps().forEach(e => { if (e.score) x[e.id] = e.score.total; });
+  return { x, at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
 }
 function keepSnap() { mornSeen = snap(); try { localStorage.setItem(K_MORN, JSON.stringify(mornSeen)); } catch (e) {} }
 function lastSnap() { let s = mornSeen; try { s = JSON.parse(localStorage.getItem(K_MORN)) || s; } catch (e) {} return s && s.o && s.h ? s : null; }
@@ -1222,14 +1242,14 @@ function changes(p) {
   if (!p) return [];
   const O = offers().filter(x => !ofState(x)), names = xs => xs.slice(0, 2).map(x => x.title).join('、') + (xs.length > 2 ? ' ほか' : ''), out = [];
   const add = (xs, t, sub, go) => { if (xs.length) out.push([xs.length, t, sub, go]); };
-  const nw = O.filter(x => !(x.id in p.o)), s = nw.filter(x => x.score && x.score.rank === 'S').length, ab = nw.filter(x => x.kind === 'program').length;
-  add(nw, '新しい募集', [s ? 'Sが' + s + '件' : '', ab ? '海外・研修が' + ab + '件' : ''].filter(Boolean).join('、') || names(nw), 'offer');
+  const nw = O.filter(x => !(x.id in p.o)), s = nw.filter(x => x.score && x.score.rank === 'S').length, ab = nw.filter(x => catOf(x) === 'abroad').length;
+  add(nw, '新しい募集', [s ? 'Sが' + s + '件' : '', ab ? '海外へ行けるものが' + ab + '件' : ''].filter(Boolean).join('、') || names(nw), 'offer');
   add(prizes().filter(x => x.said === '確認待' && !(p.a || []).includes(x.id)), '懸賞の確認待ち', '承認すると、次の土曜の夜に応募します', 'apply');
   const near = offers().filter(x => !/^(did|pass)$/.test(ofState(x)) && isNear(x) && (ofState(x) === 'want' || (x.score && /^[SA]$/.test(x.score.rank))) && !(p.o[x.id] && Date.parse(p.o[x.id]) - Date.parse(p.day) <= 7 * 86400000));
   add(near, '締切まで1週間', names(near), 'cal');
   const mv = O.filter(x => p.o[x.id] && x.deadline && p.o[x.id] !== x.deadline); add(mv, '締切の変更', names(mv), 'cal');
   const rs = hists().filter(x => x.id in p.h && p.h[x.id] !== x.result); add(rs, '結果の更新', rs.slice(0, 2).map(x => x.org + ' ' + x.result).join('、'), 'res');
-  const up = p.v ? exps().filter(e => e.dev && e.dev.n && p.v[e.id] !== e.dev.n) : []; add(up, '活動の偏差値', up.slice(0, 2).map(e => e.title + ' ' + (p.v[e.id] != null ? p.v[e.id] + '→' : '') + e.dev.n).join('、'), 'exp');
+  const up = p.x ? exps().filter(e => e.score && p.x[e.id] !== e.score.total) : []; add(up, '活動の採点', up.slice(0, 2).map(e => e.title + ' ' + (p.x[e.id] != null ? p.x[e.id] + '→' : '') + e.score.total + '点').join('、'), 'exp');
   const rp = ((S.replies || {}).items || []).filter(r => r && r.id && !r.stale && !(p.r || []).includes(r.id) && !todoState(r.id)); add(rp, '返信が必要なメール', rp.slice(0, 2).map(r => r.to_label || '').filter(Boolean).join('、'), 'reply');
   return out;
 }
@@ -1594,8 +1614,9 @@ function render() {
 // 押した記録は、窓口の saveNote で notes に入れる：day:<日付>、plan:<日付>、track:settings。朝の係（scripts/track.py）が毎朝、表に写す。
 // 会社やプログラムの名前はこのファイルに書かない（公開のため）。分類の一覧は today の track.cats から来る。
 const STATE_L = ['体', '頭', '気分'], EVENT_L = ['人との時間', '進んだ感', '楽しさ'];
-const FALLBACK_SET = { bed: '02:00', wake: '09:00', ratio: 70, life: [45, 45, 45, 45], move: 45, goals: [], rules: [] };
-const LIFE_L = ['支度・朝食', '昼食', '夕食', '風呂・寝る支度'];
+const FALLBACK_SET = { bed: '02:00', wake: '09:00', ratio: 70, life: [45, 45, 45, 30], bath: 'dinner', ready: 15, back: 30, move: 45, goals: [], rules: [] };
+const LIFE_L = ['支度・朝食', '昼食', '夕食', '風呂'], READY_L = '寝る支度', BACK_L = '帰宅後の休憩';
+const BATH_AT = [['home', '帰宅してすぐ'], ['dinner', '夕食の後'], ['bed', '寝る直前']];   // 風呂に入るころ（設定の bath）
 const WORK_MAX = 90, REST_MIN = 15, GAP_MIN = 30, SAME_MAX = 180, NAP_MAX = 180, NOTE_MAX = 1950;
 const track = () => { const t = ((S && S.today) || {}).track; return t && Array.isArray(t.cats) ? t : null; };
 const day0 = d => Date.parse(d + 'T00:00:00+09:00');
@@ -1611,7 +1632,7 @@ const total = o => { const a = avg(o.state), b = avg(o.events); return a && b ? 
 
 // 電波が無くても押せるように、保存前のものはこの端末に置き、つながったら送る。画面には、押したものをすぐ出す
 const K_QUEUE = 'today.queue';
-const SET_F = ['sBed', 'sWake', 'sRatio', 'sMove', 'sPrep', 'sLunch', 'sDinner', 'sBath'];
+const SET_F = ['sBed', 'sWake', 'sRatio', 'sMove', 'sPrep', 'sLunch', 'sDinner', 'sBath', 'sBathAt', 'sReady', 'sBack'];
 let setShown = '';   // 「計画の決まり」の欄に最後に入れた値
 let QUEUE = {}, flushing = false, SAVE_BAD = false;
 try { QUEUE = JSON.parse(localStorage.getItem(K_QUEUE) || '{}') || {}; } catch (e) {}
@@ -2042,10 +2063,19 @@ function propose(x) {
       if (g && g[0] === e.e) put(g[0], g[1], 'move', '移動（目安）', 'move');
     }
   });
-  // 生活：支度は起きた直後、昼と夕は決まった時間帯の中で一番よい所、風呂は寝る前。入らない日は短くするか、置かない
+  // 生活：支度は起きた直後、昼と夕は決まった時間帯の中で一番よい所、寝る支度は寝る直前。風呂は決めたころ（帰宅してすぐ、夕食の後、寝る直前）。入らない日は短くするか、置かない
   const [prep, lunch, dinner, bath] = set.life;
   if (x.morning && prep) { const g = gaps(x.from, x.from + 120)[0]; if (g) put(g[0], Math.min(g[1], g[0] + prep, x.bed), 'life', LIFE_L[0], 'life'); }
-  if (bath) { const g = gaps(Math.max(x.from, x.bed - 150), x.bed).pop(); if (g) put(Math.max(g[0], g[1] - bath), g[1], 'life', LIFE_L[3], 'life'); }
+  const late = (len, name) => { const g = len ? gaps(Math.max(x.from, x.bed - 150), x.bed).pop() : null; if (g) put(Math.max(g[0], g[1] - len), g[1], 'life', name, 'life'); };
+  // 最後の外出から家に着く時刻（帰りの移動の終わり）。外出が無い日と、もう過ぎた帰宅は空
+  const lastOut = Math.max(...outs.map(e => e.e)), way = moves.concat(out.filter(b => b.k === 'move')).filter(m => m.s >= lastOut - 5 && m.s < lastOut + 60).map(m => m.e), home = outs.length && lastOut >= x.from ? Math.max(lastOut, ...way) : null;
+  // a より後で、len が入る最初の空き
+  const after = (a, len, name) => { const g = gaps(Math.max(a, x.from), x.bed).find(y => y[1] - y[0] >= len); if (g) put(g[0], g[0] + len, 'life', name, 'life'); return !!g; };
+  late(set.ready, READY_L);
+  let wash = bath;
+  if (wash && set.bath === 'home' && home >= 960 && after(home, wash, LIFE_L[3])) wash = 0;
+  if (set.back && home != null && home < 1260) {   // 21時を過ぎて帰る日は入れない
+    const g = gaps(home, x.bed)[0]; if (g && g[0] - home <= bath + 5 && g[1] - g[0] >= set.back) put(g[0], g[0] + set.back, 'rest', BACK_L, 'rest'); }
   const meal = (a, b, pref, len, name) => {
     if (!len || x.from >= b - 15) return;
     const G = gaps(Math.max(a, x.from), Math.min(b, x.bed));
@@ -2056,11 +2086,16 @@ function propose(x) {
   };
   meal(630, 870, 720, lunch, LIFE_L[1]);
   meal(1050, 1350, 1140, dinner, LIFE_L[2]);
+  const ate = out.find(b => b.t === LIFE_L[2]);
+  if (wash && (set.bath === 'dinner' || set.bath === 'home') && after(ate ? ate.e : Math.max(1200, home || 0), wash, LIFE_L[3])) wash = 0;
+  late(wash, LIFE_L[3]);
   // 残りの空き。押す前に過ぎた時間には作業を入れない（長ければ、何をしたか選べる枠にする）
   const start = Math.max(x.from, x.work || 0);
   gaps(x.from, start).forEach(g => (g[1] - g[0] >= GAP_MIN && !x.off ? put(g[0], g[1], '', '', 'pick') : put(g[0], g[1], 'rest', '休憩', 'rest')));
   const free = gaps(start, x.bed);
-  let budget = x.off ? 0 : Math.round(free.filter(g => g[1] - g[0] >= GAP_MIN).reduce((p, g) => p + g[1] - g[0], 0) * set.ratio / 100 / 15) * 15;
+  // 帰宅後の休憩は、もともとの休む分（作業に使わない割合）から取る。作業の時間は減らさない
+  const room0 = free.filter(g => g[1] - g[0] >= GAP_MIN).reduce((p, g) => p + g[1] - g[0], 0), rested = out.filter(b => b.t === BACK_L).reduce((p, b) => p + b.e - b.s, 0);
+  let budget = x.off ? 0 : Math.min(Math.floor(room0 / 15) * 15, Math.round((room0 + rested) * set.ratio / 100 / 15) * 15);
   // 入れる順。層：0 今日か明日が締切、1 大事で急ぎ、2 大事で急がない（目標はここ）、3 急ぎだけ、4 どちらでもない。同じ層の中は目標の優先順
   const order = x.order || x.goals.map(g => g.c), rank = c => (order.indexOf(c) + 1 || 99);
   const caps = Object.assign({}, x.caps || x.goals.reduce((m, g) => { m[g.c] = g.cap == null ? SAME_MAX : g.cap; return m; }, {}));
@@ -2196,8 +2231,8 @@ function makeDraft(o, off) {
   let run = 0;
   past.concat(events.filter(e => e.s < now).map(e => Object.assign({ ev: true }, e))).sort((a, b) => b.e - a.e).every(b => (b.k === 'work' && b.e === now - run && !slept(b) ? (run += b.e - b.s, true) : false));
   const lost = b => (o.skip || []).includes(planKey(b)) || (o.naps || []).reduce((n, x) => n + Math.max(0, Math.min(x[1], b.e) - Math.max(x[0], b.s)), 0) * 2 > b.e - b.s;
-  const life = set.life.map((m, i) => (past.some(p => p.t === LIFE_L[i] && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
-  const make = v => { const b = planBy(v, { from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, set: Object.assign({}, set, { life }),
+  const life = set.life.map((m, i) => (past.some(p => String(p.t).startsWith(LIFE_L[i]) && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
+  const make = v => { const b = planBy(v, { from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
     goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b); };
   const all = { std: make('std') };
   if (!off) ['one', 'easy'].forEach(v => { const b = make(v); if (b && !Object.values(all).some(a => JSON.stringify(a) === JSON.stringify(b))) all[v] = b; });
@@ -2525,7 +2560,7 @@ function drawLog() {
   // 書きかけでなければ（前に入れた値のままなら）、ほかの端末で変えた設定も出す
   const shown = () => SET_F.map(id => $(id).value).join('|');
   if (!$('sBed').value || shown() === setShown) {
-    $('sBed').value = s.bed; $('sWake').value = s.wake; $('sRatio').value = s.ratio; $('sMove').value = s.move;
+    $('sBed').value = s.bed; $('sWake').value = s.wake; $('sRatio').value = s.ratio; $('sMove').value = s.move; $('sBathAt').value = s.bath; $('sReady').value = s.ready; $('sBack').value = s.back;
     ['sPrep', 'sLunch', 'sDinner', 'sBath'].forEach((id, i) => { $(id).value = s.life[i]; });
     setShown = shown();
   }
@@ -2612,11 +2647,11 @@ function trackClick(b) {
     if (!f) POP.err = '始まりの日を選んでください'; else addPeriod(f);
     drawPop();
   } else if (b.id === 'sSave') {
-    const life = ['sPrep', 'sLunch', 'sDinner', 'sBath'].map(num), ratio = num('sRatio'), move = num('sMove');
-    if (isNaN(toMin($('sBed').value)) || isNaN(toMin($('sWake').value)) || life.concat([ratio, move]).some(v => !Number.isInteger(v)) || ratio > 100 || Math.max(move, ...life) > 240) { toast('時刻と数字をご確認ください（分は240まで、割合は100まで）'); return true; }
+    const life = ['sPrep', 'sLunch', 'sDinner', 'sBath'].map(num), ratio = num('sRatio'), move = num('sMove'), ready = num('sReady'), back = num('sBack'), bath = $('sBathAt').value;
+    if (isNaN(toMin($('sBed').value)) || isNaN(toMin($('sWake').value)) || life.concat([ratio, move, ready, back]).some(v => !Number.isInteger(v)) || ratio > 100 || Math.max(move, ready, back, ...life) > 240) { toast('時刻と数字をご確認ください（分は240まで、割合は100まで）'); return true; }
     // 開いている間に別の端末の変更が届いていることがあるので、直した欄だけを変える
     const was = setShown.split('|'), now = settings(), mod = id => String($(id).value) !== was[SET_F.indexOf(id)];
-    if (saveSettings({ bed: mod('sBed') ? $('sBed').value : now.bed, wake: mod('sWake') ? $('sWake').value : now.wake, ratio: mod('sRatio') ? ratio : now.ratio, move: mod('sMove') ? move : now.move,
+    if (saveSettings({ bed: mod('sBed') ? $('sBed').value : now.bed, wake: mod('sWake') ? $('sWake').value : now.wake, ratio: mod('sRatio') ? ratio : now.ratio, move: mod('sMove') ? move : now.move, ready: mod('sReady') ? ready : now.ready, back: mod('sBack') ? back : now.back, bath: mod('sBathAt') && BATH_AT.some(b => b[0] === bath) ? bath : now.bath,
       life: ['sPrep', 'sLunch', 'sDinner', 'sBath'].map((id, i) => (mod(id) ? life[i] : now.life[i])) })) { $('sBed').value = ''; drawLog(); toast('設定を保存しました。次の計画から使います'); }
   } else return false;
   return true;
