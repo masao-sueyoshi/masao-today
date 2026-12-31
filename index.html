@@ -502,9 +502,10 @@
       <label class="tf"><span>寝る目安</span><input id="sBed" type="time"></label>
       <label class="tf"><span>起きる目安</span><input id="sWake" type="time"></label>
       <label class="tf"><span>空き時間のうち作業の割合（%）</span><input id="sRatio" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>支度・朝食（分）</span><input id="sPrep" type="text" inputmode="numeric"></label>
+      <label class="tf"><span>朝の支度（分。朝食も含む）</span><input id="sPrep" type="text" inputmode="numeric"></label>
       <label class="tf"><span>昼食（分）</span><input id="sLunch" type="text" inputmode="numeric"></label>
       <label class="tf"><span>夕食（分）</span><input id="sDinner" type="text" inputmode="numeric"></label>
+      <label class="tf"><span>外出した日の夕食</span><select id="sEat"><option value="home">家で食べる</option><option value="out">外で食べる</option></select></label>
       <label class="tf"><span>帰宅してから休む（分）</span><input id="sBack" type="text" inputmode="numeric"></label>
       <label class="tf"><span>風呂（分）</span><input id="sBath" type="text" inputmode="numeric"></label>
       <label class="tf"><span>風呂に入るころ</span><select id="sBathAt"><option value="home">帰宅してすぐ</option><option value="dinner">夕食の後</option><option value="bed">寝る直前</option></select></label>
@@ -552,7 +553,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 30;
+const PAGE_VERSION = 31;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -1614,9 +1615,10 @@ function render() {
 // 押した記録は、窓口の saveNote で notes に入れる：day:<日付>、plan:<日付>、track:settings。朝の係（scripts/track.py）が毎朝、表に写す。
 // 会社やプログラムの名前はこのファイルに書かない（公開のため）。分類の一覧は today の track.cats から来る。
 const STATE_L = ['体', '頭', '気分'], EVENT_L = ['人との時間', '進んだ感', '楽しさ'];
-const FALLBACK_SET = { bed: '02:00', wake: '09:00', ratio: 70, life: [45, 45, 45, 30], bath: 'dinner', ready: 15, back: 30, move: 45, goals: [], rules: [] };
-const LIFE_L = ['支度・朝食', '昼食', '夕食', '風呂'], READY_L = '寝る支度', BACK_L = '帰宅後の休憩';
+const FALLBACK_SET = { bed: '02:00', wake: '09:00', ratio: 70, life: [45, 45, 45, 30], eat: 'home', bath: 'dinner', ready: 15, back: 30, move: 45, goals: [], rules: [] };
+const LIFE_L = ['朝の支度', '昼食', '夕食', '風呂'], READY_L = '寝る支度', BACK_L = '帰宅後の休憩', OUT_L = '夕食（外）';
 const BATH_AT = [['home', '帰宅してすぐ'], ['dinner', '夕食の後'], ['bed', '寝る直前']];   // 風呂に入るころ（設定の bath）
+const EAT_AT = [['home', '家で食べる'], ['out', '外で食べる']];   // 外出した日の夕食（設定の eat）
 const WORK_MAX = 90, REST_MIN = 15, GAP_MIN = 30, SAME_MAX = 180, NAP_MAX = 180, NOTE_MAX = 1950;
 const track = () => { const t = ((S && S.today) || {}).track; return t && Array.isArray(t.cats) ? t : null; };
 const day0 = d => Date.parse(d + 'T00:00:00+09:00');
@@ -1632,7 +1634,7 @@ const total = o => { const a = avg(o.state), b = avg(o.events); return a && b ? 
 
 // 電波が無くても押せるように、保存前のものはこの端末に置き、つながったら送る。画面には、押したものをすぐ出す
 const K_QUEUE = 'today.queue';
-const SET_F = ['sBed', 'sWake', 'sRatio', 'sMove', 'sPrep', 'sLunch', 'sDinner', 'sBath', 'sBathAt', 'sReady', 'sBack'];
+const SET_F = ['sBed', 'sWake', 'sRatio', 'sMove', 'sPrep', 'sLunch', 'sDinner', 'sBath', 'sBathAt', 'sReady', 'sBack', 'sEat'];
 let setShown = '';   // 「計画の決まり」の欄に最後に入れた値
 let QUEUE = {}, flushing = false, SAVE_BAD = false;
 try { QUEUE = JSON.parse(localStorage.getItem(K_QUEUE) || '{}') || {}; } catch (e) {}
@@ -2051,24 +2053,29 @@ function propose(x) {
   const put = (s, e, c, t, k, more) => { if (e > s) { out.push(Object.assign({ s, e, c, t, k }, more)); busy.push([s, e]); } };
   // 移動：外出の前後に、カレンダーの「移動」が無ければ目安の時間を置く
   const moves = x.events.filter(e => e.c === 'move'), outs = x.events.filter(e => e.o && e.c !== 'move');
+  const [prep, lunch, dinner, bath] = set.life, lastOut = Math.max(...outs.map(e => e.e));
+  let ate = 0;   // 帰る前に外で食べる分
   outs.forEach(e => {
-    if (!set.move) return;
-    if (!moves.some(m => m.e <= e.s + 5 && m.e > e.s - 60)) {
+    if (set.move && !moves.some(m => m.e <= e.s + 5 && m.e > e.s - 60)) {
       const g = gaps(Math.max(x.from, e.s - set.move), e.s).pop();
       if (g && g[1] === e.s) put(g[0], g[1], 'move', '移動（目安）', 'move');
     }
     const next = outs.some(n => n.s >= e.e && n.s - e.e <= set.move * 2);
-    if (!next && e.e >= x.from && !moves.some(m => m.s >= e.e - 5 && m.s < e.e + 60)) {
-      const g = gaps(e.e, Math.min(x.bed, e.e + set.move))[0];
-      if (g && g[0] === e.e) put(g[0], g[1], 'move', '移動（目安）', 'move');
+    if (next || e.e < x.from) return;
+    // 夕食を外で済ませて帰る形（設定の eat）。17時から22時半に終わる外出の後だけ。外出の合間に食べられる日と、帰りの移動がカレンダーにあって入らない日は、下の決め方のまま
+    if (set.eat === 'out' && dinner && e.e === lastOut && !ate && e.e >= 1020 && e.e < 1350 && !gaps(Math.max(1050, x.from), e.e).some(g => g[1] - g[0] >= dinner)) {
+      const g = gaps(e.e, x.bed)[0]; if (g && g[0] === e.e && g[1] - g[0] >= dinner) { put(e.e, e.e + dinner, 'life', OUT_L, 'life'); ate = dinner; } }
+    const at = e.e === lastOut ? e.e + ate : e.e;
+    if (set.move && !moves.some(m => m.s >= e.e - 5 && m.s < at + 60)) {
+      const g = gaps(at, Math.min(x.bed, at + set.move))[0];
+      if (g && g[0] === at) put(g[0], g[1], 'move', '移動（目安）', 'move');
     }
   });
   // 生活：支度は起きた直後、昼と夕は決まった時間帯の中で一番よい所、寝る支度は寝る直前。風呂は決めたころ（帰宅してすぐ、夕食の後、寝る直前）。入らない日は短くするか、置かない
-  const [prep, lunch, dinner, bath] = set.life;
   if (x.morning && prep) { const g = gaps(x.from, x.from + 120)[0]; if (g) put(g[0], Math.min(g[1], g[0] + prep, x.bed), 'life', LIFE_L[0], 'life'); }
   const late = (len, name) => { const g = len ? gaps(Math.max(x.from, x.bed - 150), x.bed).pop() : null; if (g) put(Math.max(g[0], g[1] - len), g[1], 'life', name, 'life'); };
   // 最後の外出から家に着く時刻（帰りの移動の終わり）。外出が無い日と、もう過ぎた帰宅は空
-  const lastOut = Math.max(...outs.map(e => e.e)), way = moves.concat(out.filter(b => b.k === 'move')).filter(m => m.s >= lastOut - 5 && m.s < lastOut + 60).map(m => m.e), home = outs.length && lastOut >= x.from ? Math.max(lastOut, ...way) : null;
+  const way = moves.concat(out.filter(b => b.k === 'move')).filter(m => m.s >= lastOut - 5 && m.s < lastOut + ate + 60).map(m => m.e), home = outs.length && lastOut >= x.from ? Math.max(lastOut + ate, ...way) : null;
   // a より後で、len が入る最初の空き
   const after = (a, len, name) => { const g = gaps(Math.max(a, x.from), x.bed).find(y => y[1] - y[0] >= len); if (g) put(g[0], g[0] + len, 'life', name, 'life'); return !!g; };
   late(set.ready, READY_L);
@@ -2085,9 +2092,9 @@ function propose(x) {
     if (best && best[1] - best[0] >= REST_MIN) put(best[0], best[1], 'life', name, 'life');
   };
   meal(630, 870, 720, lunch, LIFE_L[1]);
-  meal(1050, 1350, 1140, dinner, LIFE_L[2]);
-  const ate = out.find(b => b.t === LIFE_L[2]);
-  if (wash && (set.bath === 'dinner' || set.bath === 'home') && after(ate ? ate.e : Math.max(1200, home || 0), wash, LIFE_L[3])) wash = 0;
+  if (!ate) meal(1050, 1350, 1140, dinner, LIFE_L[2]);
+  const sup = out.find(b => b.t === LIFE_L[2]);
+  if (wash && (set.bath === 'dinner' || set.bath === 'home') && after(sup ? sup.e : Math.max(1200, home || 0), wash, LIFE_L[3])) wash = 0;
   late(wash, LIFE_L[3]);
   // 残りの空き。押す前に過ぎた時間には作業を入れない（長ければ、何をしたか選べる枠にする）
   const start = Math.max(x.from, x.work || 0);
@@ -2560,7 +2567,7 @@ function drawLog() {
   // 書きかけでなければ（前に入れた値のままなら）、ほかの端末で変えた設定も出す
   const shown = () => SET_F.map(id => $(id).value).join('|');
   if (!$('sBed').value || shown() === setShown) {
-    $('sBed').value = s.bed; $('sWake').value = s.wake; $('sRatio').value = s.ratio; $('sMove').value = s.move; $('sBathAt').value = s.bath; $('sReady').value = s.ready; $('sBack').value = s.back;
+    $('sBed').value = s.bed; $('sWake').value = s.wake; $('sRatio').value = s.ratio; $('sMove').value = s.move; $('sBathAt').value = s.bath; $('sReady').value = s.ready; $('sBack').value = s.back; $('sEat').value = s.eat;
     ['sPrep', 'sLunch', 'sDinner', 'sBath'].forEach((id, i) => { $(id).value = s.life[i]; });
     setShown = shown();
   }
@@ -2647,11 +2654,11 @@ function trackClick(b) {
     if (!f) POP.err = '始まりの日を選んでください'; else addPeriod(f);
     drawPop();
   } else if (b.id === 'sSave') {
-    const life = ['sPrep', 'sLunch', 'sDinner', 'sBath'].map(num), ratio = num('sRatio'), move = num('sMove'), ready = num('sReady'), back = num('sBack'), bath = $('sBathAt').value;
+    const life = ['sPrep', 'sLunch', 'sDinner', 'sBath'].map(num), ratio = num('sRatio'), move = num('sMove'), ready = num('sReady'), back = num('sBack'), bath = $('sBathAt').value, eat = $('sEat').value;
     if (isNaN(toMin($('sBed').value)) || isNaN(toMin($('sWake').value)) || life.concat([ratio, move, ready, back]).some(v => !Number.isInteger(v)) || ratio > 100 || Math.max(move, ready, back, ...life) > 240) { toast('時刻と数字をご確認ください（分は240まで、割合は100まで）'); return true; }
     // 開いている間に別の端末の変更が届いていることがあるので、直した欄だけを変える
     const was = setShown.split('|'), now = settings(), mod = id => String($(id).value) !== was[SET_F.indexOf(id)];
-    if (saveSettings({ bed: mod('sBed') ? $('sBed').value : now.bed, wake: mod('sWake') ? $('sWake').value : now.wake, ratio: mod('sRatio') ? ratio : now.ratio, move: mod('sMove') ? move : now.move, ready: mod('sReady') ? ready : now.ready, back: mod('sBack') ? back : now.back, bath: mod('sBathAt') && BATH_AT.some(b => b[0] === bath) ? bath : now.bath,
+    if (saveSettings({ bed: mod('sBed') ? $('sBed').value : now.bed, wake: mod('sWake') ? $('sWake').value : now.wake, ratio: mod('sRatio') ? ratio : now.ratio, move: mod('sMove') ? move : now.move, ready: mod('sReady') ? ready : now.ready, back: mod('sBack') ? back : now.back, bath: mod('sBathAt') && BATH_AT.some(b => b[0] === bath) ? bath : now.bath, eat: mod('sEat') && EAT_AT.some(b => b[0] === eat) ? eat : now.eat,
       life: ['sPrep', 'sLunch', 'sDinner', 'sBath'].map((id, i) => (mod(id) ? life[i] : now.life[i])) })) { $('sBed').value = ''; drawLog(); toast('設定を保存しました。次の計画から使います'); }
   } else return false;
   return true;
