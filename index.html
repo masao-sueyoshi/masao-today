@@ -545,7 +545,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 25;
+const PAGE_VERSION = 26;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -693,7 +693,7 @@ async function ask(fn, args) {
 }
 const getState = () => ask('state', []);
 // この画面が前提にしている窓口の版（apps-script/today-api/コード.gs の CODE_VERSION と同じにする）
-const API_VERSION = '2027-01-01';
+const API_VERSION = '2027-01-02';
 const post = async (fn, args) => (await ask(fn, args)).actions;
 function call(fn, ...args) {
   return post(fn, args).catch(e => {
