@@ -565,8 +565,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 39;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.1.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 40;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.2.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -1373,10 +1373,12 @@ function applyLook() {
 // ---------- スマホの通知 ----------
 // 設定は端末ごと。登録先は窓口（today-api の push）が覚え、送るのは Google側の Macカレンダー窓口。何をいつ送るかは、そちらの「スマホの通知」に書いてある
 const K_PUSH = 'today.push', PUSH_HOST = /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com)\//, PUSH_KINDS = [
-  ['morning', '朝の更新', '午前9時。用件、予定、承認待ちの件数'],
+  ['morning', '朝の更新', '午前9時。用件、予定、承認待ち、回答待ちの件数'],
   ['asg', '大学の締切', '前日の20時と、締切の3時間前'],
   ['due', '用件・応募の締切', '前日の20時と、締切の3時間前（時刻の指定がないものは当日の18時）'],
-  ['result', '応募の結果', '通過・不合格が分かったとき（午前9時以降）']];
+  ['ans', '回答待ち・残高の入力', '20時に1通。残高は入力するまで毎日、そのほかは3日おき'],
+  ['result', '応募の結果', '結果のメールが届いてから15分ほど。夜中に届いた分は午前9時']];
+const PUSH_OLD = ['morning', 'asg', 'due', 'result'];   // ver 1.1.0 で選べた種類
 const PU = { info: null, err: '', busy: false };
 const pushCan = () => typeof Notification === 'function' && typeof PushManager === 'function' && !!navigator.serviceWorker;
 const pushRec = () => { try { return JSON.parse(localStorage.getItem(K_PUSH)); } catch (e) { return null; } };
@@ -1387,7 +1389,7 @@ const pushReg = () => navigator.serviceWorker.ready;
 async function pushSave(sub, kinds) {
   const j = sub.toJSON();
   await pushAsk('save', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, kinds });
-  pushPut({ kinds, at: Date.now(), key: PU.info.key });
+  pushPut({ kinds, at: Date.now(), key: PU.info.key, known: PU.info.kinds || PUSH_OLD });
 }
 async function pushNew(reg) {
   const old = await reg.pushManager.getSubscription();
@@ -1406,7 +1408,7 @@ function drawPush() {
     : on ? PUSH_KINDS.map(k => '<label class="pk"><input type="checkbox" data-push="' + k[0] + '"' + (kinds.includes(k[0]) ? ' checked' : '') + '><span><b>' + k[1] + '</b><small>' + k[2] + '</small></span></label>').join('') +
         '<div class="why" style="margin-top:12px">完了にした用件は通知しません。この設定は、この端末にのみ適用されます。</div>' + bad + '<div class="row"><button class="small" id="pushOff">この端末の通知を停止</button></div>'
     : PU.info && !PU.info.key ? why('Google側の準備が、まだ終わっていません。準備が終わると、ここに「通知を受け取る」が表示されます。')
-    : PU.info ? why('朝の更新、締切の前、応募の結果を、この端末にお知らせします。何を通知するかは、登録後に種類ごとに選べます。') + bad + '<div class="row"><button class="main" id="pushGo"' + (PU.busy ? ' disabled' : '') + '>通知を受け取る</button></div>'
+    : PU.info ? why('朝の更新、締切の前、回答待ち、応募の結果を、この端末にお知らせします。何を通知するかは、登録後に種類ごとに選べます。') + bad + '<div class="row"><button class="main" id="pushGo"' + (PU.busy ? ' disabled' : '') + '>通知を受け取る</button></div>'
     : bad || why('確認しています'));
 }
 async function pushLoad() {
@@ -1449,12 +1451,16 @@ async function pushStop() {
 // 端末の登録は、端末の都合で消えることがある。1日1回だけ確かめ、消えていたら同じ設定で登録し直す（許可は聞かない）
 async function pushCheck() {
   const r = pushRec();
-  if (!pushOn() || Date.now() - r.at < 20 * 3600000) return;
+  if (!pushOn()) return;
+  const known = r.known || PUSH_OLD;   // 登録した後に増えた種類は、窓口が送れるようになったら1回だけ足す
+  if (PUSH_KINDS.every(k => known.includes(k[0])) && Date.now() - r.at < 20 * 3600000) return;
   try {
     const reg = await pushReg(), s = await reg.pushManager.getSubscription(), i = await pushAsk('get', { endpoint: s ? s.endpoint : '' });
     if (!i.key) return;
-    if (s && i.key === r.key && i.on) pushPut(Object.assign(r, { at: Date.now() }));
-    else await pushSave(s && i.key === r.key ? s : await pushNew(reg), r.kinds || []);
+    const add = (i.kinds || []).filter(k => !known.includes(k));
+    if (s && i.key === r.key && i.on && !add.length) pushPut(Object.assign(r, { at: Date.now() }));
+    else await pushSave(s && i.key === r.key ? s : await pushNew(reg), PUSH_KINDS.map(k => k[0]).filter(k => (r.kinds || []).concat(add).includes(k)));
+    drawPush();
   } catch (e) {}
 }
 // 端末の一番上の色を、いまの札の帯に合わせる
