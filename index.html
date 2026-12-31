@@ -242,6 +242,8 @@
   .look { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .look .seg { margin: 0; flex: 1; max-width: 260px; }
   footer { margin-top: 24px; font-size: 13px; color: var(--sub); }
   footer .linkbtn { min-height: 40px; }
+  #pushBox { margin: 0 0 14px; color: var(--ink); font-size: 16px; } #pushIn { padding: 14px 16px; background: var(--card); border-radius: 16px; } #pushIn .why { margin: 0; }
+  .pk { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); } .pk input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--band); } .pk b, .pk small { display: block; } .pk small { font-size: 13px; color: var(--sub); }
   #setup { background: var(--tint); min-height: 100vh; padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: 40px; }
   #setup h1 { font-size: 24px; font-weight: 700; margin: 0 0 8px; }
   #setup label { display: block; font-size: 15px; font-weight: 700; margin: 18px 0 4px; }
@@ -526,7 +528,7 @@
     </div>
   </div>
 
-  <footer><div class="look"><span>外観</span><div class="seg" id="looks"></div></div><div id="upd"></div><button class="linkbtn" id="reload">最新の情報に更新</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
+  <footer><div class="look"><span>外観</span><div class="seg" id="looks"></div></div><details class="fold" id="pushBox"><summary><span>通知（<span id="pushN">オフ</span>）</span></summary><div id="pushIn"></div></details><div id="upd"></div><button class="linkbtn" id="reload">最新の情報に更新</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
   </div>
   <nav class="tabs" aria-label="レイヤー"><div class="in" id="tabs"></div></nav>
   </section>
@@ -563,8 +565,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 38;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.0.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 39;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.1.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -762,7 +764,7 @@ async function load(firstTime, quiet) {
     if (first) showMain();   // 自分で開いた設定は、読み込みが終わっても閉じない
     redraw();
     if (!firstTime) toast('更新しました');
-    flushQueue();
+    flushQueue(); pushCheck();
   } catch (e) {
     if (me !== turn) return;
     loading = false; FAILED = true;
@@ -1367,6 +1369,93 @@ function applyLook() {
   if (root) root.dataset.look = l === 'dark' || (l === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   html('looks', LOOKS.map(k => '<button data-look-set="' + k[0] + '" aria-pressed="' + (l === k[0]) + '">' + k[1] + '</button>').join(''));
   paintTop();
+}
+// ---------- スマホの通知 ----------
+// 設定は端末ごと。登録先は窓口（today-api の push）が覚え、送るのは Google側の Macカレンダー窓口。何をいつ送るかは、そちらの「スマホの通知」に書いてある
+const K_PUSH = 'today.push', PUSH_HOST = /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com)\//, PUSH_KINDS = [
+  ['morning', '朝の更新', '午前9時。用件、予定、承認待ちの件数'],
+  ['asg', '大学の締切', '前日の20時と、締切の3時間前'],
+  ['due', '用件・応募の締切', '前日の20時と、締切の3時間前（時刻の指定がないものは当日の18時）'],
+  ['result', '応募の結果', '通過・不合格が分かったとき（午前9時以降）']];
+const PU = { info: null, err: '', busy: false };
+const pushCan = () => typeof Notification === 'function' && typeof PushManager === 'function' && !!navigator.serviceWorker;
+const pushRec = () => { try { return JSON.parse(localStorage.getItem(K_PUSH)); } catch (e) { return null; } };
+const pushPut = r => { try { if (r) localStorage.setItem(K_PUSH, JSON.stringify(r)); else localStorage.removeItem(K_PUSH); } catch (e) {} };
+const pushOn = () => pushCan() && !!pushRec() && Notification.permission === 'granted';
+const pushAsk = async (...args) => (PU.info = (await ask('push', args)).push || { key: '' });
+const pushReg = () => navigator.serviceWorker.ready;
+async function pushSave(sub, kinds) {
+  const j = sub.toJSON();
+  await pushAsk('save', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, kinds });
+  pushPut({ kinds, at: Date.now(), key: PU.info.key });
+}
+async function pushNew(reg) {
+  const old = await reg.pushManager.getSubscription();
+  if (old) await old.unsubscribe();
+  const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(PU.info.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
+  if (PUSH_HOST.test(s.endpoint)) return s;
+  await s.unsubscribe();
+  throw new Error('このブラウザーの通知には対応していません。ChromeまたはSafariをご利用ください');
+}
+function drawPush() {
+  const on = pushOn(), kinds = (pushRec() || {}).kinds || [], why = t => '<div class="why">' + t + '</div>', bad = PU.err ? '<div class="err">' + esc(PU.err) + '</div>' : '';
+  $('pushN').textContent = on ? 'オン' : 'オフ';
+  if (!$('pushBox').open) return;
+  html('pushIn', !pushCan() ? why('この画面では通知を受け取れません。iPhoneでは、ホーム画面に追加した「マイボード」から開いてください（iOS 16.4以降）。MacではChromeまたはSafariで利用できます。')
+    : Notification.permission === 'denied' ? why('通知が許可されていません。端末の「設定」の「通知」で「マイボード」を許可してから、もう一度開いてください。')
+    : on ? PUSH_KINDS.map(k => '<label class="pk"><input type="checkbox" data-push="' + k[0] + '"' + (kinds.includes(k[0]) ? ' checked' : '') + '><span><b>' + k[1] + '</b><small>' + k[2] + '</small></span></label>').join('') +
+        '<div class="why" style="margin-top:12px">完了にした用件は通知しません。この設定は、この端末にのみ適用されます。</div>' + bad + '<div class="row"><button class="small" id="pushOff">この端末の通知を停止</button></div>'
+    : PU.info && !PU.info.key ? why('Google側の準備が、まだ終わっていません。準備が終わると、ここに「通知を受け取る」が表示されます。')
+    : PU.info ? why('朝の更新、締切の前、応募の結果を、この端末にお知らせします。何を通知するかは、登録後に種類ごとに選べます。') + bad + '<div class="row"><button class="main" id="pushGo"' + (PU.busy ? ' disabled' : '') + '>通知を受け取る</button></div>'
+    : bad || why('確認しています'));
+}
+async function pushLoad() {
+  PU.err = '';
+  try { await pushAsk('get'); } catch (e) { if (/できない操作/.test(e && e.why)) PU.info = { key: '' }; else PU.err = '窓口に接続できませんでした。しばらくしてから、もう一度開いてください'; }
+  drawPush();
+}
+// 許可は、押した瞬間に聞く（間に通信などを挟むと、iPhone は聞いてくれない）
+async function pushGo() {
+  if (PU.busy) return;
+  PU.busy = true; PU.err = '';
+  const yes = Notification.requestPermission();
+  let s = null;
+  try {
+    if (await yes === 'granted') {
+      s = await pushNew(await pushReg());
+      await pushSave(s, PUSH_KINDS.map(k => k[0]));
+      toast('登録しました。10分ほどで確認の通知が届きます');
+    }
+  } catch (e) {
+    PU.err = (s ? '保存できませんでした：' : '') + (e && e.message || e);
+    if (s) try { await s.unsubscribe(); } catch (x) {}
+  }
+  PU.busy = false; drawPush();
+}
+async function pushSet(kind, on) {
+  const had = (pushRec() || {}).kinds || [];
+  PU.err = '';
+  try { await pushSave(await (await pushReg()).pushManager.getSubscription() || await pushNew(await pushReg()), PUSH_KINDS.map(k => k[0]).filter(k => (k === kind ? on : had.includes(k)))); toast('保存しました'); }
+  catch (e) { PU.err = '保存できませんでした。もう一度お試しください'; }
+  drawPush();
+}
+async function pushStop() {
+  try {
+    const s = await (await pushReg()).pushManager.getSubscription();
+    if (s) { try { await pushAsk('drop', { endpoint: s.endpoint }); } catch (e) {} await s.unsubscribe(); }   // 窓口に届かなくても、端末の側で止まる
+  } catch (e) {}
+  pushPut(null); drawPush(); if (!PU.info) pushLoad();
+}
+// 端末の登録は、端末の都合で消えることがある。1日1回だけ確かめ、消えていたら同じ設定で登録し直す（許可は聞かない）
+async function pushCheck() {
+  const r = pushRec();
+  if (!pushOn() || Date.now() - r.at < 20 * 3600000) return;
+  try {
+    const reg = await pushReg(), s = await reg.pushManager.getSubscription(), i = await pushAsk('get', { endpoint: s ? s.endpoint : '' });
+    if (!i.key) return;
+    if (s && i.key === r.key && i.on) pushPut(Object.assign(r, { at: Date.now() }));
+    else await pushSave(s && i.key === r.key ? s : await pushNew(reg), r.kinds || []);
+  } catch (e) {}
 }
 // 端末の一番上の色を、いまの札の帯に合わせる
 function paintTop() {
@@ -3121,6 +3210,8 @@ document.addEventListener('click', ev => {
   if (b.id === 'reload' || b.id === 'verGo') { updateApp(); return; }
   if (b.id === 'verOk') { $('verBar').hidden = true; try { localStorage.setItem(K_SEEN, String(PAGE_VERSION)); } catch (e) {} return; }
   if (b.id === 'openCfg') { showSetup(''); return; }
+  if (b.id === 'pushGo') { pushGo(); return; }
+  if (b.id === 'pushOff') { pushStop(); return; }
   if (b.id === 'missOk') { try { localStorage.removeItem(K_MISS); } catch (e) {} render(); return; }
   if (b.id === 'cancelCfg') { showMain(); if (S) render(); return; }
   if (b.id === 'copyCfg') {
@@ -3257,6 +3348,7 @@ function decideShown(ids, decision, hashes) {
 // 中身を開いたら、その応募のOKだけ押せるようにする（ページ全体は描き直さない。書きかけのメモを消さないため）
 document.addEventListener('toggle', e => {
   const d = e.target;
+  if (d.id === 'pushBox') { drawPush(); if (d.open && pushCan() && getCfg() && !(PU.info && PU.info.key)) pushLoad(); return; }
   if (d.tagName === 'DETAILS' && d.dataset.keep) { if (d.open) KEEP.add(d.dataset.keep); else KEEP.delete(d.dataset.keep); return; }
   if (d.tagName !== 'DETAILS' || !d.dataset.open || !d.open || !S || LATE) return;
   const a = ((S.today || {}).approvals || []).find(x => x.id === d.dataset.open);
@@ -3273,7 +3365,7 @@ const catchUp = () => { if (LATE || SOFT || WAITING) setTimeout(() => { if (!S |
 document.addEventListener('focusout', catchUp);
 document.addEventListener('pointerdown', () => { HELD = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { HELD = 0; catchUp(); }, true));
-document.addEventListener('change', e => { if (S && e.target && e.target.dataset) trackChange(e.target); });
+document.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.push) { pushSet(e.target.dataset.push, e.target.checked); return; } if (S && e.target && e.target.dataset) trackChange(e.target); });
 // 書きかけの文を覚えておく（ほかのボタンで描き直しても消さない）
 document.addEventListener('input', e => {
   const t = e.target;
@@ -3316,7 +3408,7 @@ async function updateApp() {
   load(false);
 }
 
-applyLook();
+applyLook(); drawPush();
 showTab('today');
 load(true);
 checkVersion();
