@@ -90,6 +90,7 @@
   .item { padding: 14px 16px; margin-bottom: 10px; }
   .item .ttl { font-weight: 700; line-height: 1.4; }
   .why { color: var(--sub); font-size: 14px; margin-top: 4px; }
+  #vers .why, #chg .why { flex: none; white-space: nowrap; }
   .tags { font-size: 14px; color: var(--sub); margin-top: 6px; }
   .tags b { color: var(--hue); font-weight: 700; }
   .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
@@ -447,6 +448,7 @@
       <div id="moneyAsk"></div>
     </details>
     <details class="fold"><summary>これまでの版</summary><ul class="plain" id="vers"></ul></details>
+    <details class="fold" id="chgBox" hidden><summary>仕様の変更の記録</summary><ul class="plain" id="chg"></ul></details>
   </div>
 
   <!-- 実績（ガクチカ）：もとは db/experiences.json。活動は何に使えるか、結果は落ちたものも含めて全部 -->
@@ -545,7 +547,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 26;
+const PAGE_VERSION = 27;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -1530,6 +1532,9 @@ function render() {
   // 進捗：Claudeが回答を待っていること、話したまま残っていること
   const WT = list('waiting'), FD = list('found');
   html('wts', WT.length ? WT.map(x => loopRow(x)).join('') : empty('回答待ちの件はありません。'));
+  const CH = ((S.today || {}).changes || []).filter(x => x && x.w);
+  $('chgBox').hidden = !CH.length;
+  html('chg', CH.map(x => '<li><span><b>' + esc(x.a) + '</b><br>' + esc(x.w) + '</span><span class="why">' + esc(short(x.d) + ' ' + x.t) + '</span></li>').join(''));
   html('fds', FD.length ? FD.map(x => loopRow(x)).join('') : empty('残っている件はありません。'));
   COUNT.prog = WT.filter(x => !isOff(x)).length; $('wtN').textContent = nKen(COUNT.prog);
 
@@ -1844,7 +1849,7 @@ function allDays() {
   ((track() || {}).days || []).forEach(x => { if (x && x.d) out[x.d] = x; });
   Object.keys((S && S.actions && S.actions.notes) || {}).forEach(k => {
     const m = k.match(/^day:(\d{4}-\d{2}-\d{2})$/), x = m && readNote(k);
-    if (x && Number.isInteger(x.up)) out[m[1]] = Object.assign({ d: m[1] }, x);
+    if (x && Number.isInteger(x.up)) out[m[1]] = Object.assign({ d: m[1] }, out[m[1]] ? { plan: out[m[1]].plan, cal: out[m[1]].cal } : {}, x);
   });
   // 使い始める日より前は試運転。始めた後は出さない
   const start = (track() || {}).start || '';
@@ -2243,6 +2248,15 @@ function viewHtml(s) {
       '<div class="why">合計 ' + dur(all) + (LOGV === 'q' ? '。「対象外」は、睡眠や休憩など、用件でも目標でもない時間です' : '') + '</div>'
       : '<div class="why">この日は、急ぎと大事さの記録がありません。</div>');
 }
+// 過ぎた日を開いたとき：その日の予定と計画、済みにした用件
+function pastHtml(d, x) {
+  const skip = (x && x.skip) || [], P = ((x && x.plan) || []).map(b => ({ s: b[0], e: b[1], c: b[2], t: b[3] || '', k: b[4] }));
+  const L = (P.length ? P : x ? planOf(d) || [] : []).filter(b => b.k !== 'pick').map(b => [b.s, b.e, b.t || catName(b.c), skip.includes(planKey(b))])
+    .concat(((x && x.cal) || []).map(e => [e[0], e[1], e[3], skip.some(k => String(k).startsWith(e[0] + '|'))])).sort((a, b) => a[0] - b[0]);
+  const F = ((track() || {}).done || {})[d] || [], box = (k, name, li) => '<details data-keep="' + k + d + '"' + (KEEP.has(k + d) ? ' open' : '') + '><summary>' + name + '</summary><ul class="plain">' + li + '</ul></details>';
+  return (L.length ? box('pl:', 'この日の予定と計画', L.map(r => '<li><span>' + hm(r[0]) + '–' + hm(r[1]) + ' ' + esc(r[2]) + '</span><span class="why">' + (r[3] ? 'しなかった' : '') + '</span></li>').join('')) : '') +
+    (F.length ? box('dn:', '片づけた用件 ' + F.length + '件', F.map(r => '<li><span>' + esc(r[0]) + '</span><span class="why">' + (r[1] === 'drop' ? 'やらない' : '済み') + '</span></li>').join('')) : '');
+}
 let WAITING = false;   // 選んでいる途中で後回しにした描き直しがある
 function drawTrack() {
   const T = track();
@@ -2494,9 +2508,9 @@ function drawLog() {
     return '<button data-day="' + d + '"' + (d === LOGD ? ' aria-pressed="true"' : '') + (x || d < jstToday() ? '' : ' disabled') + deep('mt', t) + ' style="--v:' + (t ? v(t) : '0%') + '" aria-label="' + md(d) + (t ? ' 総合' + t.toFixed(1) : '') + '">' + (i + 1) +
       '<u style="--v:' + (a ? v(a) : '0%') + '"></u><u class="e" style="--v:' + (b ? v(b) : '0%') + '"></u></button>';
   }).join(''));
-  const x = LOGD && D[LOGD];
-  html('lgDay', !x ? (LOGD ? '<div class="why" style="margin-top:10px">' + md(LOGD) + ' の記録はありません。</div>' : '') : '<div class="item" style="margin-top:10px"><div class="ttl">' + md(LOGD) + '</div>' + (Number.isInteger(x.up) ? resultHtml(x, true) : moods(x) + '<div class="why">時間の内訳は、直近45日の分だけ表示します。</div>') +
-    '<div class="why">' + [x.state ? STATE_L.map((l, i) => l + ' ' + (x.state[i] || '–')).join('・') : '', x.events ? EVENT_L.map((l, i) => l + ' ' + (x.events[i] || '–')).join('・') : ''].filter(Boolean).join('<br>') + '</div></div>');
+  const x = LOGD && D[LOGD], past = LOGD ? pastHtml(LOGD, x) : '';
+  html('lgDay', !x ? (past ? '<div class="item" style="margin-top:10px"><div class="ttl">' + md(LOGD) + '</div>' + past + '</div>' : LOGD ? '<div class="why" style="margin-top:10px">' + md(LOGD) + ' の記録はありません。</div>' : '') : '<div class="item" style="margin-top:10px"><div class="ttl">' + md(LOGD) + '</div>' + (Number.isInteger(x.up) ? resultHtml(x, true) : moods(x) + '<div class="why">時間の内訳と計画は、直近45日の分を表示します。それより前の分も保存してあるので、Claudeにお尋ねください。</div>') +
+    '<div class="why">' + [x.state ? STATE_L.map((l, i) => l + ' ' + (x.state[i] || '–')).join('・') : '', x.events ? EVENT_L.map((l, i) => l + ' ' + (x.events[i] || '–')).join('・') : ''].filter(Boolean).join('<br>') + '</div>' + past + '</div>');
   html('lgSee', insights(D).map(t => '<li><span>' + esc(t) + '</span></li>').join(''));
   // 書きかけでなければ（前に入れた値のままなら）、ほかの端末で変えた設定も出す
   const shown = () => SET_F.map(id => $(id).value).join('|');
@@ -2615,7 +2629,7 @@ async function checkVersion() {
     V = (JSON.parse(await r.text()) || []).filter(x => x && Number.isInteger(x.v));
   } catch (e) { return; }
   if (!V.length) return;
-  html('vers', V.map(x => '<li><span><b>第' + x.v + '版</b> ' + esc(x.text) + '</span><span class="why">' + esc(short(x.date)) + '</span></li>').join(''));
+  html('vers', V.map(x => '<li><span><b>第' + x.v + '版</b> ' + esc(x.text) + '</span><span class="why">' + esc(short(x.date) + (x.time ? ' ' + x.time : '')) + '</span></li>').join(''));
   let seen = 0;
   try { seen = Number(localStorage.getItem(K_SEEN)) || 0; } catch (e) {}
   const top = V[0], bar = $('verBar');
