@@ -213,6 +213,10 @@
   /* 実績と結果 */
   .bar4 { display: block; height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--line); } .shelf .bar4 { width: 100%; } .pop.full .bd > .bar4 { margin: 0 0 12px; } .pop.full .bd > .row button:not(.main) { background: var(--card); }
   .ex .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; } .ex .n { font-size: 26px; line-height: 1.1; font-weight: 700; color: var(--hue); font-variant-numeric: tabular-nums; text-align: right; } .ex .n small { display: block; font-size: 12px; line-height: 1.5; margin-top: 2px; } .ex .bar4 { margin: 10px 0 12px; }
+  .dv { position: relative; height: 34px; margin: 10px 0 4px; } .dv::before, .dv i, .dv b, .dv s { content: ''; position: absolute; top: 4px; } .dv::before { left: 0; right: 0; height: 6px; border-radius: 3px; background: var(--line); }
+  .dv i { left: var(--a); width: calc(var(--b) - var(--a)); height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--hue) 40%, var(--card)); } .dv b { left: var(--n); top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 2px var(--card); z-index: 1; }
+  .dv s { top: 14px; transform: translateX(-50%); padding-top: 4px; font-size: 11px; line-height: 14px; color: var(--sub); text-decoration: none; white-space: nowrap; } .dv s::before { content: ''; position: absolute; left: 50%; top: -12px; height: 14px; border-left: 1px solid var(--sub); }
+  .ex .to { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: 14px; color: var(--sub); } .ex .to b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .lk { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; } .lk a { display: block; padding: 7px 0; } .tags a, .row a { display: inline-block; padding: 8px 0; margin: -4px 0; }
   .qa { border-top: 1px solid var(--line); padding: 14px 0 16px; } .qa small { color: var(--hue); font-size: 13px; font-weight: 700; } .qa div { font-weight: 700; line-height: 1.4; } .qa textarea { min-height: 64px; }
   .pop.full .qa { border: 0; background: var(--card); border-radius: 16px; padding: 14px 16px 16px; margin-bottom: 10px; } #qaPop { z-index: 8; }   /* 質問は、朝のお知らせの上に出す */
@@ -547,7 +551,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 28;
+const PAGE_VERSION = 29;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -1117,21 +1121,26 @@ function ofPress(k, v) {
 }
 // ---------- 実績（ガクチカ。scripts/gakuchika.py の page） ----------
 const EX = { kind: '' };
+// 偏差値の目盛り。35〜70のどこか。帯は幅、丸は値、細い線は50（受ける人の平均）と56（内定した人の平均の推定）
+const devBar = d => { const at = n => Math.max(0, Math.min(100, Math.round((n - 35) / 35 * 1000) / 10)) + '%'; return '<div class="dv" role="img" aria-label="偏差値' + d.n + '。幅は' + d.lo + 'から' + d.hi + '" style="--a:' + at(d.lo) + ';--b:' + at(d.hi) + ';--n:' + at(d.n) + '"><i></i><b></b><s style="left:' + at(50) + '">平均</s><s style="left:' + at(56) + '">内定</s></div>'; };
 function drawExps() {
   const T = (S.today || {}).exps, E = exps(), themes = [...new Set(E.flatMap(e => e.themes || []))].filter(t => E.filter(e => (e.themes || []).includes(t)).length > 1);
   $('exErr').hidden = !(T && T.error); $('exErr').textContent = T && T.error || '';
   html('exKind', [''].concat(themes).map(k => '<button data-of="exp:' + esc(k) + '" aria-pressed="' + (EX.kind === k) + '">' + esc(k || 'すべて ' + E.length) + '</button>').join(''));
   const live = offers().filter(x => !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
   const D = (S.today || {}).exp_doc || {}, on = E.filter(e => e.state === 'ongoing' && !(todoState('expend:' + e.id) === 'done' || todoState('expdrop:' + e.id) === 'done')), off = E.filter(e => e.state === 'ongoing' && !on.includes(e));
-  const kind = e => !EX.kind || (e.themes || []).includes(EX.kind), sc = e => e.score ? e.score.total : -1;
+  const kind = e => !EX.kind || (e.themes || []).includes(EX.kind), sc = e => e.dev && e.dev.n || -1;
   const list = (t, xs, h) => xs.length ? '<div class="fl">' + t + '</div>' + h(xs) : '';
   const card = e => {
-    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = noteOf(key), v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, Q = openQ(e), G = (e.gaps || []).concat(Q.map(q => q.q)), s = e.score;
-    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (s ? '<div class="n">' + s.total + '<small>' + s.rank + (s.room ? '　+' + s.room : '') + '</small></div>' : '<div class="why" style="margin:0">' + (e.state === 'ongoing' ? '参加中' : '採点前') + '</div>') + '</div>' + (s ? bar4(s.total) : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
+    const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = noteOf(key), v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, Q = openQ(e), G = (e.gaps || []).concat(Q.map(q => q.q)), s = e.score, d = e.dev || {};
+    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (d.n ? '<div class="n">' + d.n + '<small>' + d.lo + '〜' + d.hi + '</small></div>' : '<div class="why" style="margin:0">' + (e.state === 'ongoing' ? '参加中' : e.minor ? '' : '採点前') + '</div>') + '</div>' +
+      (d.n ? devBar(d) + '<div class="to">' + (d.to || []).map(t => '<span>' + esc(t[0]) + ' <b>' + t[1] + '</b></span>').join('') + '</div>' : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
+      (d.next ? '<div class="why">' + (d.n ? '上げるには：' : 'これが分かると付けられます：') + esc(d.next) + '</div>' : '') +
       (e.state === 'ongoing' ? '<div class="why">' + (e.ends_on ? short(e.ends_on) + ' に終わる予定です。翌朝に質問をお出しし、採点します。' : '終わったら押してください。翌朝に質問をお出しし、採点します。') + '</div><div class="row"><button class="small" data-todo="expend:' + esc(e.id) + '" data-st="done">終わった</button><button class="small" data-todo="expdrop:' + esc(e.id) + '" data-st="done">参加しなかった</button></div>' : '') +
-      (e.state !== 'ongoing' && Q.length ? '<div class="row"><button class="small" data-qaopen="' + esc(e.id) + '">質問' + Q.length + '問に答える' + (s && s.room ? '（+' + s.room + '点の目安）' : '') + '</button></div>' : '') +
-      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>点の内訳、数字、使い方</summary>' +
-      (s ? '<div class="pt wide">' + s.parts.map(p => '<span>' + esc(p[0]) + '</span><i style="--p:' + Math.round(p[1] / p[2] * 100) + '%"></i><span>' + p[1] + '/' + p[2] + '</span><em>' + esc(p[3]) + '</em>').join('') + '</div>' : '') +
+      (e.state !== 'ongoing' && Q.length ? '<div class="row"><button class="small" data-qaopen="' + esc(e.id) + '">質問' + Q.length + '問に答える</button></div>' : '') +
+      '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>' + (d.n ? '付けた理由、数字、使い方' : '数字、使い方') + '</summary>' +
+      (d.n ? '<div class="fl">付けた理由</div><div>' + esc(d.why) + '</div>' + list('志望先ごとの足し引き', (d.to || []).filter(t => t[2]), xs => xs.map(t => '<div style="margin-top:4px">' + esc(t[0]) + '（' + (t[1] > d.n ? '+' : '−') + Math.abs(t[1] - d.n) + '）：' + esc(t[2]) + '</div>').join('')) : '') +
+      (s ? '<div class="fl">項目ごとの強さ（5段階）</div><div class="pt wide">' + s.parts.map(p => '<span>' + esc(p[0]) + '</span><i style="--p:' + Math.round(p[1] / p[2] * 100) + '%"></i><span>' + Math.round(p[1] / p[2] * 5) + '/5</span><em>' + esc(p[3]) + '</em>').join('') + '</div>' : '') +
       list('数字と結果', e.points || [], xs => '<ul class="pm plus">' + xs.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>') + (e.learned ? '<div class="fl">学んだこと</div><div>' + esc(e.learned) + '</div>' : '') +
       list('根拠と成果物', (e.links || []).filter(x => safeUrl(x.url)), xs => '<ul class="lk">' + xs.map(x => '<li>' + link(x.url, esc(x.label)) + '</li>').join('') + '</ul>') +
       list('テーマごとの使い方', Object.keys(e.how || {}), xs => '<dl class="fx" style="margin-top:6px">' + xs.map(k => '<dt>' + esc(k) + '</dt><dd>' + esc(e.how[k]) + '</dd>').join('') + '</dl>') + (e.caution ? '<div class="fl">書くときの注意</div><div>' + esc(e.caution) + '</div>' : '') +
@@ -1142,9 +1151,9 @@ function drawExps() {
   const fold = (key, t, xs) => xs.length ? '<details class="fold" data-keep="' + key + '" style="margin-bottom:10px"' + (KEEP.has(key) ? ' open' : '') + '><summary>' + t + ' ' + xs.length + '件</summary>' + xs.map(card).join('') + '</details>' : '';
   const done = E.filter(e => e.state !== 'ongoing' && kind(e)).sort((a, b) => sc(b) - sc(a));
   html('exs', !E.length ? (T && T.error ? '' : '<div class="empty">次の朝の更新から表示します。</div>') :
-    '<div class="why" style="margin:0 0 14px">点はガクチカとしての強さです。役割20・課題と工夫20・成果の数字20・第三者の評価15・学び15・規模10の100点満点で、S 80点以上、A 65点以上、B 50点以上。記録に無いことには点を付けていません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全部をまとめた資料を開く（Googleドキュメント）') : '') + '</div>' +
+    '<div class="why" style="margin:0 0 14px">志望先を受ける学生の平均を50とした偏差値です。測った値ではなく、いまの記録をもとにした見立てで、質問に答えていただくと付け直します。内定した人の平均は56ほどと推定しています。1〜2の差には意味がありません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全部をまとめた資料を開く（Googleドキュメント）') : '') + '</div>' +
     fold('f:exon', '参加中', on.filter(kind)) + off.map(e => '<div class="item"><b>' + esc(e.title) + '</b><div class="st okc">' + (todoState('expend:' + e.id) === 'done' ? '終わったと記録しました。翌朝に質問をお出しします' : '参加しなかったと記録しました') + '</div><div class="row"><button class="small" data-todo="' + (todoState('expend:' + e.id) === 'done' ? 'expend:' : 'expdrop:') + esc(e.id) + '" data-st="undo">戻す</button></div></div>').join('') +
-    done.filter(e => !e.minor).map(card).join('') + fold('f:exs', 'そのほかの活動', done.filter(e => e.minor)));
+    [['大学に入ってから', e => e.stage !== 'high'], ['高校まで', e => e.stage === 'high']].map(([t, f]) => [t, done.filter(e => !e.minor && f(e))]).map(([t, xs]) => xs.length ? '<h2>' + t + '</h2>' + xs.map(card).join('') : '').join('') + fold('f:exs', 'そのほかの活動', done.filter(e => e.minor)));
   const nw = DRAFTS['n:exp:new'] != null ? DRAFTS['n:exp:new'] : '';
   if ($('exNew').value !== nw) $('exNew').value = nw;
   const W = Object.keys(S.actions.notes || {}).filter(k => /^exp:new/.test(k) && S.actions.notes[k].text && !E.some(e => e.notes_done_at === S.actions.notes[k].at));
@@ -1162,7 +1171,7 @@ function answers(id) {
 const openQ = e => { const A = answers(e.id); return (e.questions || []).filter(q => !(q.id in A ? A[q.id] : q.answer)); };
 // 聞きたい活動。まだ点が無いもの（新しく終わった、書き足した）を先に、あとは伸びる点の大きい順
 const askExps = () => exps().filter(e => e.state !== 'ongoing' && openQ(e).length).sort((a, b) => !!a.score - !!b.score || (b.score ? b.score.room : 0) - (a.score ? a.score.room : 0));
-const qaSub = e => '質問' + openQ(e).length + '問・約' + Math.max(1, Math.ceil(openQ(e).length * .7)) + '分' + (e.score && e.score.room ? '。答えると+' + e.score.room + '点の目安' : '。お答えをもとに採点します');
+const qaSub = e => '質問' + openQ(e).length + '問・約' + Math.max(1, Math.ceil(openQ(e).length * .7)) + '分' + (e.dev && e.dev.n ? '。お答えをもとに付け直します' : '。お答えをもとに採点します');
 function drawQaList() {
   const X = askExps();
   $('qaN').textContent = nKen(X.length);
@@ -1203,8 +1212,8 @@ let mornSeen = null;   // 保存できない端末では、開いている間だ
 function snap() {
   const o = {}; offers().forEach(x => { o[x.id] = x.deadline || ''; });
   const h = {}; hists().forEach(x => { h[x.id] = x.result; });
-  const x = {}; exps().forEach(e => { if (e.score) x[e.id] = e.score.total; });
-  return { x, at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
+  const v = {}; exps().forEach(e => { if (e.dev && e.dev.n) v[e.id] = e.dev.n; });   // 前の版の x（100点の点）とは比べない
+  return { v, at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
 }
 function keepSnap() { mornSeen = snap(); try { localStorage.setItem(K_MORN, JSON.stringify(mornSeen)); } catch (e) {} }
 function lastSnap() { let s = mornSeen; try { s = JSON.parse(localStorage.getItem(K_MORN)) || s; } catch (e) {} return s && s.o && s.h ? s : null; }
@@ -1220,7 +1229,7 @@ function changes(p) {
   add(near, '締切まで1週間', names(near), 'cal');
   const mv = O.filter(x => p.o[x.id] && x.deadline && p.o[x.id] !== x.deadline); add(mv, '締切の変更', names(mv), 'cal');
   const rs = hists().filter(x => x.id in p.h && p.h[x.id] !== x.result); add(rs, '結果の更新', rs.slice(0, 2).map(x => x.org + ' ' + x.result).join('、'), 'res');
-  const up = p.x ? exps().filter(e => e.score && p.x[e.id] !== e.score.total) : []; add(up, '活動の採点', up.slice(0, 2).map(e => e.title + ' ' + (p.x[e.id] != null ? p.x[e.id] + '→' : '') + e.score.total + '点').join('、'), 'exp');
+  const up = p.v ? exps().filter(e => e.dev && e.dev.n && p.v[e.id] !== e.dev.n) : []; add(up, '活動の偏差値', up.slice(0, 2).map(e => e.title + ' ' + (p.v[e.id] != null ? p.v[e.id] + '→' : '') + e.dev.n).join('、'), 'exp');
   const rp = ((S.replies || {}).items || []).filter(r => r && r.id && !r.stale && !(p.r || []).includes(r.id) && !todoState(r.id)); add(rp, '返信が必要なメール', rp.slice(0, 2).map(r => r.to_label || '').filter(Boolean).join('、'), 'reply');
   return out;
 }
