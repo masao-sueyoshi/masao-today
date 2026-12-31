@@ -547,7 +547,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存済み。次回の準備で応募書類に反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 27;
+const PAGE_VERSION = 28;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -657,9 +657,10 @@ function showSetup(msg) {
   $('cancelCfg').hidden = !(c && S);
   $('moveCfg').hidden = !c;
 }
-// 「設定をコピー」で写したもの（URL、空白、合言葉）を貼ったら、2つの欄に分ける
-function splitCfg() {
-  const m = String($('fUrl').value).trim().match(/^(https?:\/\/\S+)\s+([0-9A-Za-z]{16,128})$/);
+// 「設定をコピー」で写したもの（URL、空白、合言葉）を貼ったら、2つの欄に分ける。どちらの欄に貼ってもよい。
+// iPhoneは全体を1つのURLとみなし、間の空白を %20 に変えて貼ることがある
+function splitCfg(id) {
+  const m = String($(id || 'fUrl').value).trim().match(/^(https?:\/\/\S+?)(?:\s|%20|%0A)+([0-9A-Za-z]{16,128})$/i);
   if (m) { $('fUrl').value = m[1]; $('fKey').value = m[2]; }
 }
 function showMain() { TYPED = false; $('setup').hidden = true; $('main').hidden = false; }
@@ -2771,7 +2772,7 @@ document.addEventListener('click', ev => {
     return;
   }
   if (b.id === 'saveCfg') {
-    splitCfg();
+    splitCfg('fKey'); splitCfg('fUrl');
     const url = $('fUrl').value.trim(), key = $('fKey').value.trim();
     if (!okApiUrl(url)) { showSetupMsg('窓口のURLは https:// で始まるものを入力してください'); return; }
     if (!/^[0-9A-Za-z]{16,128}$/.test(key)) { showSetupMsg('合言葉は英数字のみです。空白や改行が含まれていないかご確認ください'); return; }
@@ -2917,7 +2918,7 @@ document.addEventListener('change', e => { if (S && e.target && e.target.dataset
 document.addEventListener('input', e => {
   const t = e.target;
   if (t && (t.id === 'fUrl' || t.id === 'fKey')) TYPED = true;
-  if (t && t.id === 'fUrl') { splitCfg(); return; }
+  if (t && (t.id === 'fUrl' || t.id === 'fKey')) { splitCfg(t.id); return; }
   if (!t || !t.dataset) return;
   if (t.dataset.note) DRAFTS['n:' + t.dataset.note] = t.value;
   else if (t.dataset.qa) DRAFTS[t.dataset.qa] = t.value;
