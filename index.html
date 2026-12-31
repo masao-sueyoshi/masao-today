@@ -33,7 +33,7 @@
   [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
   [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
   [data-tab="log"], [data-tab="prog"] { --hue: #3f6b1d; --band: #3f6b1d; --tint: #ebf3e3; }
-  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-abroad: #0f766e; --k-home: #0f766e; --k-long: #be123c; --k-short: #be123c; --k-koubo: #4d6b00; --k-res: #565b64; --k-ev: #0b6796; --k-class: #0f766e; --k-work: #6d28d9; --k-due: #be123c; }   /* 募集の種類の色 */
+  :root { --k-essay: #a8480a; --k-bizcon: #0b6796; --k-hackathon: #6d28d9; --k-abroad: #0f766e; --k-home: #0f766e; --k-long: #be123c; --k-short: #be123c; --k-koubo: #4d6b00; --k-res: #565b64; --k-ev: #0b6796; --k-class: #0f766e; --k-work: #6d28d9; --k-due: #be123c; --k-asg: #a8480a; }   /* 募集の種類の色 */
   :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
   :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
   [data-look="dark"], [data-look="dark"] [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
@@ -42,7 +42,7 @@
   [data-look="dark"] [data-tab="cal"], [data-look="dark"] [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
   [data-look="dark"] [data-tab="exp"], [data-look="dark"] [data-tab="res"], [data-look="dark"] [data-tab="wait"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
   [data-look="dark"] [data-tab="log"], [data-look="dark"] [data-tab="prog"] { --hue: #b4d68f; --band: #2f5215; --tint: #13180f; }
-  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-abroad: #7ed3c6; --k-home: #7ed3c6; --k-long: #fb9fb3; --k-short: #fb9fb3; --k-koubo: #c3d97a; --k-res: #a9afba; --k-ev: #86c9ec; --k-class: #7ed3c6; --k-work: #c5a9fb; --k-due: #fb9fb3; }
+  [data-look="dark"] { --k-essay: #f0ab78; --k-bizcon: #86c9ec; --k-hackathon: #c5a9fb; --k-abroad: #7ed3c6; --k-home: #7ed3c6; --k-long: #fb9fb3; --k-short: #fb9fb3; --k-koubo: #c3d97a; --k-res: #a9afba; --k-ev: #86c9ec; --k-class: #7ed3c6; --k-work: #c5a9fb; --k-due: #fb9fb3; --k-asg: #f0ab78; }
   [data-look="dark"] { --tot: #c7d5fb; --sta: #7ea2ff; --evt: #5cc9ba; --deep: #11151f; }
   [data-look="dark"] { --card: #20242d; --ink: #eceef2; --sub: #a9afba; --line: #343a46; --edge: #7d8593; --ng: #ff9c8f; --ok: #8fd3a5; --fill: #2a2f3a; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -256,7 +256,9 @@
   #trk .item { margin: 0; }
   .src { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 9px; background: var(--fill); color: var(--sub); font-size: 12px; line-height: 1.5; white-space: nowrap; text-decoration: none; }
   a.src { color: var(--hue); }
-  .gap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .gap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .gap small { color: var(--sub); margin-left: 8px; }
+  .gap .gb { display: flex; gap: 8px; }
   .was { display: block; font-size: 12px; color: var(--sub); text-align: right; }
   .nowl { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; font-size: 15px; }
   .nowl span { color: var(--sub); font-size: 14px; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
@@ -429,7 +431,7 @@
     <div class="chips one" id="myKind"></div>
     <div class="item" style="margin-top:12px"><div class="calh"><button class="small" data-of="mymonth:-1" aria-label="前の月">前へ</button><b id="myMonth"></b><button class="small" data-of="mymonth:1" aria-label="次の月">次へ</button></div><div class="mc my" id="myGrid"></div></div>
     <div id="myDay"></div>
-    <div id="ckWrap" hidden><h2>確認が必要な予定<span id="ckN"></span></h2><div id="cks"></div></div>
+    <div id="ckWrap" hidden><h2>確認が必要な予定<span id="ckN"></span></h2><div class="why" style="margin-bottom:8px">カレンダーの予定は変更しません。確認済みにした件は、今後表示しません。</div><div id="cks"></div></div>
     <h2>今後の締切と予定</h2>
     <div id="ppWrap" hidden><h3>カレンダー未登録の締切</h3><div id="pps"></div></div>
     <div id="plWrap" hidden><h3>会話から追加した予定</h3><ul class="rows" id="pls"></ul></div>
@@ -559,7 +561,7 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 33;
+const PAGE_VERSION = 34;
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
@@ -814,7 +816,9 @@ function resSaid(id) {
 }
 const resAsk = () => hists().filter(x => x.ask && !resSaid(x.id));
 // 「後で」にしたもの。朝の小窓では聞かず、回答待ちに残す（記録は21日で消えるので、3週間後にもう一度聞く）
-const isLater = id => todoState('later:' + id) === 'done';
+// 「後で回答」を押した時刻。その日は聞かず、次の日からまた聞く（2026-12-31 本人「入力がその日なかったらちゃんと次の日聞く」）。押したものは、聞く順番の最後に回す
+const laterAt = id => { const t = ((S.actions || {}).todo || {})['later:' + id]; return t && t.state === 'done' ? ts(t.at) || 0 : 0; };
+const isLater = id => { const a = laterAt(id); return !!a && jst(a).ymd === jstToday(); };
 const REP = { id: '', r: '' };   // いま答えている応募と、選んだ結果
 const RE = { kind: '' };
 function askHtml(x, few) {
@@ -1067,10 +1071,13 @@ function kindPress(off, K, v) {
 }
 const kindChips = (off, K, act) => '<button data-of="' + act + ':all" aria-pressed="' + !off.size + '">すべて</button>' + K.map(k => '<button data-of="' + act + ':' + k[0] + '" aria-pressed="' + (off.size > 0 && !off.has(k[0])) + '">' + dot(k[0]) + k[1] + '</button>').join('');
 // ---------- 自分の予定のカレンダー（カレンダーの予定と、解約や提出などの細かい用事） ----------
-const MY_KIND = [['ev', '予定'], ['class', '授業'], ['work', '仕事'], ['due', '用件・締切']];
+const MY_KIND = [['ev', '予定'], ['class', '授業'], ['asg', '大学の課題'], ['work', '仕事'], ['due', '用件・締切']];
 const MY = { off: new Set(), month: '', day: '' };
 const ERRAND = /解約|更新|支払|振込|振替|入金|返金|返却|締切|〆切|期限|提出|申込|申請/;   // 終日の予定のうち、用事として出すもの
-const calKind = e => (/^授業/.test(e.c) ? 'class' : /^(仕事|担当生徒)/.test(e.c) ? 'work' : /^締切/.test(e.c) || (!e.h && !e.u && ERRAND.test(e.t)) ? 'due' : 'ev');
+// 大学の課題と試験。【大学】の用件と授業のカレンダーは広く、札の無いもの（会話から拾った締切など）は、大学のものと分かる言葉だけで見分ける
+const SCHOOL = /レポート|課題|試験|テスト|クイズ|\b(?:exam|quiz|assignment)\b/i;
+const isSchool = t => (/^【大学】/.test(t) ? SCHOOL.test(t) : !/^【/.test(t) && /(期末|中間|学期末)(レポート|試験|テスト|課題)|小テスト|ミニテスト|クイズ/.test(t));
+const calKind = e => ((/^授業/.test(e.c) ? SCHOOL.test(e.t) : isSchool(e.t)) ? 'asg' : /^授業/.test(e.c) ? 'class' : /^(仕事|担当生徒)/.test(e.c) ? 'work' : /^締切/.test(e.c) || (!e.h && !e.u && ERRAND.test(e.t)) ? 'due' : 'ev');
 // カレンダーの予定 [{ d, u, h, t, c }]。窓口が毎時0分の書き出しから作った分（S.month）があれば、その最初の日（昨日）から先はそちらを使う。無ければ朝の分
 const liveCal = () => { const M = S.month; return M && Array.isArray(M.rows) && M.from ? M : null; };
 function calRows() {
@@ -1085,17 +1092,19 @@ const dayRows = d => calRows().filter(e => e.d <= d && d <= (e.u || e.d)).map(e 
 function myItems() {
   const T = S.today || {}, L = T.loops && typeof T.loops === 'object' ? T.loops : {}, isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')), arr = x => (Array.isArray(x) ? x : []).filter(Boolean);
   const bare = t => String(t || '').replace(/^自分で：|【[^】]*】|\s/g, ''), out = [], ids = new Set();
-  const add = (x, d, t, row, h) => { if (isDay(d)) out.push({ d, h: h || '', t, k: 'due', id: x.id, off: todoState(x.id) === 'done', row }); };
-  const todo = x => { if (!x.id || ids.has(x.id) || /^old-items-/.test(x.id)) return; ids.add(x.id); add(x, String(x.deadline || '').slice(0, 10), split(x.title).t.replace(/^自分で：/, ''), r => todoRow(x, r || ' ')); };
+  const add = (x, d, t, row, h, k) => { if (isDay(d)) out.push({ d, h: h || '', t, k: k || 'due', id: x.id, off: todoState(x.id) === 'done', row }); }, kind = t => (isSchool(t) ? 'asg' : 'due');
+  const todo = x => { if (!x.id || ids.has(x.id) || /^old-items-/.test(x.id)) return; ids.add(x.id); add(x, String(x.deadline || '').slice(0, 10), split(x.title).t.replace(/^自分で：/, ''), r => todoRow(x, r || ' '), '', kind(String(x.title || ''))); };
   arr(T.now).concat(arr(T.rest)).forEach(todo);
   arr(T.soon).forEach(x => { if (ids.has(x.id)) return; todo(x); add(x, x.start, split(x.title).t + ' 開始', () => rowHtml({ title: x.title, sub: 'この日から着手できます', right: short(x.deadline) ? short(x.deadline) + 'まで' : '' })); });
-  arr(L.waiting).concat(arr(L.found), arr(L.proposed)).forEach(x => { if (!x.id || ids.has(x.id)) return; ids.add(x.id); add(x, x.due, split(x.title).t, r => loopRow(Object.assign({}, x, { due: '', right: r }))); });
+  // 会話から拾った締切は、同じ日の同じ用件が前にあれば出さない（「◯◯の期末レポート」と「◯◯ 期末レポートの締切」など）
+  const same2 = t => bare(t).replace(/の?締切$/, '').replace(/の/g, '');
+  arr(L.waiting).concat(arr(L.found), arr(L.proposed)).forEach(x => { if (!x.id || ids.has(x.id)) return; ids.add(x.id); if (out.some(y => y.d === x.due && same2(y.t) === same2(x.title))) return; add(x, x.due, split(x.title).t, r => loopRow(Object.assign({}, x, { due: '', right: r })), '', kind(String(x.title || ''))); });
   // 同じ日に同じ科目の締切が3件以上あるときは、1行にまとめ、開くと1件ずつ済みにできる
-  const AH = arr((T.assignments || {}).ahead).filter(x => x.id && !ids.has(x.id)), aRow = x => rowHtml({ id: x.id, title: x.t, sub: ['大学の締切', x.c].filter(Boolean).join('・'), right: x.h, check: true, off: todoState(x.id) === 'done', src: srcTag(x) });
+  const AH = arr((T.assignments || {}).ahead).filter(x => x.id && !ids.has(x.id)), aRow = (x, r) => rowHtml({ id: x.id, title: x.t, sub: ['大学の締切', x.c].filter(Boolean).join('・'), right: r || x.h, check: true, off: todoState(x.id) === 'done', src: srcTag(x) });
   AH.forEach(x => {
     const g = AH.filter(y => y.c && y.c === x.c && y.d === x.d);
-    if (g.length < 3) add(x, x.d, x.t, () => aRow(x), x.h);
-    else if (g[0] === x) add({ id: '' }, x.d, x.c, () => rowHtml({ id: 'asg:' + x.d + x.c, title: x.c, sub: '大学の締切 ' + g.length + '件', right: x.h, body: '<ul class="rows">' + g.map(aRow).join('') + '</ul>' }), x.h);
+    if (g.length < 3) add(x, x.d, x.t, r => aRow(x, r), x.h, 'asg');
+    else if (g[0] === x) add({ id: '' }, x.d, x.c, r => rowHtml({ id: 'asg:' + x.d + x.c, title: x.c, sub: '大学の締切 ' + g.length + '件', right: r || x.h, body: '<ul class="rows">' + g.map(y => aRow(y)).join('') + '</ul>' }), x.h, 'asg');
   });
   calRows().filter(e => isDay(e.d) && !/^移動/.test(e.c || '')).forEach(e => {
     const right = e.u ? (e.h ? e.h + '–' + short(e.u) : short(e.u) + 'まで') : e.h || '終日';
@@ -1103,7 +1112,7 @@ function myItems() {
     const same = out.find(y => y.id && y.d === e.d && bare(y.t) === bare(e.t));
     if (same) { if (e.h || e.u) { same.h = e.h || same.h; same.u = isDay(e.u) ? e.u : ''; same.right = right; } return; }
     const k = calKind(e), c = String(e.c || '').replace(/（Claude）$/, '');
-    out.push({ d: e.d, u: isDay(e.u) ? e.u : '', h: e.h || '', t: split(e.t).t, k, row: () => rowHtml({ title: e.t, sub: /^(予定|)$/.test(c) ? '' : c, right }) });
+    out.push({ d: e.d, u: isDay(e.u) ? e.u : '', h: e.h || '', t: split(e.t).t, k, row: r => rowHtml({ title: e.t, sub: /^(予定|)$/.test(c) ? '' : c, right: r || right }) });
   });
   return out.sort((a, b) => (a.u ? 0 : 1) - (b.u ? 0 : 1) || (a.h < b.h ? -1 : a.h > b.h ? 1 : 0));
 }
@@ -1117,8 +1126,10 @@ function drawMine() {
   $('myMonth').textContent = monthName(MY.month);
   html('myGrid', monthGrid(MY.month, MY.day, 'myday', on, (g, d, w) => g.slice(0, g.length > MY_LINES ? MY_LINES - 1 : MY_LINES).map(i =>
     '<em' + (i.off ? ' class="off"' : '') + ' style="--k:var(--k-' + i.k + ')">' + (i.u && i.d < d && w && !/-01$/.test(d) ? '&nbsp;' : esc(i.t)) + '</em>').join('') + (g.length > MY_LINES ? '<small>+' + (g.length - MY_LINES + 1) + '</small>' : '')));
-  const G = on(MY.day);
-  html('myDay', MY.day.slice(0, 7) !== MY.month ? '' : '<h2>' + md(MY.day) + '<span>' + nKen(G.length) + '</span></h2><ul class="rows">' + (G.length ? G.map(i => i.row(i.right)).join('') : empty(MY.day < now ? 'この日の予定の記録はありません。' : T.date && MY.day > addDay(T.date, MONTH_DAYS) ? '4か月より先の予定は、まだ読み込んでいません。' : '予定はありません。')) + '</ul>');
+  const G = on(MY.day), school = !MY.off.has('asg') && MY.off.size === MY_KIND.length - 1;
+  // 「大学の課題」だけに絞ったときは、この先の課題を締切の近い順に並べる
+  const N = school ? X.filter(i => i.d >= now).sort((a, b) => (a.d + (a.h || '99') < b.d + (b.h || '99') ? -1 : 1)) : [], left = N.filter(i => !i.off).length;
+  html('myDay', (school ? '<h2>大学の課題（締切の近い順）<span>' + nKen(left) + '</span></h2><ul class="rows">' + (N.map(i => i.row(short(i.d) + (i.h ? ' ' + i.h : ''))).join('') || empty('この先の課題はありません。')) + '</ul>' : '') + (MY.day.slice(0, 7) !== MY.month || (school && !G.length) ? '' : '<h2>' + md(MY.day) + '<span>' + nKen(G.length) + '</span></h2><ul class="rows">' + (G.length ? G.map(i => i.row(i.right)).join('') : empty(MY.day < now ? 'この日の予定の記録はありません。' : T.date && MY.day > addDay(T.date, MONTH_DAYS) ? '4か月より先の予定は、まだ読み込んでいません。' : '予定はありません。')) + '</ul>'));
 }
 // ---------- 募集の締切のカレンダー ----------
 const CX = { off: new Set() };
@@ -1287,10 +1298,12 @@ function mornMaybe() {
   if (MORN) return true;
   if (!fresh || POP || $('main').hidden || !(S.today || {}).generated_at) return false;   // 設定を開いている間は、上に重ねない
   const p = lastSnap();
-  if (p && p.at === S.today.generated_at) return false;
-  const rows = changes(p), ask = resAsk().filter(x => !isLater(x.id));
-  // 活動への質問：新しく終わった・書き足したものは2つまで。無ければ、前からの活動を1日に1つ
-  const X = askExps().filter(e => !isLater('exp:' + e.id)), fre = X.filter(e => !e.score), exp = (fre.length ? fre.slice(0, 2) : X.slice(0, 1)).map(e => e.id);
+  // 朝の更新が届かなかった日も、9時を過ぎたら、答えを待っているものだけは聞く
+  const now = jst(Date.now()), gen = ts(S.today.generated_at), late = !isNaN(gen) && jst(gen).ymd < now.ymd && now.hm >= '09:00';
+  if (p && p.at === S.today.generated_at && !(late && p.day !== now.ymd)) return false;
+  const rows = changes(p), ask = resAsk().filter(x => !isLater(x.id)).sort((a, b) => laterAt(a.id) - laterAt(b.id));
+  // 活動への質問：新しく終わった・書き足したものは2つまで。無ければ、前からの活動を1日に1つ、順に回す
+  const X = askExps().filter(e => !isLater('exp:' + e.id)).sort((a, b) => laterAt('exp:' + a.id) - laterAt('exp:' + b.id)), fre = X.filter(e => !e.score && !laterAt('exp:' + e.id)), exp = (fre.length ? fre.slice(0, 2) : X.slice(0, 1)).map(e => e.id);
   if (!rows.length && !ask.length && !exp.length) { keepSnap(); return false; }
   MORN = { at: S.today.generated_at, rows, exp, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
   drawMorning();
@@ -1302,10 +1315,10 @@ function drawMorning() {
   const A = MORN.ask.map(id => hists().find(x => x.id === id)).filter(Boolean), X = (MORN.exp || []).map(id => exps().find(e => e.id === id)).filter(Boolean);
   html('mnCard', '<div class="why" style="margin:0">' + esc(whenText(ts(S.today.generated_at), true)) + ' 更新</div><div class="pt1">' + (MORN.rows.length ? '前回からの更新' : A.length ? '結果をお聞かせください' : '活動についてお聞かせください') + '</div>' +
     MORN.rows.map(r => '<button class="up" data-morn="' + r[3] + '"><b>' + r[0] + '</b><span>' + r[1] + '<small>' + esc(r[2]) + '</small></span><i>›</i></button>').join('') +
-    (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果をお聞かせください</div>' : '') + '<div class="why">メールから確認できなかった応募のみ、お伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return isLater(x.id) && !s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">「回答待ち」に移しました</div></div>' : s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
+    (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果をお聞かせください</div>' : '') + '<div class="why">メールから確認できなかった応募のみ、お伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return isLater(x.id) && !s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">明日以降、改めてお伺いします</div></div>' : s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
       (MORN.more ? '<div class="why">ほか' + MORN.more + '件は「実績」の「回答待ち」にあります。</div>' : '') : '') +
     (X.length ? (MORN.rows.length || A.length ? '<div class="hd" style="margin-top:18px">活動についてお聞かせください</div>' : '') + X.map(e => { const lt = isLater('exp:' + e.id), n = openQ(e).length;
-      return '<div class="ask"><div class="ttl">' + esc(e.title) + '</div>' + (lt ? '<div class="st okc">「回答待ち」に移しました</div>' : !n || Object.keys(answers(e.id)).length ? '<div class="st okc">回答を保存しました。次の土曜に採点します</div>' : '<div class="why" style="margin:0">' + esc(qaSub(e)) + '</div><div class="chips"><button data-qaopen="' + esc(e.id) + '">回答する</button><button data-asklater="exp:' + esc(e.id) + '">後で回答</button></div>') + '</div>'; }).join('') : '') +
+      return '<div class="ask"><div class="ttl">' + esc(e.title) + '</div>' + (lt ? '<div class="st okc">明日以降、改めてお伺いします</div>' : !n || Object.keys(answers(e.id)).length ? '<div class="st okc">回答を保存しました。次の土曜に採点します</div>' : '<div class="why" style="margin:0">' + esc(qaSub(e)) + '</div><div class="chips"><button data-qaopen="' + esc(e.id) + '">回答する</button><button data-asklater="exp:' + esc(e.id) + '">後で回答</button></div>') + '</div>'; }).join('') : '') +
     '<div class="row"><button class="main" data-morn="">確認しました</button></div>');
 }
 function closeMorning(go) { MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); if (go) showTab(go); balMaybe(); }
@@ -1561,11 +1574,13 @@ function render() {
   const DAY = T.date || jstToday(), E = liveCal() ? dayRows(DAY) : T.events || [];
   const evHtml = E.length ? E.map(e => rowHtml({ title: e.title, right: e.time || '終日' })).join('') : empty('予定はありません。');
   html('events', evHtml); drawMine();
-  // 予定の食い違い（scripts/loops.py の checks）。「確認した」を押すと次の朝から出ない
-  // 済みにしたものも、その日は同じ場所に残す（押し間違えたら戻せるように）。件数には入れない
+  // 予定の食い違い（scripts/loops.py の checks）。「確認済みにする」を押すとすぐ一覧から消え、その後も出ない（2026-12-31 本人）
+  // 押し間違えたときのために、その日だけ、畳んだ中から戻せる
   const isOff = x => todoState(x.id) === 'done', CK = list('checks');
   $('ckWrap').hidden = !CK.length; 
-  html('cks', some('f:cks', CK.map(x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="' + (isOff(x) ? 'undo">元に戻す' : 'done">確認済みにする') + '</button></div>')), 3));
+  const ckRow = x => loopRow(x, '<div class="row"><button class="small" data-todo="' + esc(x.id) + '" data-st="' + (isOff(x) ? 'undo">元に戻す' : 'done">確認済みにする') + '</button></div>'), CO = CK.filter(isOff);
+  html('cks', (CO.length < CK.length ? some('f:cks', CK.filter(x => !isOff(x)).map(ckRow), 3) : '') +
+    (CO.length ? '<details class="fold" data-keep="f:cko"' + (KEEP.has('f:cko') ? ' open' : '') + '><summary>確認済み ' + CO.length + '件</summary><ul class="rows">' + CO.map(ckRow).join('') + '</ul></details>' : ''));
   // 会話やメールに出てくるが、カレンダー未登録の締切。ここに出すだけで、カレンダーには入れない（2026-12-30 本人の決定）。
   // 「追加する」のボタンは、Claudeから足す動きが動いているとき（cal_add が true）だけ出す。今は止めてある（automations.toml の calendar-add）
   const PP = list('proposed');
@@ -1910,9 +1925,9 @@ function allDays() {
     const m = k.match(/^day:(\d{4}-\d{2}-\d{2})$/), x = m && readNote(k);
     if (x && Number.isInteger(x.up)) out[m[1]] = Object.assign({ d: m[1] }, out[m[1]] ? { plan: out[m[1]].plan, cal: out[m[1]].cal, plan_kind: out[m[1]].plan_kind } : {}, x);
   });
-  // 使い始める日より前は試運転。始めた後は出さない
+  // 使い始める日（2027-01-01）より前の記録は出さない（2026-12-31 本人「全部1月から開始でいい」）
   const start = (track() || {}).start || '';
-  if (Object.keys(out).some(d => d >= start)) Object.keys(out).forEach(d => { if (d < start) delete out[d]; });
+  Object.keys(out).forEach(d => { if (d < start) delete out[d]; });
   return out;
 }
 // 今の1日：一番新しい、起きた時刻のある日。bed が無ければ、まだ寝ていない
@@ -2387,11 +2402,21 @@ function drawTrack() {
   if (!WAITING) drawDay();
   drawLog();
 }
-// 前の日の記録が無い（起床を押さなかった）か、就寝を押し忘れて振り返りが空のときの知らせ。その日だけ出す
+// 入力の抜けた日の知らせ。使い始めた日から、7日前まで、新しい日から1日ずつ出す。「入力しない」を押した日は出さない（2026-12-31 本人「入力がその日なかったらちゃんと次の日聞く」）
+const GAP_DAYS = 7;
 function gapHtml() {
-  const y = addDay(jstToday(), -1), D = allDays(), x = D[y], none = !x || !Number.isInteger(x.up);
-  if (!canFix(y) || !Object.keys(D).some(d => d < y) && none || !none && !(x.est && !avg(x.events))) return '';
-  return '<div class="gap"><span>' + md(y) + (none ? 'の記録がありません' : 'の振り返りが未入力です') + '</span><button class="small" data-fix="' + y + '">' + (none ? '記録を追加' : '入力する') + '</button></div>';
+  const t = jstToday(), D = allDays(), start = (track() || {}).start || '', out = [];
+  for (let i = 1; i <= GAP_DAYS; i++) {
+    const d = addDay(t, -i), x = D[d], none = !x || !Number.isInteger(x.up);
+    if (!canFix(d) || todoState('gap:' + d) === 'done') continue;
+    if (none) { if (start || Object.keys(D).some(k => k < d)) out.push([d, 'の記録がありません', '記録を追加']); continue; }
+    if (bedOf(x) == null) continue;   // まだ寝ていない。就寝の押し忘れは「起床」で聞く
+    const blank = [avg(x.state) ? '' : '体調', avg(x.events) ? '' : '振り返り'].filter(Boolean).join('と');
+    if (blank) out.push([d, 'の' + blank + 'が未入力です', '入力する']);
+  }
+  if (!out.length) return '';
+  const g = out[0];
+  return '<div class="gap"><span>' + md(g[0]) + g[1] + (out.length > 1 ? '<small>ほか' + (out.length - 1) + '日</small>' : '') + '</span><span class="gb"><button class="small" data-fix="' + g[0] + '">' + g[2] + '</button><button class="small" data-gapskip="' + g[0] + '">入力しない</button></span></div>';
 }
 // 週の最初の記録の日に、先週の結果と今週の目標を出す
 function weekHtml(o) {
@@ -2413,7 +2438,9 @@ function tripHtml() {
 }
 function drawDay() {
   const o = current(), wait = tripHtml() + gapHtml() + (unsaved() ? '<div class="why">保存が完了していません。通信が回復すると送信します。それまで、この画面を閉じないでください。</div>' : Object.keys(QUEUE).length ? '<div class="why">この端末に保存しました。通信が回復すると、自動で送信します。</div>' : '');
-  if (!isOpen(o) || forgot(o)) {
+  const start = (track() || {}).start || '';
+  if (jstToday() < start) html('trk', '<div class="item"><div class="ttl">1日の記録</div><div class="why">記録は' + (+start.slice(5, 7)) + '月' + (+start.slice(8, 10)) + '日から始まります。当日の朝に「起床」を押してください。前夜の就寝時刻も、そのときに入力できます。</div>' + wait + '</div>');
+  else if (!isOpen(o) || forgot(o)) {
     const nap = o && !isOpen(o) && o.nap, done = o && !isOpen(o) && !nap && minOf(o.d, Date.now()) - o.bed < 960, wk = done ? weekLine(goalRows(o.d, (o.sum || {}).cats)) : '', we = done ? weekEnd(o.d) : '';
     html('trk', '<div class="item">' + (done ? '<div class="ttl">' + md(o.d) + 'の集計</div>' + resultHtml(o) + (we || (wk ? '<div class="wk">' + esc(wk) + '</div>' : ''))
       : '<div class="ttl">' + (nap ? '仮眠中（' + hm(o.bed) + 'から）' : forgot(o) ? md(o.d) + 'の就寝が記録されていません' : '1日の記録') + '</div><div class="why">起床したら押してください。' + (nap ? '' : '体調を入力すると、今日の計画を提案します。') + '</div>') + wait +
@@ -2540,6 +2567,7 @@ function saveFix() {
   const len = next && Number.isInteger(next.up) ? night(next.up + 1440 - bed) : null;
   if (len != null && len !== next.sleep) saveDay(next, Object.assign({ sleep: len }, next.sum ? { sum: Object.assign({}, next.sum, { cats: Object.assign({}, next.sum.cats, { sleep: ((next.sum.cats || {}).sleep || 0) - (next.sleep || 0) + len }) }) } : {}), { fix: true });
   if (DRAFT && DRAFT.d === d) setDraft(null);
+  if (!patch.state || !patch.events) mark('gap:' + d, 'done');   // 空のまま保存した欄は、本人が空にしたものとして、もう聞かない
   POP = null; drawPop(); drawTrack(); toast(md(d) + 'の記録を保存しました');
 }
 // 描き直す前に、入れてある時刻を覚える
@@ -2590,6 +2618,8 @@ function saveBed(nap) {
 }
 
 // ---------- 「記録」 ----------
+const logFirst = () => ((track() || {}).start || '').slice(0, 7);   // 「記録」の最初の月。それより前には戻らない
+const logMonth = () => { const m = LOGM || jstToday().slice(0, 7), f = logFirst(); return m < f ? f : m; };
 let LOGM = '', LOGD = '', LOGW = '';   // 見ている月、開いている日、見ている週（最初の日。空なら今週）
 const goalDay = () => { const o = current(); return isOpen(o) || (o && o.nap) ? o.d : jstToday(); };
 const thisWeek = () => { const a = weekOf(goalDay())[0], f = weekOf((track() || {}).start || goalDay())[0]; return a < f ? f : a; };
@@ -2717,13 +2747,13 @@ function moveGoal(c, step) {
   saveBook(B, was);
 }
 function drawLog() {
-  const D = allDays(), today = jstToday(), m = LOGM || today.slice(0, 7), o = current();
+  const D = allDays(), today = jstToday(), m = logMonth(), o = current();
   // 目標
   const s = settings();
   html('lgGoals', goalsHtml());
   // 月ごとの色
   const [y, mo] = m.split('-').map(Number), first = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-  $('lgMonth').textContent = y + '年' + mo + '月';
+  $('lgMonth').textContent = y + '年' + mo + '月'; $('lgPrev').disabled = m <= logFirst();
   html('lgCal', ['月', '火', '水', '木', '金', '土', '日'].map(x => '<i>' + x + '</i>').join('') + '<i></i>'.repeat(first) + Array.from({ length: n }, (_, i) => {
     const d = m + '-' + String(i + 1).padStart(2, '0'), x = D[d], v = q => Math.round(12 + (q - 1) / 4 * 88) + '%';
     const t = x ? total(x) : 0, a = x ? avg(x.state) : 0, b = x ? avg(x.events) : 0;
@@ -2813,6 +2843,7 @@ function trackClick(b) {
   else if (b.id === 'tkClose') { POP = null; drawPop(); }
   else if (b.id === 'tkUpOk') saveUp();
   else if (x.fix) { if (canFix(x.fix)) openFix(x.fix); }
+  else if (x.gapskip) mark('gap:' + x.gapskip, 'done', md(x.gapskip) + 'は入力しないことにしました。「記録」からは、いつでも入力できます');
   else if (b.id === 'tkFixOk') saveFix();
   else if (b.id === 'tkBedOk') saveBed(false);
   else if (b.id === 'tkNapGo') saveBed(true);
@@ -2839,7 +2870,8 @@ function trackClick(b) {
   } else if (x.pdel != null) editPlan(o, B => B.filter(y => y.s !== +x.pdel));
   else if (x.day) { LOGD = LOGD === x.day ? '' : x.day; drawLog(); }
   else if (b.id === 'lgPrev' || b.id === 'lgNext') {
-    const [y, m] = (LOGM || jstToday().slice(0, 7)).split('-').map(Number), t = new Date(Date.UTC(y, m - 1 + (b.id === 'lgPrev' ? -1 : 1), 1));
+    if (b.id === 'lgPrev' && logMonth() <= logFirst()) return;
+    const [y, m] = logMonth().split('-').map(Number), t = new Date(Date.UTC(y, m - 1 + (b.id === 'lgPrev' ? -1 : 1), 1));
     LOGM = t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0'); LOGD = ''; drawLog();
   } else if (x.view) { LOGV = x.view; drawLog(); }
   else if (b.id === 'lgWPrev' || b.id === 'lgWNext') { const w = weekOf(showWeek()), to = weekOf(addDay(w[b.id === 'lgWPrev' ? 0 : 1], b.id === 'lgWPrev' ? -1 : 1))[0]; LOGW = to === thisWeek() ? '' : to; drawLog(); }
@@ -2899,16 +2931,14 @@ async function checkVersion() {
 }
 
 // ---------- 月末の残高を聞く小窓 ----------
-// いつ聞くかは scripts/money.py の ask_month と同じ（1日〜7日に、前の月を聞く）。
+// いつ聞くかは scripts/money.py の ask_month と同じ（月の1日から、前の月の分を、答えるまで毎日。最初は BAL_FROM の月）。
 // 答えは notes の balance:<年-月> に JSON で保存し、朝の係が表に書く
-const BAL_UNTIL = 7, K_BAL = 'today.balLater';
+const BAL_FROM = '2026-12', K_BAL = 'today.balLater';
 let balShown = '';   // 小窓に出している月
 let balSkip = '';    // 「あとで」を押した日（保存できない端末では、開いている間だけ覚える）
 function balMonth() {
-  const [y, m, d] = jstToday().split('-').map(Number);
-  const ym = (yy, mm) => yy + '-' + String(mm).padStart(2, '0');
-  if (d <= BAL_UNTIL) return m === 1 ? ym(y - 1, 12) : ym(y, m - 1);
-  return '';
+  const ym = monthMove(jstToday().slice(0, 7), -1);
+  return ym < BAL_FROM ? '' : ym;
 }
 const balName = ym => (+ym.slice(5)) + '月末';
 const balKey = ym => 'balance:' + ym;
@@ -3062,7 +3092,7 @@ document.addEventListener('click', ev => {
   }
   if (b.dataset.res) { const i = b.dataset.res.indexOf(':'), r = b.dataset.res.slice(0, i), id = b.dataset.res.slice(i + 1); if (r === 'wait') { saveResult(id, r); return; } REP.id = id; REP.r = r; drawHist(); drawMorning(); return; }
   if (b.dataset.asklater) {
-    mark('later:' + b.dataset.asklater, 'done', '「実績」の「回答待ち」に移しました');
+    mark('later:' + b.dataset.asklater, 'done', '明日以降、改めてお伺いします');
     return;
   }
   if (b.dataset.ressave) { if (REP.id === b.dataset.ressave) saveResult(REP.id, REP.r); return; }
@@ -3088,7 +3118,7 @@ document.addEventListener('click', ev => {
     const id = b.dataset.todo, st = b.dataset.st;
     if (st === 'undo' && gone(id)) press('markTodo', 'drop:' + id, 'undo');
     if (/^(did|pass):/.test(id) && st === 'done') OF.open = '';
-    mark(id, st, st === 'later' ? '明日以降に延期しました' : st !== 'done' ? '元に戻しました' : /^want:/.test(id) ? '「気になる」に追加しました' : /^pass:/.test(id) ? '見送りました' : /^did:/.test(id) ? '応募済みとして記録しました' : /^((not)?sent|uncal|addcal):/.test(id) ? '記録しました' : '完了にしました');
+    mark(id, st, st === 'later' ? '明日以降に延期しました' : st !== 'done' ? '元に戻しました' : (((S.today || {}).loops || {}).checks || []).some(x => x && x.id === id) ? '確認済みにしました。今後は表示しません' : /^want:/.test(id) ? '「気になる」に追加しました' : /^pass:/.test(id) ? '見送りました' : /^did:/.test(id) ? '応募済みとして記録しました' : /^((not)?sent|uncal|addcal):/.test(id) ? '記録しました' : '完了にしました');
   } else if (b.dataset.dec) {
     const a = ((S.today || {}).approvals || []).find(x => x.id === b.dataset.id);
     if (b.dataset.dec === 'ok' && !(a && OPENED.has(okey(a)))) { $('aps').wrote = null; render(); toast('内容が新しくなりました。応募内容を確認してから、もう一度押してください'); return; }
