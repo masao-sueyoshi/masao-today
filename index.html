@@ -631,8 +631,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 44;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.6.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 45;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.7.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2204,6 +2204,12 @@ const wordsOf = c => (c.words || []).concat(...(c.subs || []).map(x => x.w || []
 const catRow = c => (track() || { cats: [] }).cats.find(x => x.id === c) || {};
 const itemOf = c => catRow(c).up || c;
 // 分類の決まらない用件の入れ先。事務の項目があればそこ、無ければ生活
+// 食事の項目。分ける前の一覧（2027-01-01 まで）には無いので、そのときは生活に入れる
+const mealCat = () => catRow('meal').id || 'life';
+// 分ける前に作った計画と案の食事も「食事」に読み替える
+const toMeal = b => (b.c === 'life' && /^(昼食|夕食)/.test(b.t || '') ? Object.assign({}, b, { c: mealCat() }) : b);
+// 生活の項目を選んだ枠は、作業ではなく、生活・移動・休憩の枠にする
+const LIFE_K = { sleep: 'life', meal: 'life', life: 'life', move: 'move', rest: 'rest', mate: 'rest' }, blockKind = c => (catRow(c).frame && LIFE_K[c]) || 'work';
 const miscCat = () => catRow('tool').id || 'life';
 function subName(c, title) {
   const x = catRow(c), t = String(title || ''), l = t.toLowerCase(), g = (x.subs || []).find(y => (y.w || []).some(w => l.includes(String(w).toLowerCase())));
@@ -2250,7 +2256,7 @@ function dayEvents(d, from, to) {
 const tableDay = d => ((track() || {}).days || []).find(x => x && x.d === d) || {};
 // 朝に選んだ計画（標準、集中、ゆとり）。残っていなければ空
 const planKind = d => (readNote('plan:' + d) || {}).v || tableDay(d).plan_kind || '';
-const planOf = d => { const p = readNote('plan:' + d), B = p && Array.isArray(p.b) ? p.b : tableDay(d).plan; return Array.isArray(B) ? B.map(x => ({ s: x[0], e: x[1], c: x[2], t: x[3] || '', k: x[4], q: x[5], key: x[6] })) : null; };
+const planOf = d => { const p = readNote('plan:' + d), B = p && Array.isArray(p.b) ? p.b : tableDay(d).plan; return Array.isArray(B) ? B.map(x => ({ s: x[0], e: x[1], c: x[2], t: x[3] || '', k: x[4], q: x[5], key: x[6] })).map(toMeal) : null; };
 const planKey = b => 'p' + b.s;
 
 // ---------- 急ぎと大事さ ----------
@@ -2416,7 +2422,7 @@ function propose(x) {
     if (next || e.e < x.from) return;
     // 夕食を外で済ませて帰る形（設定の eat）。17時から22時半に終わる外出の後だけ。外出の合間に食べられる日と、帰りの移動がカレンダーにあって入らない日は、下の決め方のまま
     if (set.eat === 'out' && dinner && e.e === lastOut && !ate && e.e >= 1020 && e.e < 1350 && !gaps(Math.max(1050, x.from), e.e).some(g => g[1] - g[0] >= dinner)) {
-      const g = gaps(e.e, x.bed)[0]; if (g && g[0] === e.e && g[1] - g[0] >= dinner) { put(e.e, e.e + dinner, 'life', OUT_L, 'life'); ate = dinner; } }
+      const g = gaps(e.e, x.bed)[0]; if (g && g[0] === e.e && g[1] - g[0] >= dinner) { put(e.e, e.e + dinner, mealCat(), OUT_L, 'life'); ate = dinner; } }
     const at = e.e === lastOut ? e.e + ate : e.e;
     if (set.move && !told(e) && !moves.some(m => m.s >= e.e - 5 && m.s < at + 60)) {
       const g = gaps(at, Math.min(x.bed, at + set.move))[0];
@@ -2439,9 +2445,9 @@ function propose(x) {
     if (!len || x.from >= b - 15) return;
     const G = gaps(Math.max(a, x.from), Math.min(b, x.bed));
     const full = G.filter(g => g[1] - g[0] >= len).map(g => Math.min(Math.max(pref, g[0]), g[1] - len)).sort((p, q) => Math.abs(p - pref) - Math.abs(q - pref));
-    if (full.length) { put(full[0], full[0] + len, 'life', name, 'life'); return; }
+    if (full.length) { put(full[0], full[0] + len, mealCat(), name, 'life'); return; }
     const best = G.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0];
-    if (best && best[1] - best[0] >= REST_MIN) put(best[0], best[1], 'life', name, 'life');
+    if (best && best[1] - best[0] >= REST_MIN) put(best[0], best[1], mealCat(), name, 'life');
   };
   meal(630, 870, 720, lunch, LIFE_L[1]);
   if (!ate) meal(1050, 1350, 1140, dinner, LIFE_L[2]);
@@ -2610,7 +2616,7 @@ function makeDraft(o, off) {
   let run = 0;
   past.concat(events.filter(e => e.s < now).map(e => Object.assign({ ev: true }, e))).sort((a, b) => b.e - a.e).every(b => (b.k === 'work' && b.e === now - run && !slept(b) ? (run += b.e - b.s, true) : false));
   const lost = b => (o.skip || []).includes(planKey(b)) || (o.naps || []).reduce((n, x) => n + Math.max(0, Math.min(x[1], b.e) - Math.max(x[0], b.s)), 0) * 2 > b.e - b.s;
-  const life = set.life.map((m, i) => (past.some(p => String(p.t).startsWith(LIFE_L[i]) && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
+  const life = set.life.map((m, i) => (past.some(p => (String(p.t).startsWith(LIFE_L[i]) || (!p.t && p.c === 'meal' && i === (p.s % 1440 < 960 ? 1 : 2))) && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
   const make = v => { const b = planBy(v, { from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
     goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b); };
   const all = { std: make('std') };
@@ -2620,7 +2626,7 @@ function makeDraft(o, off) {
   setDraft(Object.assign({ d: o.d, off: !!off, b: all.std }, off ? {} : { v: 'std', all }));
 }
 const draftOf = o => (DRAFT && DRAFT.d === o.d ? DRAFT : null);
-const shownPlan = o => { const d = draftOf(o); return d ? d.b : planOf(o.d) || []; };
+const shownPlan = o => { const d = draftOf(o); return d ? d.b.map(toMeal) : planOf(o.d) || []; };
 function editPlan(o, f) {
   const d = draftOf(o), was = shownPlan(o).map(x => Object.assign({}, x)), b = f(shownPlan(o).map(x => Object.assign({}, x))), k = backKey(o), L = backs(o);
   if (!d && !savePlan(o, b)) return false;
@@ -2668,7 +2674,7 @@ const saveDay = (o, patch, more) => putNote('day:' + o.d, bare(Object.assign({},
 // ---------- 今日の一番上 ----------
 // 分類を選ぶ欄。項目だけを軸ごとに並べる。goal なら、目標を立てない項目（役割が「整える」）を外す
 function catOptions(sel, first, goal) {
-  const C = (track() || { cats: [] }).cats.filter(c => !c.up && !(goal && /^整える/.test(c.role || ''))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = itemOf(sel);
+  const C = (track() || { cats: [] }).cats.filter(c => !c.up && !(goal && (/^整える/.test(c.role || '') || c.id === 'move'))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = itemOf(sel);
   const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + esc(c.name) + '</option>';
   return (first ? '<option value="">' + first + '</option>' : '') + F.map(f => (f ? '<optgroup label="' + esc(f) + '">' : '') + C.filter(c => (c.frame || '') === f).map(opt).join('') + (f ? '</optgroup>' : '')).join('');
 }
@@ -2680,21 +2686,23 @@ const moods = o => '<div class="moods">' + chip(total(o), 'mt', '総合') + chip
 function goalHtml(G) {
   return G.map(g => '<div class="goal"><span>' + esc(g.name || catName(g.c)) + '</span><span>' + dur(g.today) + ' / ' + dur(g.target) + '</span><i style="--p:' + (g.target ? Math.min(100, Math.round(g.today / g.target * 100)) : 100) + '%"></i></div>').join('');
 }
+const WHO = [['rest', '1人'], ['mate', '複数人']];   // 休憩をだれと過ごすか（2027-01-01 本人）
 // 1日の並び。o の予定と計画を時刻の順に。寝る前まで
 function timeline(o, bed) {
   const P = shownPlan(o), E = dayEvents(o.d, o.up, bed), now = minOf(o.d, Date.now()), skip = o.skip || [];
   return E.concat(P, holes(o, bed)).sort((a, b) => a.s - b.s || (a.k === 'ev' ? -1 : 1)).map(b => {
     if (b.k === 'gap') {
       const keep = 'tl:' + o.d + 'g' + b.s;
-      return '<li class="k-gap"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">空き<small>押すと枠を追加できます</small></span></summary><div class="b"><label class="fl">作業の内容</label><select id="tcg' + b.s + '" data-tm="tcg' + b.s + '">' + catOptions(TMV['tcg' + b.s] || '', '選択してください') + '</select>' + timeBox('g' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-gapadd="' + b.s + '">枠を追加</button></div></div></details></li>';
+      return '<li class="k-gap"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">空き<small>押すと枠を追加できます</small></span></summary><div class="b"><label class="fl">内容</label><select id="tcg' + b.s + '" data-tm="tcg' + b.s + '">' + catOptions(TMV['tcg' + b.s] || '', '選択してください') + '</select>' + timeBox('g' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-gapadd="' + b.s + '">枠を追加</button></div></div></details></li>';
     }
     const off = skip.includes(b.k === 'ev' ? evKey(b) : planKey(b)), here = b.s <= now && now < b.e;
-    const name = b.k === 'pick' ? '作業を選択' : b.t || catName(b.c), sub = b.t && b.k !== 'life' && b.k !== 'move' && b.k !== 'rest' && !Array.isArray(b.key) ? catName(b.c) : '';
+    const who = b.k === 'rest' && catRow('mate').id ? WHO.find(w => w[0] === (b.c === 'mate' ? 'mate' : 'rest')) : null;
+    const name = who ? b.t || '休憩' : b.k === 'pick' ? '作業を選択' : b.t || catName(b.c), sub = b.t && b.k !== 'life' && b.k !== 'move' && b.k !== 'rest' && !Array.isArray(b.key) ? catName(b.c) : who ? who[1] : '';
     const head = '<span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
     const key = b.k === 'ev' ? 'e' + evKey(b) : planKey(b), keep = 'tl:' + o.d + key;
     const body = b.k === 'ev'
       ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>'
-      : '<label class="fl">作業の内容</label><select data-pcat="' + b.s + '">' + catOptions(b.k === 'pick' ? '' : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
+      : '<label class="fl">内容</label><select data-pcat="' + b.s + '">' + catOptions(b.k === 'pick' ? '' : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + (who ? '<label class="fl">だれと</label><div class="seg">' + WHO.map(w => '<button data-pwho="' + b.s + '|' + w[0] + '" aria-pressed="' + (who === w) + '">' + w[1] + '</button>').join('') + '</div>' : '') + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
     return '<li class="k-' + b.k + (here ? ' here' : '') + (off ? ' off' : '') + '"><details data-keep="' + esc(keep) + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + body + '</div></details></li>';
   }).join('');
 }
@@ -2719,7 +2727,7 @@ const cutSkip = (d, skip, from, to) => { const K = didItems(d, from, to).map(did
 // その日できたこと：[見出し, [[題, 補足], …]] の並び
 function didParts(o) {
   const end = Number.isInteger(o.bed) ? o.bed : minOf(o.d, Date.now()), skip = o.skip || [], out = [], T = S.today || {}, A = S.actions || {}, at = t => { const m = minOf(o.d, ts(t)); return m >= o.up && m <= end + 30; };
-  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|sleep)$/.test(b.c))).map(r => [r.t, dur(r.min)]).concat((o.add || []).map(x => [catName(x[0]), dur(x[1])]));
+  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|meal|sleep)$/.test(b.c))).map(r => [r.t, dur(r.min)]).concat((o.add || []).map(x => [catName(x[0]), dur(x[1])]));
   const todo = A.todo || {}, on = id => todo[id] && todo[id].state === 'done' && !(todo['drop:' + id] && todo['drop:' + id].state === 'done') && at(todo[id].at), L = k => (Array.isArray(T[k]) ? T[k] : []).filter(x => x && x.id);
   const F = L('now').concat(L('rest'), L('soon')).filter(x => on(x.id)).map(x => split(x.title).t.replace(/^自分で：/, ''))
     .concat(((S.replies || {}).items || []).filter(r => r && r.id && on(r.id)).map(r => '返信：' + (r.to_label || r.subject || 'メール')), offers().filter(x => on('did:' + x.id)).map(x => '応募：' + x.title),
@@ -3383,13 +3391,14 @@ function trackClick(b) {
     if (!c) POP.err = '活動を選択してください'; else POP.add.push([c, m]);
     drawPop();
   } else if (x.pdel != null) { if (editPlan(o, B => B.filter(y => y.s !== +x.pdel))) toast('枠を削除しました。「元の計画に戻す」で戻せます'); }
+  else if (x.pwho) { const w = x.pwho.split('|'); if (shownPlan(o).some(b => b.s === +w[0] && b.c !== w[1])) editPlan(o, B => B.map(b => (b.s === +w[0] ? Object.assign(b, { c: w[1] }) : b))); }
   else if (x.ptime) {
     const at = +x.ptime.slice(1), b = shownPlan(o).find(y => y.s === at), t = b && readTime(o, x.ptime);
     if (t && (t[0] !== b.s || t[1] !== b.e) && editPlan(o, B => placeBlock(B.filter(y => y.s !== at), Object.assign({}, b, { s: t[0], e: t[1] })))) toast('時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました');
   } else if (x.gapadd) {
     const c = field('tcg' + x.gapadd); if (!c) { toast('作業の内容を選択してください'); return true; }
     const t = readTime(o, 'g' + x.gapadd);
-    if (t && editPlan(o, B => placeBlock(B, { s: t[0], e: t[1], c, t: '', k: 'work' }))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました');
+    if (t && editPlan(o, B => placeBlock(B, { s: t[0], e: t[1], c, t: '', k: blockKind(c) }))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました');
   } else if (b.id === 'tkBack1') goBack(o, backs(o).length - 1);
   else if (b.id === 'tkBackAll') {
     const n = backs(o).length, go = () => { POP = null; drawPop(); goBack(current(), 0); };
@@ -3439,7 +3448,7 @@ function trackChange(t) {
     keepPop();
     if (t.id === 'tpCal') Object.assign(POP, { a: pick[0], b: pick[1], n: pick[2] || '' }); else POP.m.push([pick[2] || '', pick[1]]);
     drawPop();
-  } else if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, { c: t.value, t: '', k: 'work', q: undefined, key: undefined }) : b)));
+  } else if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, { c: t.value, t: '', k: blockKind(t.value), q: undefined, key: undefined }) : b)));
   else if (x.evcat != null && t.value) saveSettings({ rules: settings().rules.filter(r => r[0] !== x.evcat).concat([[x.evcat, t.value]]) });
 }
 
