@@ -631,8 +631,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 47;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.8.1';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 48;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.9.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2627,9 +2627,10 @@ function makeDraft(o, off) {
   if (!off) ['one', 'easy'].forEach(v => { const b = make(v); if (b && !Object.values(all).some(a => JSON.stringify(a) === JSON.stringify(b))) all[v] = b; });
   TMV = {};
   setBack(BACK && BACK.d === o.d && BACK.m.saved ? { d: o.d, m: { saved: BACK.m.saved } } : null);
-  setDraft(Object.assign({ d: o.d, off: !!off, b: all.std }, off ? {} : { v: 'std', all }));
+  setDraft(Object.assign({ d: o.d, off: !!off, b: all.std }, old ? { re: true } : {}, off ? {} : { v: 'std', all }));
 }
-const draftOf = o => (DRAFT && DRAFT.d === o.d ? DRAFT : null);
+// re は、決めた計画がある日に「計画を作り直す」で作った案。印の無い案が決めた計画の上に残っていたら、決めた計画の方を出す
+const draftOf = o => (DRAFT && DRAFT.d === o.d && (DRAFT.re || !rawOf(o.d)) ? DRAFT : null);
 const rawPlan = o => { const d = draftOf(o); return d ? d.b.map(toMeal) : rawOf(o.d) || []; };
 const shownPlan = o => rawPlan(o).filter(noBed);
 function editPlan(o, f) {
@@ -2912,11 +2913,11 @@ function drawDay() {
     html('trk', weekHtml(o) + '<div class="item"><div class="ttl">' + (d ? '今日の計画の案' : md(o.d) + 'の計画') + '</div>' +
       '<div class="why">' + hm(o.up) + ' 起床' + (o.sleep ? '・睡眠 ' + dur(o.sleep) : '') + '・' + hm(bed) + ' 就寝の目安' + (o.off ? '・休養日' : !d && kindText(planKind(o.d)) ? '・計画は' + kindText(planKind(o.d)) : '') + '</div>' +
       (d ? plan3Html(d) + (picks ? '<div class="why">「作業を選択」の枠を押すと、内容を選べます。未選択の枠は空白として集計します。</div>' : '') + backHtml(o) + '<ul class="tl">' + timeline(o, bed) + '</ul>' +
-          '<div class="row"><button class="main" id="tkPlanOk">この計画で進める</button><button id="tkOff">' + (d.off ? '休養日を取り消す' : '休養日にする') + '</button></div><div class="row"><button id="tkBed">就寝</button></div>'
+          '<div class="row"><button class="main" id="tkPlanOk">この計画で進める</button><button id="tkOff">' + (d.off ? '休養日を取り消す' : '休養日にする') + '</button></div><div class="row">' + (d.re && !o.off ? '<button id="tkPlanNo">決めた計画に戻る</button>' : '') + '<button id="tkBed">就寝</button></div>'
         : line('現在', here) + line('次', next) + goalHtml(dayGoals(G)) + (P && G.length ? '<div class="why">計画どおりに進んだ場合の見込みです。就寝時に選んだもので確定します。</div>' : '') +
           (weekLine(G) ? '<div class="wk">' + esc(weekLine(G)) + '</div>' : '') +
-          (P ? '<details data-keep="tk:day"' + (KEEP.has('tk:day') ? ' open' : '') + '><summary>1日の予定</summary>' + backHtml(o) + '<ul class="tl">' + timeline(o, bed) + '</ul></details>' : '') +
-          '<div class="row"><button class="main" id="tkBed">就寝</button><button id="tkPlan">' + (P ? '計画を作り直す' : '計画を提案') + '</button></div>') + wait + '</div>' + tripLine());
+          (P ? '<details data-keep="tk:day"' + (KEEP.has('tk:day') ? ' open' : '') + '><summary>1日の予定</summary><div class="why">枠を押すと、内容と時刻を変更できます。変更はそのまま保存されます。</div>' + backHtml(o) + '<ul class="tl">' + timeline(o, bed) + '</ul></details>' : '') +
+          '<div class="row"><button class="main" id="tkBed">就寝</button>' + (P ? '<button id="tkEdit">計画を修正</button></div><div class="row"><button class="small" id="tkPlan">' + '計画を作り直す' + '</button></div>' : '<button id="tkPlan">計画を提案</button></div>')) + wait + '</div>' + tripLine());
   }
 }
 
@@ -3405,6 +3406,8 @@ function trackClick(b) {
     if (o.d === jstToday()) { POP = null; drawPop(); toast('今日の記録はすでに始まっているため、仮眠として記録します'); wakeNap(o); }
     else { if (o.nap && !saveDay(o, closeDay(o, o.bed, {}))) return true; POP = { kind: 'up', state: [null, null, null], ask: '', at: hm2(minOf(jstToday(), Date.now())), late: '' }; drawPop(); }
   } else if (b.id === 'tkUndo') { if (saveDay(o, { bed: null, sum: null, nap: null, un: o.bed })) toast('就寝を取り消しました。記録を続けます'); }
+  else if (b.id === 'tkPlanNo') { setDraft(null); TMV = {}; drawTrack(); toast('決めた計画に戻しました'); nextPop(); }
+  else if (b.id === 'tkEdit') { KEEP.add('tk:day'); drawTrack(); const e = document.querySelector('[data-keep="tk:day"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   else if (b.id === 'tkPlan') { makeDraft(o, o.off); drawTrack(); }
   else if (b.id === 'tkOff') {
     const off = !(draftOf(o) || o).off, go = () => { POP = null; drawPop(); if (saveDay(current(), { off })) { makeDraft(current(), off); drawTrack(); } };
@@ -3412,7 +3415,7 @@ function trackClick(b) {
   }
   else if (x.plan3) { const d = draftOf(o); if (d && d.all && d.all[x.plan3] && x.plan3 !== d.v) { const was = bedTarget(o); setDraft(Object.assign({}, d, { v: x.plan3, b: d.all[x.plan3], all: Object.assign({}, d.all, { [d.v]: d.b }) })); const now = bedTarget(o); if (now !== was) setDraft(Object.assign({}, DRAFT, { b: moveBed(o, shownPlan(o), now, was) })); drawTrack(); } }
   else if (b.id === 'tkPlanOk') {
-    const d = draftOf(o), L = backs(o);
+    const d = draftOf(o), prev = rawOf(o.d), L = prev ? ((BACK && BACK.d === o.d && BACK.m.saved) || []).slice(0, BACK_MAX - 1).concat([prev]) : backs(o);   // 作り直したときは、前の計画に戻せるようにする
     setDraft(null);
     if (savePlan(o, d.b, d.v)) { setBack(L.length ? { d: o.d, m: { saved: L } } : null); toast('今日の計画を保存しました'); } else setDraft(d);
     drawTrack(); nextPop();
