@@ -28,7 +28,7 @@
 <style>
   /* 見た目は「2 レイヤーごとに色」（2026-12-30 本人が選んだ見本のとおり。第16〜18版で変えたが、2026-12-31 に本人の希望で戻した）。上の帯は濃い色、地は同じ色の淡いもの、中身は白いカード、文字は丸い字。明るい・暗いは html の data-look */
   :root, [data-tab="today"] { --hue: #1d4ed8; --band: #1d4ed8; --tint: #e8eefc; }
-  [data-tab="reply"] { --hue: #0f766e; --band: #0f766e; --tint: #e2f3f0; }
+  [data-tab="todo"], [data-tab="reply"] { --hue: #0f766e; --band: #0f766e; --tint: #e2f3f0; }
   [data-tab="offer"], [data-tab="apply"] { --hue: #0b6796; --band: #0b6796; --tint: #e1f0f8; }
   [data-tab="cal"], [data-tab="plan"] { --hue: #6d28d9; --band: #6d28d9; --tint: #f0e9fd; }
   [data-tab="exp"], [data-tab="res"], [data-tab="wait"] { --hue: #a8480a; --band: #a8480a; --tint: #fdeee2; }
@@ -37,7 +37,7 @@
   :root { --tot: #1e3a6e; --sta: #1d4ed8; --evt: #0f766e; --deep: #fff; }   /* 記録の色：総合、状態、出来事。濃いほど良い */
   :root { --card: #fff; --ink: #1b1d22; --sub: #565b64; --line: #e2e6ec; --edge: #8a9099; --ng: #b42318; --ok: #1b6b3a; --fill: #f4f6f9; }
   [data-look="dark"], [data-look="dark"] [data-tab="today"] { --hue: #9db8ff; --band: #1e3f9e; --tint: #11151f; }
-  [data-look="dark"] [data-tab="reply"] { --hue: #7ed3c6; --band: #0c5a54; --tint: #0f1817; }
+  [data-look="dark"] [data-tab="todo"], [data-look="dark"] [data-tab="reply"] { --hue: #7ed3c6; --band: #0c5a54; --tint: #0f1817; }
   [data-look="dark"] [data-tab="offer"], [data-look="dark"] [data-tab="apply"] { --hue: #86c9ec; --band: #0a5176; --tint: #0e171d; }
   [data-look="dark"] [data-tab="cal"], [data-look="dark"] [data-tab="plan"] { --hue: #c5a9fb; --band: #5421a8; --tint: #161220; }
   [data-look="dark"] [data-tab="exp"], [data-look="dark"] [data-tab="res"], [data-look="dark"] [data-tab="wait"] { --hue: #f0ab78; --band: #86390a; --tint: #1b1410; }
@@ -273,6 +273,7 @@
   .bal { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .bal span { flex: 1; min-width: 0; font-size: 15px; }
   .bal input { width: 150px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
+  .bal.wk1 small { display: block; font-size: 13px; color: var(--sub); } .bal.wk1 input { width: 84px; } .bal.wk1 em { font-style: normal; font-size: 14px; color: var(--sub); }
   .bal input.nm { width: auto; flex: 1; min-width: 0; text-align: left; }
   #balNew { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
   /* 時間と調子 */
@@ -335,8 +336,13 @@
   .dots span { flex: 1; font-size: 15px; }
   .dots button { width: 42px; min-height: 42px; padding: 0; border-radius: 50%; background: var(--fill); color: var(--ink); }
   .dots button[aria-pressed="true"] { background: var(--band); color: #fff; }
+  .tdadd { display: flex; gap: 8px; } .tdadd input { flex: 1; min-width: 0; margin: 0; } .tdadd button { flex: 0 0 auto; }
+  .prs { display: flex; gap: 6px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--sub); } .prs button { flex: 1; min-height: 40px; padding: 0; border-radius: 10px; background: var(--fill); color: var(--ink); } .prs button[aria-pressed="true"] { background: var(--band); color: #fff; }
+  .seg.wrap { flex-wrap: wrap; padding: 0; margin-top: 8px; gap: 8px; background: none; } .seg.wrap button { flex: 0 1 auto; padding: 6px 14px; border-radius: 22px; background: var(--fill); } .seg.wrap button[aria-pressed="true"] { background: var(--band); }
+  .lst { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; } .lst > span { flex: 0 0 100%; font-size: 15px; } .lst select { flex: 1; min-width: 0; min-height: 44px; margin: 0; }
+  input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1; }
   ul.tick { list-style: none; padding: 0; margin: 6px 0 0; }
-  ul.tick li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); } ul.tick .pc { flex: 0 0 auto; font-size: 14px; color: var(--sub); } ul.tick .pc input { width: 52px; min-height: 40px; margin-right: 4px; padding: 4px 6px; text-align: right; font-size: 16px; }
+  ul.tick li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); } ul.tick li { flex-wrap: wrap; } ul.tick .pcb { flex: 0 0 100%; display: flex; gap: 6px; align-items: center; padding: 0 0 8px; } ul.tick .pcb select { flex: 1; min-width: 0; min-height: 44px; margin: 0; } ul.tick li > button { flex: 1 1 60%; } .pc { flex: 0 0 auto; font-size: 14px; color: var(--sub); } .pc input { width: 64px; min-height: 44px; margin-top: 0; margin-right: 4px; padding: 4px 6px; text-align: right; font-size: 16px; }
   ul.tick button { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; background: none; color: var(--ink); padding: 6px 0; border-radius: 0; font-weight: 400; }
   ul.tick span:first-child { flex: 0 0 44px; color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
   ul.tick span:nth-child(2) { flex: 1; min-width: 0; }
@@ -350,9 +356,15 @@
   .pop.wipe blockquote { margin: 14px 0 22px; font-size: 24px; line-height: 1.7; font-weight: 700; } .pop.wipe .why, .pop.wipe small { color: #fff; } .pop.wipe small { display: block; font-size: 14px; margin-top: 2px; }
   .pop.wipe .row { margin-top: 32px; } .pop.wipe .main { background: #fff; color: #1b1d22; }
   @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-  @media (prefers-reduced-motion: reduce) { .pop.wipe { animation: none; } }
+  .pop.night { background: #0d1838; display: flex; align-items: center; --ink: #fff; --sub: #b9c3de; --line: #2a3658; --hue: #9db8ff; } .pop.night .card { width: 100%; background: transparent; color: #fff; line-height: 1.8; } .pop.night .ttl { font-size: 22px; line-height: 1.6; } .pop.night .main { background: #fff; color: #0d1838; width: 100%; } .pop.night .kind { color: #fff; }
+  .nb { display: flex; height: 40px; margin-top: 24px; border-radius: 10px; overflow: hidden; background: #1c294d; animation: nb 2s cubic-bezier(.3, 0, .2, 1); } .nax { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; color: var(--sub); }
+  .nkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 18px; font-size: 14px; } .nkey i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; }
+  @keyframes nb { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: reduce) { .pop.wipe, .nb { animation: none; } }
   .addrow { display: flex; gap: 8px; margin-top: 8px; } #tpCal, #mCal { margin-top: 10px; }
   .addrow select { flex: 1; min-width: 0; } .addrow input { flex: 1; min-width: 0; }
+  .row.stack { flex-direction: column; } .row.stack button { width: 100%; }
+  .added small { color: var(--sub); }
   .added { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 15px; }
   #tkCard .ttl { font-size: 18px; font-weight: 700; }
   .plan3b { display: grid; gap: 8px; margin: 8px 0 12px; } .plan3b button { display: block; text-align: left; padding: 10px 14px; font-weight: 400; } .plan3b b { display: flex; justify-content: space-between; } .plan3b b span { font-weight: 500; } .plan3b small { display: block; color: var(--sub); margin-top: 2px; }
@@ -400,7 +412,7 @@
   <div id="verBar" class="note" hidden></div>
   <div id="note"></div>
 
-  <!-- 札は6つ（今日・返事・募集・カレンダー・実績・記録）。2つの画面を持つ札は、ここで切り替える -->
+  <!-- 札は6つ（今日・TODO・募集・カレンダー・実績・記録）。2つの画面を持つ札は、ここで切り替える -->
   <div class="seg" id="segs" hidden></div>
   <div id="L-today">
     <!-- 時間と調子（起きた、今日の計画、寝る） -->
@@ -408,15 +420,33 @@
     <div id="trk" hidden></div>
     <h2>優先する用件<span id="nowN"></span></h2>
     <ul class="rows" id="now"><li class="empty">読み込み中です</li></ul>
+    <div class="row" id="tdAll" hidden><button class="small" data-tab="todo" id="tdAllB">用件をすべて見る</button></div>
     <h2>このあとの予定</h2>
     <ul class="rows" id="events"></ul>
-    <details id="restBox" class="fold" hidden>
-      <summary id="restSum">その他の用件</summary>
-      <ul class="rows" id="rest"></ul>
-    </details>
+  </div>
+
+  <div id="L-todo" hidden>
+    <h2 id="tdHead">用件を追加</h2>
+    <div class="item" id="tdForm">
+      <div class="tdadd"><input id="tdT" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="用件を入力" aria-label="用件"><button class="main" id="tdAdd">追加</button></div>
+      <details id="tdMore"><summary>期限・所要時間・優先度（任意）</summary>
+        <label class="fl" for="tdD">期限</label><input id="tdD" type="date">
+        <label class="fl" for="tdS">開始日（この日まで表示しません）</label><input id="tdS" type="date">
+        <label class="fl" for="tdM">所要時間（入力すると、毎日の計画に入ります）</label><select id="tdM"><option value="">未定</option><option value="15">15分</option><option value="30">30分</option><option value="45">45分</option><option value="60">1時間</option><option value="90">1時間30分</option><option value="120">2時間</option><option value="180">3時間</option><option value="240">4時間</option></select>
+        <label class="fl" for="tdP">優先度</label><select id="tdP"><option value="">自動</option><option value="h">高</option><option value="m">中</option><option value="l">低</option></select>
+        <div class="row"><button id="tdSplit">手順に分ける</button></div>
+      </details>
+      <div class="row" id="tdEd" hidden><button id="tdNo">変更を取り消す</button></div>
+    </div>
+    <h2>用件の一覧<span id="tdN"></span></h2>
+    <div id="tdList"></div>
     <details id="soonBox" class="fold" hidden>
       <summary id="soonSum">開始日待ちの用件</summary>
       <ul class="rows" id="soon"></ul>
+    </details>
+    <details id="tdOff" class="fold" hidden>
+      <summary id="tdOffSum">対応済みの用件</summary>
+      <ul class="rows" id="tdDone"></ul>
     </details>
   </div>
 
@@ -616,6 +646,7 @@
       </details>
       <div class="err" id="balMsg" hidden></div>
       <div class="row"><button class="main" id="balSave">保存</button><button id="balLater">後で入力</button></div>
+      <div class="row"><button class="small" id="balRest">残りは前回と同じにして保存</button></div>
     </div>
   </div>
   <!-- 起きた・寝る の小窓 -->
@@ -634,13 +665,13 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 50;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.11.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 51;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.12.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
 // 札の絵
-const TABS = [['today', '今日', '用件と予定', [['today', '']]], ['reply', '返信', '返信が必要なメール', [['reply', '']]],
+const TABS = [['today', '今日', '用件と予定', [['today', '']]], ['todo', 'TODO', '用件とメールの返信', [['todo', '用件'], ['reply', '返信']]],
   ['offer', '募集', '提案と応募', [['offer', 'おすすめ'], ['apply', '応募・懸賞']]], ['cal', 'カレンダー', '締切と予定', [['cal', '募集の締切'], ['plan', '予定']]],
   ['exp', '実績', '活動と応募結果', [['exp', '活動'], ['res', '応募結果'], ['wait', '回答待ち']]], ['log', '記録', '時間・進捗・資産', [['log', '時間と体調'], ['prog', '進捗・資産']]]];
 // 設定の画面（右上のボタンで開く。下の札には並べない）。1つめが一覧
@@ -1005,8 +1036,9 @@ function todoRow(x, right) {
     '<div class="row">' + link(x.link, '関連するメール・ページを開く', 'align-self:center') +
     (st ? '' : '<button class="small" data-todo="' + esc(x.id) + '" data-st="later">明日以降に延期</button>') +
     (st === 'later' ? '<button class="small" data-todo="' + esc(x.id) + '" data-st="undo">今日に戻す</button>' : '') +
-    (!st && x.minutes && track() ? '<button class="small" data-imp="' + esc(x.id) + '">' + (isImp(x) ? '重要を解除' : '重要にする') + '</button>' : '') + dropBtn(x.id) + '</div>';
-  return rowHtml({ id: x.id, title: x.title, sub: gone(x.id) ? '対応不要にしました' : st === 'later' ? '明日以降に延期しました' : [x.next, mins(x)].filter(Boolean).join('・'), due: x.deadline, right, src: srcTag(x), body, check: true, off: st === 'done' });
+    (x.mine ? '<button class="small" data-tded="' + esc(x.id) + '">内容を変更</button>' : '') + dropBtn(x.id) + '</div>' +
+    (!st && (x.mine || track()) ? '<div class="prs"><span>優先度</span>' + PR.map(y => '<button data-pr="' + y[0] + '" data-pid="' + esc(x.id) + '" aria-pressed="' + (prOf(x) === y[0]) + '">' + y[1] + '</button>').join('') + '</div>' : '');
+  return rowHtml({ id: x.id, title: x.title, sub: gone(x.id) ? '対応不要にしました' : st === 'later' ? '明日以降に延期しました' : [prOf(x) === 'h' ? '優先度 高' : '', x.next, mins(x)].filter(Boolean).join('・'), due: x.deadline, right, src: srcTag(x), body, check: true, off: st === 'done' });
 }
 // 会話から拾ったこと（scripts/loops.py の page）
 function loopRow(x, extra, check) {
@@ -1467,7 +1499,7 @@ function repLeft() {
   toast('選んだ結果をまだ保存していません。「この結果で保存」を押してください');
   return true;
 }
-function closeMorning(go) { if (MORN && MORN.ask.includes(REP.id) && repLeft()) return; MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); drawHist(); if (go) showTab(go === 'due' ? 'today' : go); balMaybe(); }
+function closeMorning(go) { if (MORN && MORN.ask.includes(REP.id) && repLeft()) return; MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); drawHist(); if (go) showTab(go === 'due' ? 'today' : go); nextPop(); }
 
 // 長くなる欄は、最初の n 件だけ出して残りを畳む。開いた・閉じたは描き直しても変えない
 function some(key, rows, n, cls) {
@@ -1478,13 +1510,16 @@ function some(key, rows, n, cls) {
 const empty = t => '<li class="empty">' + t + '</li>';
 const nKen = n => (n ? n + '件' : '');
 
+let TDK = { day: '', ids: [] };   // TODOの一覧に出している件
 let NOW3 = { day: '', ids: [] };   // 「今日」に出している3件
 function showTab(t) {
   if (!VIEWS.includes(t)) return;
   const back = t === 'today' && TAB !== 'today' && S && NOW3.ids.some(id => todoState(id));
-  TAB = t;
+  const was = TAB; TAB = t;
   if (S && EX.open) { EX.open = ''; drawExps(); }
-  if (back) { NOW3 = { day: '', ids: [] }; render(); }
+  const swap = t === 'todo' && was !== 'todo' && S && TDK.ids.some(id => todoState(id)); if (swap) TDK = { day: '', ids: [] };
+  if (back) NOW3 = { day: '', ids: [] };
+  if (back || swap) render();
   const s = setOf(t), hue = s ? 'set' : t;
   $('main').dataset.tab = hue;
   if (document.body) document.body.dataset.tab = hue;
@@ -1657,13 +1692,8 @@ function render() {
   // 今日：いま（3つまで。済んだら次が出る）
   const L = T.loops && typeof T.loops === 'object' ? T.loops : {};
   const list = k => (Array.isArray(L[k]) ? L[k] : []).filter(x => x && x.id);
-  const seen = {}, all = [];
-  // 会話から拾ったこと（回答待ちも）は、期日が3日以内なら今日に出す
-  (T.now || []).concat(list('waiting').concat(list('found')).filter(x => near(x.due)).map(x => ({ id: x.id, title: x.title, next: x.next, deadline: x.due, url: x.url, source: x.source, why: x.source ? '「' + x.source + '」の会話から' : '' })), T.rest || [])
-    .forEach(x => { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; all.push(x); } });
-  // 期日が今日までのものを先に。ほかは届いた順のまま
-  const urgent = x => { const m = String(x.deadline || '').match(/^\d{4}-\d{2}-\d{2}/); return m && m[0] <= jstToday() ? 0 : 1; };
-  all.sort((a, b) => urgent(a) - urgent(b));
+  // TODOの一覧の上から3件を「今日」に出す。順番は todoSort
+  const all = todoSort(todoAll()), seen = {}; all.forEach(x => { seen[x.id] = 1; });
   const open = all.filter(x => !todoState(x.id));
   // 押した件は、その場に線を引いて残す（すぐ詰めると、次の件が指の下に来て間違えて押す）。3件とも片付くか、札を移ると、次の3件に替わる
   const day = (T.generated_at || '') + jstToday(), kept = NOW3.day === day ? NOW3.ids.map(id => all.find(x => x.id === id)).filter(Boolean) : [];
@@ -1671,12 +1701,15 @@ function render() {
   NOW3 = { day, ids: top.map(x => x.id) };
   html('now', top.length ? top.map(x => todoRow(x)).join('') : empty('現在、対応が必要な用件はありません。'));
   COUNT.today = left.length; $('nowN').textContent = nKen(left.length);
-  const rest = all.filter(x => top.indexOf(x) < 0);
-  $('restBox').hidden = !rest.length;
-  $('restSum').textContent = 'その他の用件 ' + rest.length + '件';
-  html('rest', rest.map(x => todoRow(x)).join(''));
+  $('tdAll').hidden = open.length <= left.length; $('tdAllB').textContent = '用件をすべて見る（' + open.length + '件）';
+  // TODO：優先度ごとの一覧。押した件は、札を移るまでその場に線を引いて残す
+  const dk = jstToday(), stay = x => !todoState(x.id) || (TDK.day === dk && TDK.ids.includes(x.id)), TL = all.filter(stay), late = x => dueOf(x) && dueOf(x) <= dk;
+  TDK = { day: dk, ids: TL.map(x => x.id) };
+  html('tdList', TL.length ? [['期限が今日までの用件', TL.filter(late)]].concat(PR.map(p => ['優先度 ' + p[1], TL.filter(x => !late(x) && prOf(x) === p[0])])).filter(g => g[1].length).map(g => '<h3>' + g[0] + '<span class="why"> ' + nKen(g[1].length) + '</span></h3><ul class="rows">' + g[1].map(x => todoRow(x)).join('') + '</ul>').join('') : '<div class="empty">現在、対応が必要な用件はありません。</div>');
+  $('tdN').textContent = nKen(open.length); COUNT.todo = open.filter(late).length;
+  const OFF = all.filter(x => !TL.includes(x)); $('tdOff').hidden = !OFF.length; $('tdOffSum').textContent = '対応済み・延期した用件 ' + OFF.length + '件'; html('tdDone', OFF.map(x => todoRow(x)).join(''));
   // まだ始められないもの（課題が公開される日など、start が先のもの）。その日の朝に「今日」へ移る
-  const SN = (T.soon || []).filter(x => x && x.id && !seen[x.id]);
+  const SN = (T.soon || []).concat(myTodos().filter(x => x.start > dk && !todoState(x.id))).filter(x => x && x.id && !seen[x.id]);
   $('soonBox').hidden = !SN.length; $('soonSum').textContent = '開始日待ちの用件 ' + SN.length + '件';
   html('soon', SN.map(x => todoRow(x, short(x.start) + 'から')).join(''));
 
@@ -1897,7 +1930,7 @@ function render() {
         : MO.error ? '' : '<div class="empty">まだ記録がありません</div>'));
     const ym = balMonth(), said = ym && balNote(ym);
     html('moneyAsk', !ym || !balAccounts().length ? ''
-      : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高を保存しました（翌朝、集計に反映します）</span>' : '') +
+      : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高を保存しました（翌朝、集計に反映します）' + (balLeft(ym).length ? '。残り' + balLeft(ym).length + '口座は、明日もう一度お聞きします' : '') + '</span>' : '') +
         '<button class="small" id="balOpen">' + (said || balAnswered(ym) ? '再入力する' : balName(ym) + 'の残高を入力する') + '</button></div>');
   }
   html('gsAcct', '<div class="item"><ul class="plain">' + balAccounts().map(a => '<li><span>' + esc(a.name || a.id) + '</span></li>').join('') + '</ul></div>' +
@@ -2031,7 +2064,7 @@ function otherWindow(e) {
 const canon = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, y) => { o[y] = v[y]; return o; }, {}) : v));
 const eq = (a, b) => canon(a) === canon(b);
 const parse = t => { try { const x = JSON.parse(t); return x && typeof x === 'object' ? x : null; } catch (e) { return null; } };
-const ROWKEY = { rules: r => r[0], g: r => r.c, p: r => r.f, t: r => r.a };   // 並びのうち、1行ずつ重ねるもの
+const ROWKEY = { rules: r => r[0], g: r => r.c, p: r => r.f, t: r => r.a, r: r => r[0] };   // 並びのうち、1行ずつ重ねるもの
 const plainObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function merge3(b, s, o, mine, top) {
   const out = {};
@@ -2051,7 +2084,7 @@ function merge3(b, s, o, mine, top) {
   return out;
 }
 // 目標、週の設定、旅行などの期間、計画の設定の表（today の track）を、記録と同じ形にする
-const TABLE = { 'track:settings': t => { const x = Object.assign({}, t.settings); delete x.id; delete x.at; return x; }, 'track:goals': t => ({ g: t.goals.g }), 'track:periods': t => ({ p: t.periods.p }), 'track:trips': t => ({ t: t.trips.t }) };
+const TABLE = { 'track:settings': t => { const x = Object.assign({}, t.settings); delete x.id; delete x.at; return x; }, 'track:goals': t => ({ g: t.goals.g }), 'track:periods': t => ({ p: t.periods.p }), 'track:trips': t => ({ t: t.trips.t }), 'track:clash': t => ({ r: (t.clash || {}).r || [] }) };
 let SENDQ = null, SENDING = '';   // いま送っているもの。返事が来るまで重ねない（古い中身が先に届くことがある）
 const napAt = (x, m) => (x.naps || []).some(n => n[0] === m);
 // a は窓口の記録、T は同じ時に届いた today の track
@@ -2072,11 +2105,11 @@ function rebase(a, T) {
     const mine = !q.soft && !(ts(at) >= ts(q.at)), m = merge3(b, s, o, mine, true);
     if (day && q.soft && Number.isInteger(s.bed) && !s.est) { delete m.est; ['skip', 'part', 'ck'].forEach(y => { if (s[y] == null) delete m[y]; else m[y] = s[y]; }); }
     if (day && s.est && Number.isInteger(o.bed) && !o.est) {
-      ['bed', 'nap', 'sum', 'skip', 'ck'].forEach(y => { if (o[y] == null) delete m[y]; else m[y] = o[y]; }); delete m.est;
+      ['bed', 'nap', 'sum', 'skip', 'part', 'add', 'ck'].forEach(y => { if (o[y] == null) delete m[y]; else m[y] = o[y]; }); delete m.est;
       const nx = Object.keys(N).filter(y => /^day:/.test(y) && y > k).sort()[0], y = nx && !QUEUE[nx] && parse(N[nx].text), len = y ? y.up + minOf(k.slice(4), day0(nx.slice(4))) - o.bed : 0;
       if (y && !o.nap && len > 0 && len <= 960) QUEUE[nx] = { text: JSON.stringify(Object.assign({}, y, { sleep: len })), at: q.at, base: y };
     }
-    if (day && s.bed !== o.bed) { const z = m.bed === o.bed ? o : s; ['nap', 'sum', 'skip', 'ck'].forEach(y => { if (z[y] == null) delete m[y]; else m[y] = z[y]; }); }
+    if (day && s.bed !== o.bed) { const z = m.bed === o.bed ? o : s; ['nap', 'sum', 'skip', 'part', 'add', 'ck'].forEach(y => { if (z[y] == null) delete m[y]; else m[y] = z[y]; }); }
     if (day && q.first && Number.isInteger(s.up)) ['up', 'sleep', 'state'].forEach(y => { if (s[y] != null) m[y] = s[y]; });
     while (k === 'track:settings' && (m.rules || []).length && JSON.stringify(m).length > NOTE_MAX) m.rules = m.rules.slice(1);
     if (q.soft && Number.isInteger(m.bed) && m.bed !== o.bed) beds[k.slice(4)] = m.bed;
@@ -2106,7 +2139,7 @@ function recount() {
 // base：直す前に見ていた中身。more：soft と prev
 function putNote(key, obj, base, more) {
   const text = JSON.stringify(obj), q = QUEUE[key];
-  if (text.length > NOTE_MAX) { toast('文字数の上限を超えているため、保存できません。' + (/^day:/.test(key) ? '予定外の活動の数を減らしてください' : /^plan:/.test(key) ? '計画の枠を減らしてください' : /periods|trips/.test(key) ? '先の週の設定や、登録した期間の数を減らしてください' : '目標や中間目標の文を短くしてください')); return false; }
+  if (text.length > NOTE_MAX) { toast('文字数の上限を超えているため、保存できません。' + (/^day:/.test(key) ? '予定外の活動の数を減らしてください' : /^plan:/.test(key) ? '計画の枠を減らしてください' : /periods|trips/.test(key) ? '先の週の設定や、登録した期間の数を減らしてください' : /clash/.test(key) ? '予定の重なりへの回答が多すぎます。Claudeにお伝えください' : /settings/.test(key) ? '優先度を付けた用件が多すぎます。済んだ用件を完了にしてください' : '目標や中間目標の文を短くしてください')); return false; }
   QUEUE[key] = Object.assign({ text, at: new Date(Date.now()).toISOString(), base: q && q.base ? q.base : base || {} }, q ? { tried: (q.tried || []).concat(q.sent ? q.text : []), prev: q.prev, first: q.first, fix: q.fix } : {}, more);
   keepQueue();
   S.actions = overlay(S.actions);
@@ -2182,7 +2215,7 @@ function allDays() {
   ((track() || {}).days || []).forEach(x => { if (x && x.d) out[x.d] = x; });
   Object.keys((S && S.actions && S.actions.notes) || {}).forEach(k => {
     const m = k.match(/^day:(\d{4}-\d{2}-\d{2})$/), x = m && readNote(k);
-    if (x && Number.isInteger(x.up)) out[m[1]] = Object.assign({ d: m[1] }, out[m[1]] ? { plan: out[m[1]].plan, cal: out[m[1]].cal, plan_kind: out[m[1]].plan_kind } : {}, x);
+    if (x && Number.isInteger(x.up)) out[m[1]] = Object.assign({ d: m[1] }, out[m[1]] ? { plan: out[m[1]].plan, cal: out[m[1]].cal, plan_kind: out[m[1]].plan_kind, plan0: out[m[1]].plan0 } : {}, x);
   });
   // 使い始める日（2027-01-01）より前の記録は出さない（2026-12-31 本人「全部1月から開始でいい」）
   const start = (track() || {}).start || '';
@@ -2206,14 +2239,17 @@ const forgot = o => isOpen(o) && minOf(o.d, Date.now()) > bedTarget(o) + 180;
 const wordsOf = c => (c.words || []).concat(...(c.subs || []).map(x => x.w || []));
 const catRow = c => (track() || { cats: [] }).cats.find(x => x.id === c) || {};
 const itemOf = c => catRow(c).up || c;
+// 目標に数える先。大学の「課題」「試験勉強」などは「大学」の時間に数える。授業（pick が無い）は数えない
+const famOf = c => (catRow(c).pick ? catRow(c).up : c);
+const catMin = (M, c) => Object.keys(M || {}).reduce((n, k) => n + (famOf(k) === c ? M[k] : 0), 0);
 // 分類の決まらない用件の入れ先。事務の項目があればそこ、無ければ生活
 // 食事の項目。分ける前の一覧（2027-01-01 まで）には無いので、そのときは生活に入れる
 const mealCat = () => catRow('meal').id || 'life';
 // 分ける前に作った計画と案の食事も「食事」に読み替える
 const toMeal = b => (b.c === 'life' && /^(昼食|夕食)/.test(b.t || '') ? Object.assign({}, b, { c: mealCat() }) : b);
 // 生活の項目を選んだ枠は、作業ではなく、生活・移動・休憩の枠にする
-const LIFE_K = { sleep: 'life', meal: 'life', life: 'life', move: 'move', rest: 'rest', mate: 'rest' }, blockKind = c => (catRow(c).frame && LIFE_K[c]) || 'work';
-const miscCat = () => catRow('tool').id || 'life';
+const LIFE_K = { sleep: 'life', meal: 'life', life: 'life', move: 'move', rest: 'rest', mate: 'rest', chore: 'life', sport: 'life' }, blockKind = c => (catRow(c).frame && LIFE_K[c]) || 'work';
+const miscCat = () => catRow('office').id || catRow('tool').id || 'life';
 function subName(c, title) {
   const x = catRow(c), t = String(title || ''), l = t.toLowerCase(), g = (x.subs || []).find(y => (y.w || []).some(w => l.includes(String(w).toLowerCase())));
   return x.up ? x.name : g ? g.n : t.replace(/【[^】]*】|（仮）|株式会社/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) || x.name || '';
@@ -2221,8 +2257,11 @@ function subName(c, title) {
 // {項目: {内訳の名前: 分}} に足す。予定の並び [{c, t, m 分}] から
 const addSubs = (M, L) => { L.forEach(e => { const k = itemOf(e.c), n = subName(e.c, e.t), r = M[k] = M[k] || {}; r[n] = (r[n] || 0) + e.m; }); return M; };
 const subText = r => Object.keys(r || {}).sort((a, b) => r[b] - r[a]).map(n => esc(n) + ' ' + dur(r[n])).join('、');
+// 題に入った人の名前を伏せる（scripts/track.py の NAMES と同じ）。記録の印や分類の直しに、名前を残さない
+const NAME_RE = /([お御])?[一-龥々ァ-ヶーA-Za-z]{1,8}(?=さん|様|くん|君|ちゃん|先生)/g;
+const hideName = t => String(t || '').replace(NAME_RE, (m, a) => (a ? m : '（名前）'));
 function classify(title, cal) {
-  const R = settings().rules.find(r => r[0] === title);
+  const R = settings().rules.find(r => r[0] === title || r[0] === hideName(title));
   if (R) return R[1];
   const C = (track() || { cats: [] }).cats, t = String(title || '').toLowerCase();
   const w = C.find(c => wordsOf(c).some(x => t.includes(String(x).toLowerCase())));
@@ -2230,7 +2269,7 @@ function classify(title, cal) {
   const k = C.find(c => (c.cals || []).includes(cal));
   return k ? k.id : '';
 }
-const evKey = e => e.s + '|' + e.t.slice(0, 12);
+const evKey = e => e.s + '|' + hideName(e.t).slice(0, 12);
 // その日の予定（時刻のあるもの）。日付をまたぐ1日なので、起きてから寝る（目安）までに重なるものを取る
 // 窓口と today の予定は昨日の分から。それより前の日は、この端末で前に見た分を使う（2日続けて「寝る」を押し忘れたとき）
 const K_EVENTS = 'today.events';
@@ -2250,7 +2289,44 @@ function pastEvents(d) {
   const C = tableDay(d).cal, L = Array.isArray(C) ? C : calRows().filter(e => e.d === d && !e.u).map(e => { const m = String(e.h || '').split('–').map(toMin); return [m[0], m[1] <= m[0] ? m[1] + 1440 : m[1], e.c, e.t]; });
   return L.filter(e => e[0] >= 0 && e[1] > e[0]).map(e => Object.assign({ s: e[0], e: e[1], t: String(e[3] || ''), c: classify(e[3], e[2]), k: 'ev' }, isSet(e[2], e[3])));
 }
-function dayEvents(d, from, to) {
+// 予定の重なりへの答え。印は、日付|始まり|終わり|題の短い記号（その予定に出ない）、+ でつないだ2つ（両方とも残す）、始まりの日~終わりの日|分類（その間の、その分類に出ない）
+// 題そのものは入れない。時刻か題の変わった予定は、もう一度聞く（scripts/track.py の _clash）。古い答えは記録から外し、表の分を足して読む
+const CL_KEEP = 14, clEnd = k => (k.match(/~(.{10})/) || [0, k.slice(0, 10)])[1];
+const clashList = () => { const T = ((track() || {}).clash || {}).r || [], N = (newer('track:clash', (track() || {}).clash) || {}).r || [], old = addDay(jstToday(), -CL_KEEP); return T.filter(x => clEnd(x[0]) < old && !N.some(y => y[0] === x[0])).concat(N); };
+// 記号は、表に残る題（名前を伏せ、60字まで）から作る。過ぎた日を表から読んでも合うように。raw は、伏せると同じになる2つを分けるとき
+const evId = (d, e, raw) => { const n = Math.floor(e.s / 1440); return addDay(d, n) + '|' + (e.s - n * 1440) + '|' + (e.e - n * 1440) + '|' + todoKey(raw ? e.t : hideName(String(e.t || '').trim().replace(/\s+/g, ' ')).slice(0, 60)); };
+const evIds = (d, e) => { const k = evId(d, e); return [evId(d, e, true), k, k.replace(/\|[^|]*$/, '')]; };   // 最後は、記号の無い前の形
+const evTag = e => e.s + '|' + e.e + '|' + todoKey(e.t);
+const rangeOf = (R, id, c) => R.filter(r => { const m = r[1] === 'off' && r[0].match(/^(.{10})~(.{10})\|(.+)$/); return m && id.slice(0, 10) >= m[1] && id.slice(0, 10) <= m[2] && m[3] === c; });
+const offOf = (R, d, e) => { const K = evIds(d, e), r = R.find(x => K.includes(x[0])); return r ? r[1] === 'off' : rangeOf(R, K[1], e.c).length > 0; };   // 期間でまとめて外した中の1件だけを戻したときは on
+// 面接などと、その時間に取った部屋の予約は、1つの予定として扱う（授業など、ほかの予定との重なりは、必ず本人に聞く）。残すのは必ず面接などの方で、予約の方は場所として添える
+// 予約が前後にはみ出す分は、予約の予定のまま残す。続けて取った予約（30分ずつなど）は、先につなぐ
+// 場所の予約とみなすのは、予約だと分かる題か、場所の名前だけの題。人と会う、話すなどの言葉があれば、予定として残し、重なりは本人に聞く
+const PLACE = /個室|会議室|自習室|ブース|ルーム|部屋|座席|スペース|ラウンジ|カフェ/, BOOK = /予約|利用|個室|自習室|ブース|座席/, ONLY = /^\S*(?:会議室|ルーム|部屋|スペース|ラウンジ|カフェ)\S{0,4}$/;
+const MEET = /面接|面談|打ち?合わ?せ|会議(?!室)|ミーティング|MTG|選考|説明会|授業|試験|講座|講義|セミナー|レッスン|interview|meeting|訪問|相談|発表|勉強会|交流|懇親|ディスカッション|グルディス|\bGD\b|1\s?on\s?1|[一二三四\d]次|最終|友人|友達|さん|くん|[とで](?=\S)|インタビュー|座談会|リクルーター|インターン|グループワーク|企業展|合同企業|OB|OG|カウンセリング|セッション|会食|ランチ/i;
+const isRoom = e => PLACE.test(e.t) && (BOOK.test(e.t) || ONLY.test(e.t.trim())) && !MEET.test(e.t);
+function joinRooms(L) {
+  const room = e => isRoom(e) && e.c !== 'move' && blockKind(e.c) !== 'rest', R = [], M = L.filter(e => !room(e));
+  L.filter(room).forEach(e => { const p = R[R.length - 1]; if (p && p.t === e.t && e.s - p.e <= 5 && e.s >= p.s) p.e = Math.max(p.e, e.e); else R.push(Object.assign({}, e)); });
+  R.forEach(p => {
+    let part = [[p.s, p.e]];
+    M.forEach((m, i) => {
+      const n = Math.min(m.e, p.e) - Math.max(m.s, p.s);
+      if (m.c === 'move' || m.c === 'class' || !MEET.test(m.t) || n * 2 < Math.min(m.e - m.s, p.e - p.s) || n <= 0) return;
+      M[i] = Object.assign({}, m, { at: p.t, o: m.o || p.o });
+      part = part.flatMap(x => [[x[0], Math.min(x[1], m.s)], [Math.max(x[0], m.e), x[1]]]).filter(x => x[1] - x[0] >= 10);
+    });
+    part.forEach(x => M.push(Object.assign({}, p, { s: x[0], e: x[1] })));
+  });
+  return M;
+}
+// all：出ないと答えた予定も、off を付けて返す（1日の並びに、線を引いて出すため）
+function dayEvents(d, from, to, all) {
+  // つなぐのは、いつもその日の前後全体で（見る範囲で切ると、時刻がたつにつれて印が変わるため）
+  const R = clashList(), L = joinRooms(rawEvents(d, -1440, 4320)).filter(e => e.e > from && e.s < to).map(e => (offOf(R, d, e) ? Object.assign({}, e, { off: true }) : e)).sort((a, b) => a.s - b.s || a.e - b.e);
+  return all ? L : L.filter(e => !e.off);
+}
+function rawEvents(d, from, to) {
   const own = d < eventsFrom() ? oldEvents() : [], E = own.concat(eventList());
   if (d < eventsFrom() && !own.some(e => evDay(e) === d)) return pastEvents(d).filter(e => e.e > e.s && e.e > from && e.s < to).sort((a, b) => a.s - b.s || a.e - b.e);
   return E.map(e => Object.assign({ s: minOf(d, ts(e.s)), e: minOf(d, ts(e.e)), t: String(e.t || ''), c: classify(e.t, e.c), k: 'ev', o: !!e.o }, isSet(e.c, e.t)))
@@ -2264,22 +2340,106 @@ const rawOf = d => { const p = readNote('plan:' + d), B = p && Array.isArray(p.b
 const planOf = d => { const B = rawOf(d); return B && B.filter(noBed); };
 const noBed = b => b.k !== 'bed';
 const planKey = b => 'p' + b.s;
-// できた割合（％）。part は [印, 1から99] の並びで、無いものは全部できた（2027-01-01 本人「半分くらい達成できた」）
-const partOf = (o, k) => ((o.part || []).find(x => x[0] === k) || [0, 100])[1];
-const partMin = (o, k, n) => Math.round(n * partOf(o, k) / 100);
+// 途中までできたもの。part は [印, 割合, 分] の並びで、無いものは全部できた。数えるのは分の方（枠が後で伸びても、入れた時間は変わらない）。分の無いもの（ver 1.11.0 まで）は、枠の長さ × 割合。画面では時間で入れて、時間で見せる（2027-01-01 本人「時間がいい、わかりやすい」）
+const didMin = (p, n) => (!p ? n : p.length > 2 ? Math.min(n, p[2]) : Math.round(n * p[1] / 100));
+const partMin = (o, k, n) => didMin((o.part || []).find(x => x[0] === k), n);
+// 計画の枠のうち、起床から end までの間で、実施した予定や仮眠と重ならない分（1分ずつの並び）。done なら、そのうち実施した分だけを前から取る
+const busyOf = (o, end) => { const S1 = new Set(), add = (s, e) => { for (let m = s; m < e; m++) S1.add(m); }; dayEvents(o.d, o.up, end).filter(e => !(o.skip || []).includes(evKey(e))).forEach(e => { const a = Math.max(e.s, o.up); add(a, a + partMin(o, evKey(e), Math.min(e.e, end) - a)); }); (o.naps || []).forEach(x => add(x[0], x[1])); return S1; };
+function blockMin(o, b, end, busy, done) {
+  const M = [], p = done && (o.part || []).find(x => x[0] === planKey(b)); for (let m = Math.max(b.s, o.up); m < Math.min(b.e, end); m++) if (!busy.has(m)) M.push(m);
+  return !p ? M : p.length > 2 ? M.slice(0, p[2]) : M.filter(m => m < b.s + didMin(p, Math.min(b.e, end) - b.s));
+}
 
 // ---------- 急ぎと大事さ ----------
 // 1 大事で急ぎ、2 大事で急がない、3 急ぎだけ、4 どちらでもない、0 対象外（用件でも目標でもない時間）
 const Q_NAME = ['対象外', '重要かつ緊急', '重要だが緊急でない', '緊急だが重要でない', 'どちらでもない'];
 // 大事：目標があるか、役割が「伸ばす」の項目。用件ごとに本人が変えられる
 const roleOf = c => ((track() || { cats: [] }).cats.find(x => x.id === c) || {}).role || '';
-const isBig = c => !!c && (/^伸ばす/.test(roleOf(c)) || goalBook().g.some(g => g.c === c));
+const isBig = c => !!c && (/^伸ばす/.test(roleOf(c)) || goalBook().g.some(g => g.c === famOf(c)));
 const dueOf = x => (String(x.deadline || '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
 const daysBetween = (a, b) => Math.round((day0(b) - day0(a)) / 86400000);
 // 急ぎ：締切から決める。60分以上は7日前から、短いものは前日から
 const isUrgent = (x, d) => { const m = dueOf(x); return !!m && daysBetween(d, m) <= (x.minutes >= 60 ? 7 : 1); };
-const todoCat = x => (/^manual-asg-/.test(x.id) ? 'study' : classify(x.title, ''));
-const isImp = x => { const m = settings().imp || {}; return x.id in m ? !!m[x.id] : isBig(todoCat(x)); };
+const todoCat = x => { if (x.c) return x.c; const c = classify(x.title, ''); return /^manual-asg-/.test(x.id) ? (c === 'report' ? c : catRow('hw').id || 'study') : c; };
+// 優先度。h 高、m 中、l 低。本人が決めたものがあればそれ、無ければ、朝の更新で先に対応すると決めた3件と、選考・提出物・お金・手続きで期限が1週間以内のものを高にする（2027-01-01 本人「優先順位とかも」）
+const PR = [['h', '高'], ['m', '中'], ['l', '低']];
+const baseId = x => x.base || x.id;   // 試験勉強は日ごとに別の印。優先度と「対応不要」は、その試験全体に付ける
+function setPr(x) { const s = settings(), i = s.imp || {}; return (s.pr || {})[baseId(x)] || (x.mine && x.p) || (x.id in i ? (i[x.id] ? 'h' : 'l') : ''); }
+function prOf(x) {
+  const c = todoCat(x), f = famOf(c);
+  return setPr(x) || (((S.today || {}).now || []).some(y => y && y.id === x.id) || /^(pay|tax)$/.test(c) || (dueOf(x) && daysBetween(jstToday(), dueOf(x)) <= 7 && (/^(job|study|office|abroad)$/.test(f) || /応募|提出|申込|申し込み|出願|選考|面接/.test(x.title))) ? 'h' : 'm');
+}
+// 並べる順：期限が今日までのもの → 優先度 → 期限の近い順。同じなら届いた順
+const todoSort = L => { const d = jstToday(), k = x => { const m = dueOf(x); return [m && m <= d ? 0 : 1, 'hml'.indexOf(prOf(x)), m || '9999']; }, K = L.map((x, i) => [k(x), i, x]); return K.sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || (a[0][2] < b[0][2] ? -1 : a[0][2] > b[0][2] ? 1 : a[1] - b[1])).map(y => y[2]); };
+// 優先度を変える。自分で足した用件はその用件に、ほかは設定に残す
+function pressPr(id, v) {
+  const x = allTodos().find(y => y.id === id); if (!x) return;
+  if (x.mine) { if (!putTodo(id, Object.assign(todoBody(x), { p: v }))) return; } else { const s = settings(); if (!saveSettings({ pr: Object.assign({}, s.pr || {}, { [baseId(x)]: v }), imp: Object.fromEntries(Object.entries(s.imp || {}).filter(y => y[0] !== id)) })) return; }
+  toast('優先度を「' + PR.find(y => y[0] === v)[1] + '」にしました');
+}
+const todoBody = x => { const o = { t: x.title }; if (dueOf(x)) o.due = dueOf(x); if (x.start) o.s = x.start; if (x.minutes) o.m = x.minutes; if (x.p) o.p = x.p; return o; };
+// 直す前の中身は、記録か、朝に届いた一覧から取る（別の端末の変更を、古い画面の中身で消さないため）
+const putTodo = (id, o) => { const was = myTodos().find(x => x.id === id); return putNote('mytodo:' + id, o, readNote('mytodo:' + id) || (was ? todoBody(was) : null)); };
+const allTodos = () => todoAll().concat(myTodos(), ((S.today || {}).soon || []).filter(x => x && x.id));
+let TDE = '';   // 内容を変更している用件
+function formTodo(x) {
+  TDE = x ? x.id : '';
+  $('tdT').value = x ? x.title : ''; $('tdD').value = x ? dueOf(x) : ''; $('tdS').value = x ? x.start || '' : ''; $('tdP').value = x ? x.p || '' : '';
+  const m = x && x.minutes ? String(x.minutes) : ''; if (m && ![15, 30, 45, 60, 90, 120, 180, 240].includes(+m)) $('tdM').innerHTML += '<option value="' + m + '">' + m + '分</option>';
+  $('tdM').value = m;
+  $('tdHead').textContent = x ? '用件の内容を変更' : '用件を追加'; $('tdAdd').textContent = x ? '保存' : '追加'; $('tdEd').hidden = !x; $('tdMore').open = !!x;
+}
+function addTodo(split) {
+  const v = id => String($(id).value || '').trim(), t = v('tdT'), id = TDE || 'td-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), o = { t };
+  if (!t) { toast('用件を入力してください'); return; }
+  if (v('tdD') && v('tdS') && v('tdS') > v('tdD')) { toast('開始日は、期限と同じ日か、それより前の日を選んでください'); return; }
+  if (v('tdD')) o.due = v('tdD'); if (v('tdS')) o.s = v('tdS'); if (v('tdM')) o.m = +v('tdM'); if (v('tdP')) o.p = v('tdP');
+  if (split === true || (!TDE && (STEPS.slice(0, -1).some(x => x[0].test(t)) && !NOSPLIT.test(t) || o.m >= 180))) { openSplit(id, o); return; }
+  saveTodo(id, o);
+}
+function saveTodo(id, o) {
+  const was = TDE; if (!putTodo(id, o)) return false;
+  formTodo(null); toast(was ? '変更を保存しました' : o.s && o.s > jstToday() ? '追加しました。' + short(o.s) + 'から表示します' : '用件を追加しました'); return true;
+}
+// 大きな用件を、手順と日程に分ける（2027-01-01 本人「アプリだけで自走できるように」）。端末の中だけで決まり、外には問い合わせない
+// [題に含む言葉, [[手順, 分], …], 決まった期間（[受付の始まり, 終わり]、何番目の手順から始まりを守るか）]。最後の1つは、どれにも当たらないとき
+const STEPS = [
+  [/確定申告/, [['書類を集める（支払調書、源泉徴収票、経費の控え）', 60], ['収入と経費をまとめる', 90], ['申告書を入力する', 90], ['提出する', 30]], ['02-16', '03-15', 2]],
+  [/レポート|論文|小論|エッセイ/, [['テーマと構成を決める', 45], ['資料を読む', 90], ['本文を書く', 120], ['見直して提出する', 30]]],
+  [/エントリーシート|(?:^|[^A-Za-z])ES(?:$|[^A-Za-z])|志望動機|応募書類|申請書/, [['設問と募集要項を確認する', 15], ['内容を決める', 45], ['下書きを書く', 60], ['見直して提出する', 30]]],
+  [/プレゼン|発表|スライド/, [['伝える内容と構成を決める', 45], ['資料を作る', 90], ['練習する', 45]]],
+  [/(?:面接|面談).*(?:準備|対策)/, [['企業や相手について調べる', 45], ['回答と質問を準備する', 60], ['声に出して練習する', 30]]],
+  [/(?:試験|テスト|資格|検定).*(?:勉強|対策|準備)/, [['範囲を確認する', 30], ['ひととおり学習する', 150], ['問題を解く', 120], ['間違えた所を復習する', 60]]],
+  [/(?:旅行|渡航|留学|引っ越し|引越).*(?:準備|計画)/, [['必要なものを調べる', 45], ['予約と手続きをする', 60], ['荷物を準備する', 60], ['最終確認をする', 15]]],
+  [/./, [['進め方を決める', 30], ['前半を進める', 75], ['後半を進める', 75], ['見直して終える', 30]]]];
+const NOSPLIT = /返信|連絡|電話|メール|予約|返却|返す|受け取|支払|振込|問い合わせ|確認$/, SP_LEAD = [7, 49];
+function openSplit(id, o) {
+  const k = STEPS.find(x => x[0].test(o.t)), y = jstToday().slice(0, 4), at = n => { let d = (+y + n) + '-' + k[2][1]; while ([0, 6].includes(new Date(day0(d) + 9 * 3600000).getUTCDay())) d = addDay(d, 1); return d; };
+  const due = o.due || (k[2] ? (at(0) >= jstToday() ? at(0) : at(1)) : addDay(jstToday(), 14)), sum = sumBy(k[1], 1), all = o.m || sum; let was = 0, run = 0;
+  const rows = k[1].map(s => { run += s[1]; const to = Math.round(all * run / sum / 5) * 5, m = (run === sum ? all : to) - was; was += m; return { t: (o.t + '：' + s[0]).slice(0, 60), m: Math.max(5, m) }; });
+  POP = { kind: 'split', id, o, due, was: due, from: k[2] && due.slice(5) >= k[2][0] ? due.slice(0, 4) + '-' + k[2][0] : '', after: k[2] ? k[2][2] : 0, rows, err: '' }; spanSteps(); drawPop();
+}
+// 期限から逆算して、手順ごとの開始日と期限を割り振る。所要時間1時間につき1週間（最短1週間、最長7週間）前から始める
+function spanSteps() {
+  const t = jstToday(), all = sumBy(POP.rows, 'm') || 1, z = POP.due, lead = Math.min(SP_LEAD[1], Math.max(SP_LEAD[0], Math.ceil(all / 60) * 7)), late = (a, b) => (a > b ? a : b), min = (a, b) => (a < b ? a : b);
+  const a = min(z, late(POP.o.s || addDay(z, -lead), t)), n = Math.max(0, daysBetween(a, z)); let run = 0, from = a;
+  POP.rows.forEach((r, i) => { run += r.m; r.s = min(z, i >= POP.after && POP.from ? late(from, POP.from) : from); r.due = i === POP.rows.length - 1 ? z : late(r.s, addDay(a, Math.floor(n * run / all))); from = r.due; });
+}
+function keepSplit() {
+  POP.rows.forEach((r, i) => { const t = field('spt' + i), m = field('spm' + i), d = field('spd' + i); if (t) r.t = t.trim().slice(0, 60); if (m) r.m = +m; if (d && d !== r.due) { r.due = d; if (r.s > d) r.s = d; } });
+  const d = field('spD'); if (d && d !== POP.due) { POP.due = d; if (POP.from && d < POP.from) POP.from = ''; spanSteps(); }
+}
+const splitForm = () => '<div class="ttl">手順に分けて追加しますか</div><div class="why">期限から逆算した日程です。開始日が来た手順から一覧に出て、毎日の計画に入ります。</div><label class="tf"><span>全体の期限</span><input type="date" id="spD" value="' + POP.due + '"></label>' +
+  POP.rows.map((r, i) => '<div class="lst"><input type="text" id="spt' + i + '" maxlength="60" style="flex:0 0 100%;margin:0" aria-label="手順' + (i + 1) + '" value="' + esc(r.t) + '"><input type="date" id="spd' + i + '" style="flex:1;min-width:0;margin:0" aria-label="手順' + (i + 1) + 'の期限" value="' + r.due + '"><select id="spm' + i + '" aria-label="手順' + (i + 1) + 'の所要時間">' + minOptions(r.m) + '</select>' + (POP.rows.length > 1 ? '<button class="small" data-spdel="' + i + '">削除</button>' : '') + '</div><div class="why">' + short(r.s) + 'から' + short(r.due) + 'まで</div>').join('') +
+  (POP.err ? '<div class="err">' + esc(POP.err) + '</div>' : '') + '<div class="row stack"><button class="main" id="spOk">この手順で追加</button><button id="spOne">分けずに追加</button><button id="tkClose">戻る</button></div>';
+function saveSplit() {
+  keepSplit();
+  if (POP.due < jstToday()) { POP.err = '期限には、今日以降の日を選んでください'; drawPop(); return; }
+  const { id, o, rows } = POP;
+  for (let i = 0; i < rows.length; i++) { const r = rows[i], x = { t: r.t, due: r.due, s: r.s, m: r.m }; if (o.p) x.p = o.p; if (!putTodo(i ? id + '-' + (i + 1) : id, x)) return; }   // 1つ目は元の用件を書き換える
+  POP = null; drawPop(); formTodo(null); toast(rows.length + 'つの手順に分けて追加しました');
+}
+const isImp = x => { const p = setPr(x); return p === 'h' || (p !== 'l' && isBig(todoCat(x))); };
 // まとめた用件の中身 [[分類, 分, 急ぎと大事さ, 用件の印], …] の from から to までの分。端数は最後の用件に入れる
 function cutParts(P, from, to) {
   let at = 0;
@@ -2287,24 +2447,24 @@ function cutParts(P, from, to) {
 }
 
 // ---------- 数える ----------
-// 起きてから end までを1分ずつ塗る。計画の上に予定、重なった予定は後から始まるものを数える。やらなかったものは空白になる
+// 起きてから end までを1分ずつ塗る。計画の上に、実施した予定を重ねる。重なった予定は後から始まるものを数え、同じ時間を2回は数えない。want なら、塗った並びも返す
 // 予定に無かったことは空白から引き、足りなければ計画の休憩と自由時間から引く。それでも足りない分が over
-function count(o, end) {
+function count(o, end, want) {
   const n = Math.max(0, end - o.up), line = new Array(n).fill(null), skip = o.skip || [], cats = {}, q = [0, 0, 0, 0, 0], big = {};
   const paint = (s, e, v) => { for (let i = Math.max(0, s - o.up); i < Math.min(n, e - o.up); i++) line[i] = v; };
   const mark = c => (c in big ? big[c] : (big[c] = isBig(c) ? 2 : 0));
+  const busy = busyOf(o, end);
   (planOf(o.d) || []).forEach(b => {
     if (b.k === 'pick' || skip.includes(planKey(b))) return;
-    const len = partMin(o, planKey(b), Math.min(b.e, end) - b.s);
-    if (len <= 0) return;
-    if (Array.isArray(b.key)) { let at = b.s; cutParts(b.key, 0, len).forEach(p => { paint(at, at + p[1], { c: p[0] || miscCat(), q: p[2] }); at += p[1]; }); return; }
-    paint(b.s, b.s + len, { c: b.c || 'none', q: b.k !== 'work' ? 0 : b.q || mark(b.c), rest: b.k === 'rest' });
+    const M = blockMin(o, b, end, busy, true), v = { c: b.c || 'none', q: b.k !== 'work' ? 0 : b.q || mark(b.c), rest: b.k === 'rest' };
+    if (!Array.isArray(b.key)) { M.forEach(m => paint(m, m + 1, v)); return; }
+    let at = b.s; cutParts(b.key, 0, b.e - b.s).forEach(p => { const w = { c: p[0] || miscCat(), q: p[2] }; M.filter(m => m >= at && m < at + p[1]).forEach(m => paint(m, m + 1, w)); at += p[1]; });
   });
-  const E = dayEvents(o.d, o.up, end), off = e => skip.includes(evKey(e));
-  E.filter(e => off(e) || partOf(o, evKey(e)) < 100).forEach(e => paint(e.s, e.e, null));
-  E.filter(e => !off(e)).forEach(e => { const a = Math.max(e.s, o.up); paint(a, a + partMin(o, evKey(e), Math.min(e.e, end) - a), { c: e.c || 'none', q: mark(e.c) }); });
+  // 実施しなかった予定の時間には、その間にした計画の作業が残る（消さずに数える）
+  dayEvents(o.d, o.up, end).filter(e => !skip.includes(evKey(e))).forEach(e => { const a = Math.max(e.s, o.up); paint(a, a + partMin(o, evKey(e), Math.min(e.e, end) - a), { c: e.c || 'none', q: mark(e.c) }); });
   (o.naps || []).forEach(x => paint(x[0], x[1], { c: 'sleep', q: 0 }));
   line.forEach(v => { if (v) { cats[v.c] = (cats[v.c] || 0) + 1; q[v.q]++; } });
+  const seen = want ? line.slice() : null;
   let blank = line.filter(v => !v).length;
   (o.add || []).forEach(x => { cats[x[0]] = (cats[x[0]] || 0) + x[1]; q[mark(x[0])] += x[1]; blank -= x[1]; });
   if (blank < 0) {
@@ -2312,7 +2472,7 @@ function count(o, end) {
     if (r) { blank += r; q[0] -= r; cats.rest -= r; if (!cats.rest) delete cats.rest; }
   }
   if (o.sleep) cats.sleep = (cats.sleep || 0) + o.sleep;
-  return { cats, q: q.slice(1), blank: Math.max(0, blank), over: Math.max(0, -blank), awake: n };
+  return { cats, q: q.slice(1), blank: Math.max(0, blank), over: Math.max(0, -blank), awake: n, ...(seen ? { line: seen } : {}) };
 }
 // 同じ記録の3つの見方。frame 枠組み、role 役割、q 急ぎと大事さ。どれも合計は同じ
 const TRACK_VIEWS = [['frame', '枠組み'], ['role', '役割'], ['q', '緊急度と重要度']];
@@ -2360,10 +2520,10 @@ const weekDays = d => { const [a, z] = weekOf(d); return Array.from({ length: da
 // 旅行など、目標を減らす期間：[{a 始まり, b 終わり, k 目標を何割にするか（0 勉強しない、50 半分、100 減らさないと答えたもの）, n 名称}]
 const trips = () => ((newer('track:trips', (track() || {}).trips) || {}).t || []).slice().sort((x, y) => (x.a < y.a ? -1 : 1));
 const shareOn = (d, L) => Math.min(100, ...(L || trips()).filter(t => t.a <= d && d <= t.b).map(t => t.k));
-// 項目 g の、d の入る週の目標と実績。u：1日ごとの重み（1週の分 × 割合。整数のまま計算する）。週の途中で始まる前の形の期間は、日数で割って足す
+// 項目 g の、d の入る週の目標と実績。t は、その週に使うと本人が入れた合計。旅行や週の日数で増減させない（w は、次の週からの1週の分）。u：1日ごとの重み（1週の分 × 割合。整数のまま計算する）。週の途中で始まる前の形の期間は、日数で割って足す
 function weekSum(B, g, d) {
   const D = allDays(), W = weekDays(d), L = trips(), U = W.map(x => { const h = (x < g.s ? {} : (periodOf(B, x) || { h: {} }).h[g.c]) || {}; return h.w || (h.d || 0) * 7; }), u = U.map((n, i) => n * shareOn(W[i], L));
-  const min = u.reduce((a, b) => a + b, 0) / 700, did = (from, to) => W.reduce((n, x, i) => n + (x >= from && x <= to && U[i] ? ((D[x] || {}).sum || { cats: {} }).cats[g.c] || 0 : 0), 0);
+  const P0 = periodOf(B, W[0]), own = P0 && P0.f === W[0] && u.some(Boolean) ? (P0.h[g.c] || {}).t : 0, min = own || u.reduce((a, b) => a + b, 0) / 700, did = (from, to) => W.reduce((n, x, i) => n + (x >= from && x <= to && U[i] ? catMin(((D[x] || {}).sum || {}).cats, g.c) : 0), 0);
   return { W, u, did, week: Number.isInteger(min) ? min : Math.round(min / 15) * 15 };
 }
 // 目標ごとの、今日の目標・今日やった分・今週の残り。優先順。この週に時間を決めていない目標は出さない
@@ -2371,7 +2531,7 @@ function weekSum(B, g, d) {
 function goalRows(d, cats) {
   const B = goalBook(), P = periodOf(B, d), k = shareOn(d);
   return (P ? P.o : []).map(c => {
-    const g = B.g.find(x => x.c === c), h = (d < g.s ? {} : P.h[c]) || {}, today = (cats || {})[c] || 0;
+    const g = B.g.find(x => x.c === c), h = (d < g.s ? {} : P.h[c]) || {}, today = catMin(cats, c);
     if (!h.d && !h.w) return null;
     const { W, u, did, week } = weekSum(B, g, d), before = did(W[0], addDay(d, -1)), rest = u.reduce((n, v, i) => n + (W[i] >= d ? v : 0), 0);
     const target = !k ? 0 : h.d ? (k === 100 ? h.d : Math.round(h.d * k / 1500) * 15) : Math.ceil(Math.max(0, week - before) * u[W.indexOf(d)] / (rest * 15)) * 15;
@@ -2382,7 +2542,7 @@ const dayGoals = G => G.filter(g => !g.z);
 // a の入る週の、目標ごとの実績と目標。今の1日は、今ここまでの分
 function weekRows(a) {
   const B = goalBook(), [s, z] = weekOf(a), P = periodOf(B, s) || periodOf(B, z), o = current(), live = o && !Number.isInteger((o.sum || {}).awake) && o.d >= s && o.d <= z ? liveCats(o) : null;
-  return (P ? P.o : []).map(c => { const w = weekSum(B, B.g.find(x => x.c === c), a); return { c, today: w.did(s, z) + ((live || {})[c] || 0), target: w.week }; }).filter(g => g.target);
+  return (P ? P.o : []).map(c => { const w = weekSum(B, B.g.find(x => x.c === c), a); return { c, today: w.did(s, z) + catMin(live, c), target: w.week }; }).filter(g => g.target);
 }
 const span = w => short(w[0]) + '〜' + short(w[1]);
 const sumBy = (L, k) => L.reduce((n, x) => n + x[k], 0);
@@ -2391,7 +2551,7 @@ const liveCats = o => (isOpen(o) ? count(o, minOf(o.d, Date.now())).cats : o && 
 // 節目ごとの、期限までに使った合計。前の節目の期限の翌日から数える
 function milestones(g) {
   const D = allDays(), o = current(), today = jstToday(), live = liveCats(o);
-  const done = d => (live && d === o.d ? live : (D[d].sum || {}).cats || D[d].gs || {})[g.c] || 0;
+  const done = d => catMin(live && d === o.d ? live : (D[d].sum || {}).cats || D[d].gs, g.c);
   let from = g.s, last = '';
   return g.m.slice().sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).map(x => {
     if (last && x[1] !== last) from = addDay(last, 1);   // 期限が同じ節目は、同じ日から数える
@@ -2406,6 +2566,7 @@ const weekLine = G => { const x = G.filter(g => g.week); return !x.length ? '' :
 
 // ---------- 空き時間の提案 ----------
 // x: { from, work（作業を置き始める時刻。無ければ from）, bed, morning（起きた直後か）, events, set, goals（[{c, target, today, cap}]）, order（優先順）, caps（{項目: 今日あと何分まで}）, run（休まず続けている分）, spent と kept（もう済ませた作業と、そのうち大事で急がない分）,
+//      even（目標の時間を、今週の残りに比例して分ける。left は今週の残り）,
 //      todos（[{t, min, c, L 層, q, key, parts, Ls（parts の層）}]）, off（休む日） }
 // 予定 → 移動 → 生活 → 作業（空きの決めた割合まで）→ 残りは休憩と自由時間、の順に置く
 function propose(x) {
@@ -2477,33 +2638,50 @@ function propose(x) {
   const due = x.off ? 0 : (x.todos || []).filter(t => t.L === 0).reduce((n, t) => n + (t.parts ? Math.max(REST_MIN, Math.ceil(t.parts.reduce((m, q, i) => m + ((t.Ls || [])[i] ? 0 : q[1]), 0) / 5) * 5) : t.min), 0);
   budget = Math.max(budget, Math.min(room0, due));
   // 入れる順。層：0 今日か明日が締切、1 大事で急ぎ、2 大事で急がない（目標はここ）、3 急ぎだけ、4 どちらでもない。同じ層の中は目標の優先順
-  const order = x.order || x.goals.map(g => g.c), rank = c => (order.indexOf(c) + 1 || 99);
+  const order = x.order || x.goals.map(g => g.c), rank = c => (order.indexOf(famOf(c)) + 1 || 99);
   const caps = Object.assign({}, x.caps || x.goals.reduce((m, g) => { m[g.c] = g.cap == null ? SAME_MAX : g.cap; return m; }, {}));
   const rk = j => (j.parts ? Math.min(...j.parts.map(p => rank(p[0]))) : rank(j.c));
-  const jobs = x.todos.map(t => Object.assign({ L: 4, q: 4 }, t, { left: t.min, used: 0, todo: 1 })).concat(x.goals.map(g => ({ c: g.c, t: '', L: 2, q: 2, left: g.target - g.today, todo: 0 })))
+  const jobs = x.todos.map(t => Object.assign({ L: 4, q: 4 }, t, { left: t.min, used: 0, todo: 1, g: famOf(t.c) })).concat(x.goals.map(g => ({ c: g.c, g: g.c, t: '', L: 2, q: 2, left: x.even ? g.left : g.target - g.today, todo: 0 })))
     .filter(j => j.left > 0).sort((a, b) => a.L - b.L || rk(a) - rk(b) || b.todo - a.todo);
   // 同じ目標は1日3時間まで（用件も含める）。今日か明日が締切の用件は別
-  const cap = j => (j.L && j.c in caps ? caps[j.c] : Infinity);
+  const cap = j => (j.L && j.g in caps ? caps[j.g] : Infinity);
   // まとめた細かい用件も、中の用件ごとに上限と目標に数える。上限を超えるものは外す
   // まとめの後ろの層の用件は、先の層だけで作業時間が埋まる日は外す
-  const aim = c => x.goals.some(g => g.c === c);
+  const aim = c => x.goals.some(g => g.c === famOf(c));
   const load = l => jobs.reduce((n, y) => n + (y.L > l ? 0 : y.parts ? y.parts.reduce((m, p) => m + (l && aim(p[0]) ? 0 : p[1]), 0) : l && y.todo && aim(y.c) ? 0 : Math.min(y.left, cap(y))), 0);
   jobs.filter(j => j.parts).forEach(j => {
     const keep = [], tight = load(j.L) > budget;
     j.parts = j.parts.filter((p, i) => {
-      const L = (j.Ls || [])[i], g = jobs.find(y => !y.todo && y.c === p[0]);
+      const L = (j.Ls || [])[i], f = famOf(p[0]), g = jobs.find(y => !y.todo && y.c === f);
       if (tight && L > j.L) return false;
-      if (L && p[0] in caps) { if (caps[p[0]] < p[1]) return false; caps[p[0]] -= p[1]; }
-      if (g) g.left -= p[1];
+      if (L && f in caps) { if (caps[f] < p[1]) return false; caps[f] -= p[1]; }
+      if (g && !x.even) g.left -= p[1];
       keep.push((j.ns || [])[i]);
       return true;
     });
     if (j.ns) j.t = packName(j.ns = keep);
     j.left = j.parts.length ? Math.max(REST_MIN, Math.ceil(j.parts.reduce((n, p) => n + p[1], 0) / 5) * 5) : 0;
   });
+  // 目標の時間は、今週の残り時間の比で分ける（2027-01-01 本人「今週の目標時間に応じて」）。残りを超えては入れない。30分に満たない目標は、後の順位から外して次の日に回す
+  if (x.even) {
+    const T = jobs.filter(j => j.todo), by = f => T.reduce((n, j) => n + (j.parts ? j.parts.reduce((m, p) => m + (f(famOf(p[0]), j.L) ? p[1] : 0), 0) : f(j.g, j.L) ? j.left : 0), 0);
+    const half = Math.max(0, Math.ceil((budget + (x.spent || 0)) / 30) * 15 - (x.kept || 0)), pool = Math.min(budget, Math.max(half, budget - by((c, l) => l < 4 && !aim(c)) - Math.min(60, by((c, l) => l > 3 && !aim(c)))));   // 期限も優先度も無い用件には、1日60分まで残す
+    let A = jobs.filter(j => !j.todo).map(j => ({ j, w: j.left, t: j.left }));
+    const all = A, sum = () => A.reduce((n, a) => n + a.w, 0);
+    if (sum() > pool) for (;;) {
+      const s = sum(); A.forEach(a => { a.t = pool * a.w / s; });
+      const low = A.length > 1 && A.filter(a => a.t < 30 && a.w >= 30).pop();
+      if (!low) break;
+      A = A.filter(a => a !== low); low.t = 0;
+    }
+    let rest = Math.min(pool, sum());
+    A.forEach(a => { a.r = a.t % 15; a.t -= a.r; rest -= a.t; });
+    A.slice().sort((a, b) => b.r - a.r).forEach(a => { if (rest >= 15 && a.r) { a.t += 15; rest -= 15; } });
+    all.forEach(a => { a.j.left = Math.max(0, a.t - by(c => c === a.j.c) + T.filter(j => !j.parts && j.g === a.j.c).reduce((n, j) => n + j.left, 0)); });
+  }
   // 作業の半分は「大事で急がない」に残す（入れるものがその分だけあれば）。組み直しのときは、済ませた分も合わせて1日で半分
-  const need = Array.from(new Set(jobs.filter(j => j.L === 2 && j.left > 0).map(j => j.c))).reduce((n, c) => {
-    const J = jobs.filter(j => j.L === 2 && j.c === c), T = J.filter(j => j.todo).reduce((p, j) => p + j.left, 0);
+  const need = Array.from(new Set(jobs.filter(j => j.L === 2 && j.left > 0).map(j => j.g))).reduce((n, c) => {
+    const J = jobs.filter(j => j.L === 2 && j.g === c), T = J.filter(j => j.todo).reduce((p, j) => p + j.left, 0);
     return n + Math.min(c in caps ? caps[c] : Infinity, Math.max(T, ...J.filter(j => !j.todo).map(j => j.left)));
   }, 0);
   let room = budget - jobs.filter(j => !j.L).reduce((n, j) => n + j.left, 0) - Math.min(need, Math.max(0, Math.ceil((budget + (x.spent || 0)) / 30) * 15 - (x.kept || 0)));
@@ -2516,18 +2694,17 @@ function propose(x) {
     let at = g[0], run = at === start ? x.run || 0 : 0;
     while (g[1] - at >= GAP_MIN && budget >= REST_MIN) {
       if (run > WORK_MAX - REST_MIN) { put(at, at + REST_MIN, 'rest', '休憩', 'rest'); at += REST_MIN; run = 0; continue; }
-      let [j, max] = next();
-      if (!j && x.fill) { const c = x.fill.find(y => !(y in caps) || caps[y] >= REST_MIN); j = { c: c || x.fill[0], t: '', L: 2, q: 2, left: NO_MAX, todo: 0 }; max = c && c in caps ? caps[c] : Infinity; }   // 標準に届かない日は、優先順に補う。どれも1日の上限に届いていれば、1番の目標を延ばす
+      const [j, max] = next();
       const len = Math.min(WORK_MAX - run, g[1] - at, budget, max, j ? Math.max(REST_MIN, j.left) : WORK_MAX);
-      if (!j && jobs.length) break;   // 用件も目標も入れ終えたら、残りは自由時間
+      if (!j && (jobs.length || (x.even && x.goals.length))) break;   // 用件も目標も入れ終えたら、残りは自由時間
       if (!j) put(at, at + len, '', '', 'pick');
       else {
         put(at, at + len, j.c, j.t, 'work', Object.assign({ q: j.q }, j.parts ? { key: cutParts(j.parts, j.used, j.used + len) } : j.key ? { key: j.key } : {}));
         j.left -= len; j.used += len;
         if (j.left < REST_MIN) j.left = j.todo && j.left > 0 ? REST_MIN : 0;   // 用件の端数は落とさない
         if (j.L === 1) room -= len;
-        if (j.L && j.c in caps) caps[j.c] -= len;
-        const same = j.todo && jobs.find(y => !y.todo && y.c === j.c);   // 目標と同じ項目の用件は、目標の時間に数える
+        if (j.L && j.g in caps) caps[j.g] -= len;
+        const same = j.todo && jobs.find(y => !y.todo && y.c === j.g);   // 目標と同じ項目の用件は、目標の時間に数える
         if (same) same.left -= len;
       }
       at += len; run += len; budget -= len;
@@ -2538,16 +2715,50 @@ function propose(x) {
 }
 const packName = a => '短時間の用件' + a.length + '件：' + a.slice(0, 2).join('、') + (a.length > 2 ? 'ほか' : '');
 const todoKey = id => { let h = 5381; for (const c of String(id)) h = (h * 33 + c.codePointAt(0)) % 2147483648; return h.toString(36); };
+// 用件の一覧。朝の更新で届いたもの、会話から拾ったもの、本人が足したもの、2週間以内の課題と試験を1つにする（2027-01-01 本人「todolistとかも作って欲しい」）
+const ASG_DAYS = 14, asgMin = t => (/レポート/.test(t) ? 120 : /小テスト|クイズ|リアクション/.test(t) ? 30 : 60);
+function myTodos() {
+  const M = {}, N = (S.actions || {}).notes || {};
+  ((S.today || {}).todos || []).forEach(x => { if (x && x.id && x.title) M[x.id] = x; });
+  Object.keys(N).forEach(k => {
+    const id = k.slice(7), x = /^mytodo:/.test(k) && readNote(k);
+    if (x && x.t && !(M[id] && ts(M[id].at) > ts(N[k].at))) M[id] = { id, title: x.t, mine: true, at: N[k].at, deadline: x.due || '', start: x.s || '', minutes: x.m || 0, p: x.p || '' };
+  });
+  return Object.values(M);
+}
+function todoAll(d) {
+  const T = S.today || {}, L = T.loops && typeof T.loops === 'object' ? T.loops : {}, list = k => (Array.isArray(L[k]) ? L[k] : []), seen = new Set(), out = [], day = d || jstToday(), ed = d || goalDay();
+  const add = A => A.forEach(x => { if (x && x.id && !seen.has(x.id)) { seen.add(x.id); out.push(x); } });
+  (T.soon || []).forEach(x => x && x.id && seen.add(x.id));
+  add(T.now || []);
+  add(list('waiting').concat(list('found')).filter(x => x && near(x.due)).map(x => ({ id: x.id, title: x.title, next: x.next, deadline: x.due, url: x.url, source: x.source, why: x.source ? '「' + x.source + '」の会話から' : '' })));
+  add(T.rest || []);
+  add(myTodos().filter(x => !x.start || x.start <= day));
+  const inDays = x => x.d >= day && daysBetween(day, x.d) <= ASG_DAYS;
+  add((((T.assignments || {}).ahead) || []).filter(x => x && x.d && inDays(x)).map(x => ({ id: x.id, title: x.t, next: x.c, deadline: x.d, minutes: asgMin(x.t) })));
+  // 試験は、2週間前から毎日の試験勉強として入れる（日付は、計画と同じく、就寝を押すまでは前の日）。1週間前までは30分、そこからは60分
+  add((((track() || {}).exams) || []).filter(x => x && x.d && x.d > ed && daysBetween(ed, x.d) <= ASG_DAYS && !(gone(x.id + ':' + ed) ? 0 : gone(x.id))).map(x => ({ id: x.id + ':' + ed, base: x.id, title: '試験勉強：' + x.t, next: short(x.d) + ' ' + String(x.h || '').split('–')[0] + 'から試験', deadline: x.d, minutes: daysBetween(ed, x.d) > 7 ? 30 : 60, c: catRow('exam').id || 'study' })));
+  return out;
+}
 // d の日の計画に入れる用件。done は、組み直す前にもう済ませた分（{用件の印: 分}）。15分までの用件は、合計45分までを1つにまとめる
-function planTodos(d, done) {
-  const T = S.today || {}, B = goalBook(), P = periodOf(B, d) || { o: [], h: {} }, rank = c => (P.o.indexOf(c) + 1 || 99);
-  const L = (T.now || []).concat(T.rest || []).filter(x => x && x.id && x.minutes && !todoState(x.id) && !/^old-items-/.test(x.id)).map(x => {
-    const c = todoCat(x), due = dueOf(x), imp = isImp(x), urg = isUrgent(x, d), key = todoKey(x.id), raw = x.minutes - ((done || {})[key] || 0);
+// left は、今週の目標の残り（{項目: 分}）。期限も「高」も付いていない用件は、その項目の残りまでしか入れない
+function planTodos(d, done, left) {
+  const room = Object.assign({}, left), free = (x, c) => !dueOf(x) && setPr(x) !== 'h' && famOf(c) in room;
+  const B = goalBook(), P = periodOf(B, d) || { o: [], h: {} }, rank = c => (P.o.indexOf(famOf(c)) + 1 || 99);
+  // 前の日までに進めた分は引き、残りだけを入れる。使い切っても、完了を押すまでは15分を残す
+  const before = {}, D = allDays(); Object.keys(D).filter(y => y < d && y >= addDay(d, -21) && Number.isInteger(D[y].up) && Number.isInteger(D[y].bed) && !unsure(D[y])).forEach(y => { const o = Object.assign({ d: y }, D[y]); workDone(o, (planOf(y) || []).filter(b => b.s < o.bed).map(b => Object.assign({}, b, { e: Math.min(b.e, o.bed) }))).forEach(w => { if (w[3]) before[w[3]] = (before[w[3]] || 0) + w[1]; }); });
+  const L = todoAll(d).filter(x => x && x.id && x.minutes && !todoState(x.id) && !/^old-items-/.test(x.id)).map(x => {
+    const c = todoCat(x), due = dueOf(x), imp = isImp(x), urg = isUrgent(x, d), key = todoKey(x.id), left0 = x.minutes - (before[key] || 0), raw = Math.max(Math.min(15, x.minutes), left0) - ((done || {})[key] || 0);
     // 大事でなければ、締切が8日以上先のものは入れない。目標があるのにこの期間は時間を決めていない「こなす」項目（課題など）は、締切のあるものだけ
-    if (raw <= 0 || (due && !imp && daysBetween(d, due) > 7) || (!due && !P.h[c] && !/^伸ばす/.test(roleOf(c)) && B.g.some(g => g.c === c))) return null;
+    if (raw <= 0 || (due && !imp && daysBetween(d, due) > 7) || (!due && setPr(x) !== 'h' && !P.h[famOf(c)] && !/^伸ばす/.test(roleOf(c)) && B.g.some(g => g.c === famOf(c)))) return null;
     const q = imp ? (urg ? 1 : 2) : urg ? 3 : 4;
-    return { t: split(x.title).t.slice(0, 30), raw, min: Math.ceil(raw / 15) * 15, c, due: due || '9999', q, L: due && daysBetween(d, due) <= 1 ? 0 : q, key, small: x.minutes <= 15 };
-  }).filter(Boolean).sort((a, b) => a.L - b.L || rank(a.c) - rank(b.c) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+    return { t: split(x.title).t.slice(0, 30), raw, c, due: due || '9999', q, L: due && daysBetween(d, due) <= 1 ? 0 : q, key, small: x.minutes <= 15, p: PR.findIndex(y => y[0] === (setPr(x) || 'm')), free: free(x, c) };
+  }).filter(Boolean).sort((a, b) => a.L - b.L || a.p - b.p || rank(a.c) - rank(b.c) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0)).filter((y, i, A) => {
+    // 先に、必ず入れるものの分を引く。残りを、優先度の順に分ける
+    const f = famOf(y.c); if (!i) A.filter(z => !z.free && famOf(z.c) in room).forEach(z => { room[famOf(z.c)] -= z.raw; });
+    if (y.free) { y.raw = Math.min(y.raw, room[f]); room[f] -= Math.max(0, y.raw); }
+    y.min = Math.ceil(y.raw / 15) * 15; return y.raw > 0;
+  });
   // 今日か明日が締切のものは、全部入るまでまとめを足す
   const pack = [], S1 = L.filter(y => y.small);
   while (S1.length && (!pack.length || !S1[0].L)) {
@@ -2583,31 +2794,26 @@ function goBack(o, n) {
 function setDraft(x) { DRAFT = x; try { if (x) localStorage.setItem(K_DRAFT, JSON.stringify(x)); else localStorage.removeItem(K_DRAFT); } catch (e) {} }
 // 実際に働いた分：[[分類, 分, 急ぎと大事さ, 用件の印], …]。外した枠、予定や仮眠が重なった分は入れない（count と同じ見方）
 function workDone(o, past) {
-  const cut = dayEvents(o.d, o.up, 9999).map(e => [e.s, e.e]).concat(o.naps || []), free = m => !cut.some(x => x[0] <= m && m < x[1]), out = [];
+  const busy = busyOf(o, 9999), out = [];
   past.filter(b => b.k === 'work' && !(o.skip || []).includes(planKey(b))).forEach(b => {
-    let at = b.s;
-    const len = partMin(o, planKey(b), b.e - b.s);
-    (Array.isArray(b.key) ? cutParts(b.key, 0, len) : [[b.c, len, b.q || (isBig(b.c) ? 2 : 0), b.key]]).forEach(p => {
-      let n = 0;
-      for (let m = at; m < at + p[1]; m++) if (free(m)) n++;
-      at += p[1];
+    const M = blockMin(o, b, b.e, busy, true); let at = b.s;
+    (Array.isArray(b.key) ? cutParts(b.key, 0, b.e - b.s) : [[b.c, b.e - b.s, b.q || (isBig(b.c) ? 2 : 0), b.key]]).forEach(p => {
+      const n = M.filter(m => m >= at && m < at + p[1]).length; at += p[1];
       if (n) out.push([p[0], n, p[2], p[3]]);
     });
   });
   return out;
 }
 // その日の最初の計画は起きた時刻から、組み直しは今から。過ぎた分は残す。食事や移動の途中なら、その終わりから
-// 朝の案は3つ。標準は設定の割合、集中はそれより20多くして1番の目標に寄せる（1日の上限は置かない）、ゆとりは20少なくする（2027-01-01 本人）
+// 朝の案は3つ。標準は設定の割合、集中はそれより20多く、ゆとりは20少なくする。どれも、目標の時間は今週の残りに応じて分ける（2027-01-01 本人）
 const kindText = k => (PLAN3.find(p => p[0] === k) || ['', ''])[1];
 const PLAN3 = [['std', '標準', '締切の近い用件と目標を優先順に配置'], ['one', '集中', ''], ['easy', 'ゆとり', '作業を減らし、余裕を確保']];
-const KIND_STEP = 20, NO_MAX = 1440;
+const KIND_STEP = 20;
 function planBy(v, x) {
   const step = KIND_STEP * (x.share || 1), by = n => Object.assign({}, x.set, { ratio: Math.round(Math.max(0, Math.min(100 * (x.share || 1), x.set.ratio + n))) });
   if (v === 'easy') return propose(Object.assign({}, x, { set: by(-step) }));
-  const g = v === 'one' && x.goals.slice().sort((a, b) => x.order.indexOf(a.c) - x.order.indexOf(b.c)).find(y => y.target > y.today || y.left > 0);
-  if (!g) return v === 'one' ? null : propose(x);
-  return propose(Object.assign({}, x, { set: by(step), order: [g.c].concat(x.order.filter(c => c !== g.c)), caps: Object.assign({}, x.caps, { [g.c]: NO_MAX }), goals: x.goals.map(y => (y === g ? Object.assign({}, y, { target: y.today + NO_MAX }) : y)),
-    todos: x.todos.filter(t => !t.L || t.L === 1 || t.c === g.c) }));
+  if (v !== 'one') return propose(x);
+  return x.goals.some(g => g.left > 0) ? propose(Object.assign({}, x, { set: by(step) })) : null;
 }
 const planMix = b => { const m = {}, add = (c, n) => { m[c] = (m[c] || 0) + n; }; b.forEach(x => { if (x.k === 'pick') add('', x.e - x.s); else if (x.k === 'work' && Array.isArray(x.key)) cutParts(x.key, 0, x.e - x.s).forEach(p => add(p[0] || miscCat(), p[1])); else if (x.k === 'work') add(x.c, x.e - x.s); }); return m; };
 function plan3Html(d) {
@@ -2620,34 +2826,33 @@ function plan3Html(d) {
 function makeDraft(o, off) {
   const now = Math.max(o.up, Math.ceil(minOf(o.d, Date.now()) / 5) * 5), old = planOf(o.d), slept = b => (o.naps || []).some(n => n[0] < b.e && n[1] > b.s);
   const mid = (old || []).find(b => (b.k === 'life' || b.k === 'move' || (b.k === 'rest' && b.e - b.s <= REST_MIN)) && b.s < now && now < b.e && !(o.skip || []).includes(planKey(b)) && !slept(b)), work = mid ? mid.e : now;
-  const bed = Math.max(bedTarget(o), work), events = dayEvents(o.d, o.up, bed);
+  const bed = Math.max(bedTarget(o), work), events = dayEvents(o.d, o.up, bed).filter(e => !(o.skip || []).includes(evKey(e)));
   const mark = rawPlan(o).filter(b => !noBed(b) && b.s === bed);   // その日だけ変えた就寝時刻は、作り直しても残す
   const past = (old || []).filter(b => b.s < now).map(b => Object.assign({}, b, { e: b === mid ? b.e : Math.min(b.e, now) }));
   // 今日の目標には、これからの予定の分も数える
   const cats = count(o, now).cats, skip = o.skip || [];
   const live = events.filter(e => e.e > now && !skip.includes(evKey(e)));
   for (let m = now; m < bed; m++) { const e = live.filter(y => y.s <= m && m < y.e).pop(); if (e && e.c) cats[e.c] = (cats[e.c] || 0) + 1; }
-  const G = goalRows(o.d, cats), B = goalBook(), P = periodOf(B, o.d), k = shareOn(o.d), base = settings(), T = S.today || {}, did = workDone(o, past);
+  const G = goalRows(o.d, cats), P = periodOf(goalBook(), o.d), k = shareOn(o.d), base = settings(), did = workDone(o, past);
   const set = k && k < 100 ? Object.assign({}, base, { ratio: Math.round(base.ratio * k / 100) }) : base;   // 「半分にする」の日は、作業も半分
-  const hot = (T.now || []).concat(T.rest || []).filter(t => t && t.id && dueOf(t) && daysBetween(o.d, dueOf(t)) <= 1).map(t => todoKey(t.id)), caps = {}, done = {};
+  const done = {};
   did.forEach(w => { if (w[3]) done[w[3]] = (done[w[3]] || 0) + w[1]; });
-  B.g.forEach(g => { caps[g.c] = ((G.find(x => x.c === g.c) || {}).cap || SAME_MAX) - did.filter(w => w[0] === g.c && !hot.includes(w[3])).reduce((n, w) => n + w[1], 0); });
   let run = 0;
   past.concat(events.filter(e => e.s < now).map(e => Object.assign({ ev: true }, e))).sort((a, b) => b.e - a.e).every(b => (b.k === 'work' && b.e === now - run && !slept(b) ? (run += b.e - b.s, true) : false));
   const lost = b => (o.skip || []).includes(planKey(b)) || (o.naps || []).reduce((n, x) => n + Math.max(0, Math.min(x[1], b.e) - Math.max(x[0], b.s)), 0) * 2 > b.e - b.s;
   const life = set.life.map((m, i) => (past.some(p => (String(p.t).startsWith(LIFE_L[i]) || (!p.t && p.c === 'meal' && i === (p.s % 1440 < 960 ? 1 : 2))) && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
-  const make = (v, fill) => { const b = planBy(v, { fill, whole: L => freeMin(o, past.concat(L), bed), from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, share: k && k < 100 ? k / 100 : 1, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
-    goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b, mark); };
+  const make = v => { const b = planBy(v, { even: true, whole: L => freeMin(o, past.concat(L), bed), from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, share: k && k < 100 ? k / 100 : 1, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
+    goals: G, order: P ? P.o : [], caps: {}, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done, G.reduce((m, g) => { m[g.c] = g.left; return m; }, {})), off }); return b && past.concat(b, mark); };
   // 名前は、全部実施したときに線でどれになるかで付ける。締切の多い日や入れるものの少ない日に、線に合わない案は出さない
   const kind = b => kindAt(o, b, bed, b.filter(y => (y.k === 'work' || y.k === 'pick') && !(y.s < now && skip.includes(planKey(y)))).map(y => (y.s < now ? Object.assign({}, y, { e: y.s + partMin(o, planKey(y), y.e - y.s) }) : y))), all = {};
-  let v0 = 'std', std = make('std');
+  let v0 = 'std';
+  const std = make('std');
   if (off) all.std = std;
   else {
-    const top = (P ? P.o : []).filter(c => G.some(g => g.c === c)), left = c => G.some(g => g.c === c && g.left > 0), fill = top.filter(left).concat(top.filter(c => !left(c)));
-    if (fill.length && kind(std) === 'easy') std = make('std', fill);
     const L = [['std', std], ['one', make('one')], ['easy', make('easy')]].filter(y => y[1]).map(y => [y[0], y[1], kind(y[1])]);
     L.filter(y => y[0] === y[2]).concat(L).forEach(y => { if (!all[y[2]]) all[y[2]] = y[1]; });
     v0 = L[0][2];
+    if (v0 === 'easy') all.easy = std;   // 今週の残りが少なく、標準でもゆとりの線に収まる日は、残りを全部入れた方を出す
   }
   TMV = {};
   setBack(BACK && BACK.d === o.d && BACK.m.saved ? { d: o.d, m: { saved: BACK.m.saved } } : null);
@@ -2705,9 +2910,15 @@ function readTime(o, k) {
   const s = a < o.up ? a + 1440 : a, e = s + (z > a ? z - a : z - a + 1440);
   if (s >= end || e > end) { toast('起床（' + hm(o.up) + '）から' + hm(end) + 'の間で指定してください'); return null; }
   if (e - s < 5) { toast('5分以上の長さにしてください'); return null; }
-  const hit = dayEvents(o.d, s, e).find(y => !(o.skip || []).includes(evKey(y)));
-  if (hit) { toast('カレンダーの予定「' + (hit.t || catName(hit.c)) + '」（' + hm(hit.s) + '–' + hm(hit.e) + '）と重なるため、変更できません'); return null; }
   return [s, e];
+}
+// 時刻を読んで go に渡す。カレンダーの予定と重なるときは、止めずに、参加しない（予約した場所で作業する）かを確かめてから進める
+function withTime(o, k, go) {
+  const t = readTime(o, k), y = t && dayEvents(o.d, t[0], t[1]).find(v => !(o.skip || []).includes(evKey(v)));
+  if (!y) { if (t) go(t); return; }
+  sure('カレンダーの予定と重なります', '「' + (y.t || catName(y.c)) + '」（' + hm(y.s) + '–' + hm(y.e) + '）と重なります。' + (isRoom(y) ? '予約した場所で作業する場合は、そのまま進めてください。' : 'この予定に参加しない場合は、そのまま進めてください。') + 'カレンダーは変更しません。', [], isRoom(y) ? 'この場所で作業する' : '参加せずに進める',
+    () => { POP = null; drawPop(); if (addClash(evId(o.d, y), 'off')) go(t); });
+  POP.no = '時刻を選び直す'; drawPop();
 }
 // 計画にも予定にも入っていない時間
 function holes(o, bed) {
@@ -2721,7 +2932,7 @@ const backHtml = o => { const n = backs(o).length; return n ? '<div class="row">
 // 空き時間は、起床から就寝までのうち、予定、移動、食事や支度を除いた分。何に使った作業かは問わない。朝の3案も、就寝後の結果も、この線で決める
 const kindMin = (b, add) => { const M = planMix(b); (add || []).forEach(x => { M[x[0]] = (M[x[0]] || 0) + x[1]; }); return Object.keys(M).filter(k => !k || blockKind(k) === 'work').reduce((n, k) => n + M[k], 0); };
 function freeMin(o, B, bed) {
-  const busy = new Set(); dayEvents(o.d, o.up, bed).concat(B.filter(b => b.k === 'life' || b.k === 'move')).forEach(b => { for (let t = Math.max(o.up, b.s); t < Math.min(bed, b.e); t++) busy.add(t); });
+  const busy = new Set(); dayEvents(o.d, o.up, bed).filter(e => !(o.skip || []).includes(evKey(e))).concat(B.filter(b => b.k === 'life' || b.k === 'move')).forEach(b => { for (let t = Math.max(o.up, b.s); t < Math.min(bed, b.e); t++) busy.add(t); });
   return Math.max(0, bed - o.up - busy.size);
 }
 function kindAt(o, B, bed, work, add) {
@@ -2730,22 +2941,26 @@ function kindAt(o, B, bed, work, add) {
 }
 // その日の結果。実施した分（計画の作業と、予定に無かった作業）だけを数える
 function resultKind(o, bed) {
-  const B = planOf(o.d), skip = o.skip || [];
-  return o.off || !B ? null : kindAt(o, B, bed, B.filter(b => b.k === 'work' && b.s < bed && !skip.includes(planKey(b))).map(b => Object.assign({}, b, { e: b.s + partMin(o, planKey(b), Math.min(b.e, bed) - b.s) })), o.add);
+  const B = planOf(o.d), skip = o.skip || [], busy = busyOf(o, bed);
+  return o.off || !B ? null : kindAt(o, B, bed, B.filter(b => b.k === 'work' && b.s < bed && !skip.includes(planKey(b))).map(b => Object.assign({}, b, { e: b.s + blockMin(o, b, bed, busy, true).length })), o.add);
 }
 const kindLine = o => (o.kind && !o.off ? '<div class="kind"><span>' + (o.d === jstToday() || o.d === (current() || {}).d ? '今日の結果' : 'この日の結果') + '</span><b>' + kindText(o.kind) + '</b></div>' : '');
 function savePlan(o, b, v) {
-  const kind = v || planKind(o.d), pack = n => Object.assign({ b: b.map(x => [x.s, x.e, x.c, x.t.slice(0, n), x.k].concat(x.q ? [x.q] : [], x.q && x.key ? [x.key] : [])) }, kind ? { v: kind } : {});
-  return putNote('plan:' + o.d, pack([40, 20, 10].find(n => JSON.stringify(pack(n)).length <= NOTE_MAX) || 10), readNote('plan:' + o.d));
+  const kind = v || planKind(o.d);
+  return putNote('plan:' + o.d, packPlan(b, kind), readNote('plan:' + o.d));
 }
-const bare = o => { const x = Object.assign({}, o); ['d', 'plan', 'cal', 'plan_kind', 'gs'].forEach(k => delete x[k]); Object.keys(x).forEach(k => { if (x[k] == null || (Array.isArray(x[k]) && !x[k].length)) delete x[k]; }); return x; };
+function packPlan(b, kind) {
+  const pack = n => Object.assign({ b: b.map(x => [x.s, x.e, x.c, x.t.slice(0, n), x.k].concat(x.q ? [x.q] : [], x.q && x.key ? [x.key] : [])) }, kind ? { v: kind } : {});
+  return pack([40, 20, 10].find(n => JSON.stringify(pack(n)).length <= NOTE_MAX) || 10);
+}
+const bare = o => { const x = Object.assign({}, o); ['d', 'plan', 'plan0', 'cal', 'plan_kind', 'gs'].forEach(k => delete x[k]); Object.keys(x).forEach(k => { if (x[k] == null || (Array.isArray(x[k]) && !x[k].length)) delete x[k]; }); return x; };
 const saveDay = (o, patch, more) => putNote('day:' + o.d, bare(Object.assign({}, o, patch)), bare(allDays()[o.d] || {}), more);
 
 // ---------- 今日の一番上 ----------
 // 分類を選ぶ欄。項目だけを軸ごとに並べる。goal なら、目標を立てない項目（役割が「整える」）を外す
 function catOptions(sel, first, goal) {
-  const C = (track() || { cats: [] }).cats.filter(c => !c.up && !(goal && (/^整える/.test(c.role || '') || c.id === 'move'))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = itemOf(sel);
-  const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+  const A = (track() || { cats: [] }).cats, C = A.filter(c => !c.up && !(goal && (/^整える/.test(c.role || '') || c.id === 'move'))).flatMap(c => [c].concat(goal ? [] : A.filter(y => y.pick && y.up === c.id))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = catRow(sel).pick && !goal ? sel : itemOf(sel);
+  const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + (c.up ? '　' : '') + esc(c.name) + '</option>';
   return (first ? '<option value="">' + first + '</option>' : '') + F.map(f => (f ? '<optgroup label="' + esc(f) + '">' : '') + C.filter(c => (c.frame || '') === f).map(opt).join('') + (f ? '</optgroup>' : '')).join('');
 }
 // 計画の枠の内容を選ぶ欄。項目のほかに、自由時間、朝の支度、就寝の支度も選べる（2027-01-01 本人）
@@ -2763,19 +2978,19 @@ function goalHtml(G) {
 const WHO = [['rest', '1人'], ['mate', '複数人']];   // 休憩をだれと過ごすか（2027-01-01 本人）
 // 1日の並び。o の予定と計画を時刻の順に。寝る前まで
 function timeline(o, bed) {
-  const P = shownPlan(o), E = dayEvents(o.d, o.up, bed), now = minOf(o.d, Date.now()), skip = o.skip || [];
+  const P = shownPlan(o), E = dayEvents(o.d, o.up, bed, true), now = minOf(o.d, Date.now()), skip = o.skip || [];
   return E.concat(P, holes(o, bed)).sort((a, b) => a.s - b.s || (a.k === 'ev' ? -1 : 1)).map(b => {
     if (b.k === 'gap') {
       const keep = 'tl:' + o.d + 'g' + b.s;
       return '<li class="k-gap"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">空き<small>押すと枠を追加できます</small></span></summary><div class="b"><label class="fl">内容</label><select id="tcg' + b.s + '" data-tm="tcg' + b.s + '">' + planOptions(TMV['tcg' + b.s] || '', '選択してください') + '</select>' + timeBox('g' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-gapadd="' + b.s + '">枠を追加</button></div></div></details></li>';
     }
-    const off = skip.includes(b.k === 'ev' ? evKey(b) : planKey(b)), here = b.s <= now && now < b.e;
+    const off = b.off || skip.includes(b.k === 'ev' ? evKey(b) : planKey(b)), here = !b.off && b.s <= now && now < b.e;
     const who = b.k === 'rest' && catRow('mate').id ? WHO.find(w => w[0] === (b.c === 'mate' ? 'mate' : 'rest')) : null;
-    const name = who ? b.t || '休憩' : b.k === 'pick' ? '作業を選択' : b.t || catName(b.c), sub = b.t && b.k !== 'life' && b.k !== 'move' && b.k !== 'rest' && !Array.isArray(b.key) ? catName(b.c) : who ? who[1] : '';
-    const head = '<span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
+    const name = who ? b.t || '休憩' : b.k === 'pick' ? '作業を選択' : b.t || catName(b.c), sub = b.t && b.k !== 'life' && b.k !== 'move' && b.k !== 'rest' && !Array.isArray(b.key) ? catName(b.c) : who ? who[1] : '', offT = b.off ? (isRoom(b) ? '場所の予約' : '不参加') : b.at || '';
+    const head = '<span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">' + esc(name) + (sub || offT ? '<small>' + esc([sub, offT].filter(Boolean).join('・')) + '</small>' : '') + '</span>';
     const key = b.k === 'ev' ? 'e' + evKey(b) : planKey(b), keep = 'tl:' + o.d + key;
     const body = b.k === 'ev'
-      ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>'
+      ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>' + (isOpen(o) ? '<div class="row">' + (b.off ? '<button class="small" data-evon="' + evTag(b) + '">予定として数える</button>' : '<button class="small" data-evoff="' + evTag(b) + '">この予定には参加しない</button>') + '</div>' : '')
       : '<label class="fl">内容</label><select data-pcat="' + b.s + '">' + planOptions(b.k === 'pick' ? '' : NAMED[b.t] && NAMED[b.t][1] === b.k ? 't:' + b.t : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + (who ? '<label class="fl">だれと</label><div class="seg">' + WHO.map(w => '<button data-pwho="' + b.s + '|' + w[0] + '" aria-pressed="' + (who === w) + '">' + w[1] + '</button>').join('') + '</div>' : '') + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
     return '<li class="k-' + b.k + (here ? ' here' : '') + (off ? ' off' : '') + '"><details data-keep="' + esc(keep) + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + body + '</div></details></li>';
   }).join('') + (isOpen(o) ? bedRow(o, bed) : '');
@@ -2786,29 +3001,63 @@ const unsure = o => !!o.est && o.ck == null;
 // その日の、実施したかどうかを選ぶもの：カレンダーの予定と、計画の作業。同じ作業が休憩で分かれているときは1行にまとめる
 const didItems = (d, from, to) => dayEvents(d, from, to).concat((planOf(d) || []).filter(b => b.k === 'work' && b.s < to && b.e > from)).sort((a, b) => a.s - b.s);
 const didKey = b => (b.k === 'ev' ? evKey(b) : planKey(b));
-function didRows(L) {
-  const out = [], M = {};
-  L.forEach(b => { const id = b.k === 'work' ? b.c + '|' + b.t : '', r = id && M[id], n = b.e - b.s; if (r) { r.keys.push(didKey(b)); r.mins.push(n); r.min += n; } else { const y = { keys: [didKey(b)], s: b.s, t: b.t || catName(b.c), c: b.c, min: n, mins: [n], ev: b.k === 'ev' }; out.push(y); if (id) M[id] = y; } });
+// 長さは、起床から end までで、実施した予定と重ならない分。仮眠の前に答えた分（ck まで）と、まだの分は、別の行にする
+// done は、そのうち実施した分。cut は、まだ続きのある枠（end の後まで伸びるもの）
+function didRows(L, o, end) {
+  const out = [], M = {}, busy = busyOf(o, end);
+  L.forEach(b => {
+    const ev = b.k === 'ev', k = didKey(b), id = b.k === 'work' ? b.c + '|' + b.t + '|' + (b.s < (o.ck || 0)) : '', n = ev ? Math.min(b.e, end) - Math.max(b.s, o.up) : blockMin(o, b, end, busy).length; if (n <= 0) return;
+    let y = id && M[id]; if (!y) { y = { keys: [], s: b.s, t: b.t || catName(b.c), c: b.c, min: 0, mins: [], done: [], cut: [], ev }; out.push(y); if (id) M[id] = y; }
+    y.keys.push(k); y.mins.push(n); y.min += n; y.cut.push(b.e > end); y.done.push((o.skip || []).includes(k) ? 0 : ev ? partMin(o, k, n) : blockMin(o, b, end, busy, true).length);
+  });
   return out;
 }
 // 初めから外しておくもの。前に答えた分（ck の時刻まで）はそのまま、ほかは授業・勤務・移動だけを「実施した」にする（2027-01-01 本人「1寝るボタンでこれ出すようにして」）
 function firstSkip(d, o) {
   const was = (o && o.skip) || [], till = !o ? -1 : o.ck != null ? o.ck : bedOf(o) != null && !o.est ? o.bed : -1;
   // 日中に「完了」を押した用件の作業も、初めから選んでおく
-  const T = S.today || {}, done = [].concat(T.now || [], T.rest || []).filter(x => x && x.id && todoState(x.id) === 'done' && todoState('drop:' + x.id) !== 'done').map(x => todoKey(x.id));
+  const T = S.today || {}, done = [].concat(T.now || [], T.rest || [], todoAll(d)).filter(x => x && x.id && todoState(x.id) === 'done' && todoState('drop:' + x.id) !== 'done').map(x => todoKey(x.id));
   return didItems(d, 0, 2880).filter(b => was.includes(didKey(b)) || (b.s >= till && !b.f && !(typeof b.key === 'string' && done.includes(b.key)))).map(didKey);
 }
 // 小窓で入れた割合。0は実施していないのと同じに扱う
 const popSkip = () => POP.skip.concat(POP.part.filter(x => !x[1] && !POP.skip.includes(x[0])).map(x => x[0]));
-const cutPart = (d, from, to) => { const K = didItems(d, from, to).map(didKey); return POP.part.filter(x => x[1] > 0 && x[1] < 100 && K.includes(x[0]) && !POP.skip.includes(x[0])); };
-function setPart(keys, v) { const t = String(v).normalize('NFKC').replace(/[^0-9.]/g, ''), n = t === '' ? 100 : Math.min(100, Math.round(+t) || 0), K = keys.split('\n'); POP.part = POP.part.filter(x => !K.includes(x[0])).concat(n < 100 ? K.map(k => [k, n]) : []); POP.touched = true; }
+// 行の、実施した分（分）。on は、どれか1つでも実施したもの
+const rowOn = (o, r) => r.keys.some(k => !(o.skip || []).includes(k)), rowMin = r => r.done.reduce((a, b) => a + b, 0);
+// 保存する part。全部実施したものは入れない。ただし続きのある枠は、後で伸びた分まで実施したことにならないように残す
+const pct = (x, m) => Math.min(99, Math.max(1, Math.round(x / m * 100)));
+const cutPart = () => POP.rows.flatMap(r => r.keys.map((k, i) => (r.done[i] && (r.done[i] < r.mins[i] || r.cut[i]) ? [k, pct(r.done[i], r.mins[i]), r.done[i]] : null)).filter(Boolean));
+// 「90」「90分」「1:30」「1時間30分」「1.5時間」を分にする。空や読めないものは null
+function readMin(v) {
+  const t = String(v == null ? '' : v).normalize('NFKC').replace(/\s/g, ''), m = t.match(/^(?:(\d+(?:\.\d+)?)時間(?:(\d+)分?)?|(\d+):(\d{1,2})|(\d+)分?)$/);
+  return !m ? null : Math.round(m[1] != null ? +m[1] * 60 + +(m[2] || 0) : m[3] != null ? +m[3] * 60 + +m[4] : +m[5]);
+}
+// 行に、実施した時間を入れる。入れた数は POP.want に残し、行の長さが変わるたびに、そこから割り当て直す（入れる順番で結果が変わらないように）
+function setPart(keys, v) {
+  const r = (POP.rows || []).find(x => x.keys.join('\n') === keys), n = readMin(v), K = keys.split('\n'); if (!r) return;
+  offWant(K); POP.touched = true; POP.skip = POP.skip.filter(k => !K.includes(k));
+  if (n != null && n !== r.min) POP.want.push({ keys: K, n });
+  fitRows();
+}
+const offWant = K => { POP.want = POP.want.filter(w => !w.keys.some(k => K.includes(k))); POP.part = POP.part.filter(x => !K.includes(x[0])); };
+// 小窓の行を、今の時刻と答えで数え直す。休憩で分かれた枠には、長さに応じて分け、合計がちょうど合うようにする。予定の時間が変わると計画の枠の長さも変わるので、2回
+function fitRows() {
+  const rows = () => { if (POP.live) return []; const { o, end } = popDay(); return isNaN(end) || isNaN(o.up) ? [] : didRows(didItems(o.d, o.up, end), o, end); };
+  for (let i = 0; i < 2; i++) rows().forEach(r => {
+    const w = POP.want.find(y => y.keys.some(k => r.keys.includes(k))), n = w && Math.min(w.n, r.min); if (!w || rowMin(r) === n) return;
+    POP.part = POP.part.filter(x => !r.keys.includes(x[0])); POP.skip = POP.skip.filter(k => !r.keys.includes(k)); if (n === r.min) return;
+    let sum = 0, was = 0; r.mins.forEach((m, j) => { sum += m; const to = Math.round(n * sum / r.min), x = to - was; was = to; if (x < m) POP.part.push([r.keys[j], x && pct(x, m), x]); });
+  });
+  return (POP.rows = rows());
+}
+// 開いたときに、前に入れた時間を POP.want に移す
+function keepWant() { POP.want = []; fitRows().forEach(r => { if (r.keys.some(k => POP.part.some(x => x[0] === k))) POP.want.push({ keys: r.keys, n: rowMin(r) }); }); POP.part = cutPart().filter(x => POP.part.some(y => y[0] === x[0])); }
 const cutSkip = (d, skip, from, to) => { const K = didItems(d, from, to).map(didKey); return skip.filter(k => K.includes(k)); };
 // その日できたこと：[見出し, [[題, 補足], …]] の並び
 function didParts(o) {
   const end = Number.isInteger(o.bed) ? o.bed : minOf(o.d, Date.now()), skip = o.skip || [], out = [], T = S.today || {}, A = S.actions || {}, at = t => { const m = minOf(o.d, ts(t)); return m >= o.up && m <= end + 30; };
-  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|meal|sleep)$/.test(b.c))).map(r => { const n = r.keys.length ? partOf(o, r.keys[0]) : 100; return [r.t, dur(r.mins.reduce((a, m, i) => a + partMin(o, r.keys[i], m), 0)) + (n < 100 ? '（' + n + '%）' : '')]; }).concat((o.add || []).map(x => [catName(x[0]), dur(x[1])]));
+  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|meal|sleep)$/.test(b.c)), o, end).map(r => { const n = rowMin(r); return [r.t, dur(n) + (n < r.min ? '（予定 ' + dur(r.min) + '）' : '')]; }).concat((o.add || []).filter(x => blockKind(itemOf(x[0])) === 'work').map(x => [catName(x[0]), dur(x[1])]));
   const todo = A.todo || {}, on = id => todo[id] && todo[id].state === 'done' && !(todo['drop:' + id] && todo['drop:' + id].state === 'done') && at(todo[id].at), L = k => (Array.isArray(T[k]) ? T[k] : []).filter(x => x && x.id);
-  const F = L('now').concat(L('rest'), L('soon')).filter(x => on(x.id)).map(x => split(x.title).t.replace(/^自分で：/, ''))
+  const F = todoAll(o.d).concat(myTodos().filter(x => x.start > o.d), L('soon')).filter(x => on(x.id)).map(x => split(x.title).t.replace(/^自分で：/, ''))
     .concat(((S.replies || {}).items || []).filter(r => r && r.id && on(r.id)).map(r => '返信：' + (r.to_label || r.subject || 'メール')), offers().filter(x => on('did:' + x.id)).map(x => '応募：' + x.title),
       L('approvals').filter(x => { const a = (A.approvals || {})[x.id]; return a && /^(ok|approved)$/.test(a.state || a.status || '') && at(a.at); }).map(x => '承認：' + x.title),
       (((track() || {}).done || {})[o.d] || []).filter(r => r[1] === 'done').map(r => split(r[0]).t.replace(/^自分で：/, '')));
@@ -2818,6 +3067,24 @@ function didParts(o) {
   if (F2.length) out.push(['完了した用件', F2.map(t => [t, ''])]);
   if (G.length) out.push(['達成した目標', G.map(g => [catName(g[0]), dur(g[1])])]);
   return out;
+}
+// 就寝の記録の後に出す「1日の帯」。起床から就寝までを、何に使ったかの色で塗る（2027-01-01 本人「一日の帯でいいよ」）
+// 進まなかった日に低い数字を並べないよう、目標の結果は半分以上のときだけ出す。時刻の分からない追加の活動は、下の時間にだけ入れる
+const NB = [['learn', '学習', '#6f9bff'], ['do', '活動・用件', '#f2994a'], ['meal', '食事', '#e7c66b'], ['rest', '休憩', '#63c2b2'], ['life', '支度・移動', '#8b95b5']];
+const nbOf = c => { const f = itemOf(famOf(c)), k = blockKind(f); return f === 'meal' ? 'meal' : f === 'sleep' || k === 'rest' ? 'rest' : k === 'life' || k === 'move' ? 'life' : /^(eng|study)$/.test(f) ? 'learn' : 'do'; };
+function nightBand(o, end) {
+  const out = []; (count(o, end, true).line || []).forEach(v => { const k = v ? nbOf(v.c) : '', g = out[out.length - 1]; if (g && g[0] === k) g[1]++; else out.push([k, 1]); });
+  return out;
+}
+function nightHtml(o) {
+  const end = Number.isInteger(o.bed) ? o.bed : minOf(o.d, Date.now()), B = nightBand(o, end), col = k => (NB.find(x => x[0] === k) || [0, 0, 'transparent'])[2], s = o.sum || { cats: {}, goals: [] };
+  const top = {}; Object.keys(s.cats || {}).forEach(c => { const f = famOf(c); if (/^(learn|do)$/.test(nbOf(c)) && c !== 'none') top[f] = (top[f] || 0) + s.cats[c]; });
+  const L = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 3), G = (s.goals || []).map(g => ({ today: g[1], target: g[2] })), p = o.off || unsure(o) ? null : rate(G);
+  const n = Object.values(allDays()).filter(x => Number.isInteger(x.up) && x.d <= o.d && x.d >= ((track() || {}).start || '')).length, h = didDone(o);
+  return '<div class="ttl">' + (o.off ? '休養日はこれで終わりです。' : '今日は終わりです。') + '<br>お疲れさまでした。</div>' +
+    (B.length ? '<div class="nb" role="img" aria-label="起床から就寝までの時間の使い方">' + B.map(x => '<i style="flex:' + x[1] + ';background:' + col(x[0]) + '"></i>').join('') + '</div><div class="nax"><span>' + hm(o.up) + '</span><span>' + hm(end) + '</span></div><div class="nkey">' + NB.filter(k => B.some(x => x[0] === k[0])).map(k => '<span><i style="background:' + k[2] + '"></i>' + k[1] + '</span>').join('') + '</div>' : '') +
+    kindLine(o) + (L.length ? '<div>' + L.map(c => esc(catName(c)) + ' ' + dur(top[c])).join('・') + '</div>' : '') + (p != null && p >= 50 ? '<div>目標 ' + dur(sumBy(G, 'target')) + 'のうち ' + dur(G.reduce((n, g) => n + Math.min(g.today, g.target), 0)) + '</div>' : '') +
+    '<div class="why">記録の' + n + '日目です。ゆっくりお休みください。</div>' + (h ? '<details data-keep="nb:' + o.d + '"><summary>今日できたこと</summary>' + h + '</details>' : '') + '<div class="row"><button class="main" id="tkClose">おやすみなさい</button></div>';
 }
 const didDone = o => didParts(o).map(p => '<div class="fl">' + p[0] + '</div><ul class="did">' + p[1].map(x => '<li><span>' + esc(x[0]) + '</span>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</li>').join('') + '</ul>').join('');
 function resultHtml(o, log) {
@@ -2849,11 +3116,13 @@ function viewHtml(s, L) {
 }
 // 過ぎた日を開いたとき：その日の予定と計画、済みにした用件
 function pastHtml(d, x) {
-  const skip = (x && x.skip) || [], P = ((x && x.plan) || []).map(b => ({ s: b[0], e: b[1], c: b[2], t: b[3] || '', k: b[4] }));
-  const L = (P.length ? P : x ? planOf(d) || [] : []).filter(b => b.k !== 'pick').map(b => [b.s, b.e, b.t || catName(b.c), skip.includes(planKey(b)), partOf(x || {}, planKey(b))])
-    .concat(((x && x.cal) || []).map(e => [e[0], e[1], e[3], skip.some(k => String(k).startsWith(e[0] + '|')), (((x && x.part) || []).find(y => String(y[0]).startsWith(e[0] + '|')) || [0, 100])[1]])).sort((a, b) => a[0] - b[0]);
+  const first = readNote('first:' + d); if (x && !(x.plan0 || []).length && first && Array.isArray(first.b)) x = Object.assign({}, x, { plan0: first.b });
+  const R = clashList(), skip = (x && x.skip) || [], P = ((x && x.plan) || []).map(b => ({ s: b[0], e: b[1], c: b[2], t: b[3] || '', k: b[4] }));
+  const L = (P.length ? P : x ? planOf(d) || [] : []).filter(b => b.k !== 'pick').map(b => [b.s, b.e, b.t || catName(b.c), skip.includes(planKey(b)) ? '未実施' : '', partMin(x || {}, planKey(b), b.e - b.s)])
+    .concat(((x && x.cal) || []).map(e => [e[0], e[1], e[3], offOf(R, d, { s: e[0], e: e[1], t: e[3], c: classify(e[3], e[2]) }) ? '不参加' : skip.some(k => String(k).startsWith(e[0] + '|')) ? '未実施' : '', didMin(((x && x.part) || []).find(y => String(y[0]).startsWith(e[0] + '|')), e[1] - e[0])])).sort((a, b) => a[0] - b[0]);
   const F = ((track() || {}).done || {})[d] || [], box = (k, name, li) => '<details data-keep="' + k + d + '"' + (KEEP.has(k + d) ? ' open' : '') + '><summary>' + name + '</summary><ul class="plain">' + li + '</ul></details>';
-  return (L.length ? box('pl:', 'この日の予定と計画', L.map(r => '<li><span>' + hm(r[0]) + '–' + hm(r[1]) + ' ' + esc(r[2]) + '</span><span class="why">' + (r[3] ? '未実施' : r[4] < 100 ? r[4] + '%' : '') + '</span></li>').join('')) : '') +
+  return (L.length ? box('pl:', (((x && x.plan0) || []).length ? '最終の計画と予定' : 'この日の予定と計画'), L.map(r => '<li><span>' + hm(r[0]) + '–' + hm(r[1]) + ' ' + esc(r[2]) + '</span><span class="why">' + (r[3] || (r[4] < r[1] - r[0] ? dur(r[4]) : '')) + '</span></li>').join('')) : '') +
+    (((x && x.plan0) || []).length && !eq(x.plan0, x.plan) ? box('p0:', '朝に決めた計画', x.plan0.filter(b => b[4] !== 'pick').map(b => '<li><span>' + hm(b[0]) + '–' + hm(b[1]) + ' ' + esc(b[3] || catName(b[2])) + '</span></li>').join('')) : '') +
     (F.length ? box('dn:', '対応した用件 ' + F.length + '件', F.map(r => '<li><span>' + esc(r[0]) + '</span><span class="why">' + (r[1] === 'drop' ? '対応不要' : '完了') + '</span></li>').join('')) : '');
 }
 let WAITING = false;   // 選んでいる途中で後回しにした描き直しがある
@@ -2886,11 +3155,12 @@ function gapHtml() {
 }
 // 週の最初の記録の日に、先週の結果と今週の目標を出す
 function weekHtml(o) {
+  if (weekAsk()) return '<div class="item one"><div><b>今週の目標が未入力です</b><div class="why">' + span(weekOf(o.d)) + '</div></div><button class="small" id="wkGo">入力する</button></div>';
   const w = weekOf(o.d), D = allDays(), R = weekRows(o.d), was = addDay(w[0], -1), L = Object.keys(D).some(d => d >= weekOf(was)[0] && d <= was && D[d].sum) ? weekRows(was) : [], r = L.length ? rate(L) : null;
   if (!R.length || o.d < (track().start || '') || Object.keys(D).some(d => d >= w[0] && d < o.d && Number.isInteger(D[d].up))) return '';
   return '<div class="item"><div class="ttl">今週の目標（' + span(w) + '）</div><div class="why">' + R.map(g => esc(catName(g.c)) + ' ' + dur(g.target)).join('・') + (R.length > 1 ? '（合計 ' + dur(sumBy(R, 'target')) + '）' : '') + '</div>' +
     (L.length ? '<details data-keep="wk:was"' + (KEEP.has('wk:was') ? ' open' : '') + '><summary>先週の結果' + (r == null ? '' : '（達成 ' + r + '%）') + '</summary>' + goalHtml(L) + '</details>' : '') +
-    '<div class="row"><button class="small" id="wkEdit">今週の目標を変更</button></div></div>';
+    '<div class="row"><button class="small" id="wkGo">今週の目標を変更</button></div></div>';
 }
 // 長い予定の間の目標：カレンダーの2日以上の予定を、今月から2か月先の月末までまとめて出し、その間の勉強の量を選んでもらう（2026-12-31 本人）
 // 月が変わると、次の1か月分が増える。答えたものと、もっと長い予定の中に入るものは出さない
@@ -2954,7 +3224,7 @@ function drawDay() {
     const here = all.filter(b => b.s <= now && now < b.e).sort((a, b) => (a.k === 'ev' ? 0 : 1) - (b.k === 'ev' ? 0 : 1) || b.s - a.s)[0], next = all.find(b => b.s > now);
     const line = (l, b) => b ? '<div class="nowl"><span>' + l + '</span><b>' + esc(b.t || catName(b.c)) + '</b><span>' + (l === '現在' ? hm(b.e) + 'まで' : hm(b.s) + 'から') + '</span></div>' : '';
     const picks = d ? d.b.filter(b => b.k === 'pick').length : 0;
-    html('trk', weekHtml(o) + '<div class="item"><div class="ttl">' + (d ? '今日の計画の案' : md(o.d) + 'の計画') + '</div>' +
+    html('trk', clashCard() + weekHtml(o) + '<div class="item"><div class="ttl">' + (d ? '今日の計画の案' : md(o.d) + 'の計画') + '</div>' +
       '<div class="why">' + hm(o.up) + ' 起床' + (o.sleep ? '・睡眠 ' + dur(o.sleep) : '') + '・' + hm(bed) + ' 就寝の目安' + (o.off ? '・休養日' : '') + '</div>' +
       (d ? plan3Html(d) + (picks ? '<div class="why">「作業を選択」の枠を押すと、内容を選べます。未選択の枠は空白として集計します。</div>' : '') + backHtml(o) + '<ul class="tl">' + timeline(o, bed) + '</ul>' +
           '<div class="row"><button class="main" id="tkPlanOk">この計画で進める</button><button id="tkOff">' + (d.off ? '休養日を取り消す' : '休養日にする') + '</button></div><div class="row">' + (d.re && !o.off ? '<button id="tkPlanNo">決めた計画に戻る</button>' : '') + '<button id="tkBed">就寝</button></div>'
@@ -2993,7 +3263,128 @@ function wakeMaybe() {
 }
 // 計画を選んでいる間は、お知らせと残高の小窓を出さない（起床から1時間まで）
 const planning = () => { const o = track() && current(); return !!o && isOpen(o) && (!!draftOf(o) || !planOf(o.d)) && minOf(o.d, Date.now()) - o.up < 60; };
-const nextPop = () => { if (!wakeMaybe() && !planning() && !mornMaybe()) balMaybe(); };
+const nextPop = () => { if (!wakeMaybe() && !weekMaybe() && !planning() && !mornMaybe() && !clashMaybe()) balMaybe(); };
+// ---------- 予定の重なり ----------
+// 1週間先までの予定どうしの重なりと、今日の計画に後から入った予定を、自分から出して選んでもらう。カレンダーの予定には手を加えない
+// （2027-01-01 本人「ダブりがあったらポップアップで変えてくださいにして」「勝手に予約したらカレンダーに入る…入力できなくなったら困る」）
+const K_CLL = 'today.clashLater', CL_DAYS = 7, CL_MIN = 5;
+const clKey = c => (c.p ? 'p:' + evId(c.d, c.p) : evId(c.d, c.a) + '+' + evId(c.d, c.b).slice(11));
+const putClash = f => { const was = { r: (newer('track:clash', (track() || {}).clash) || {}).r || [] }, old = addDay(jstToday(), -CL_KEEP); return putNote('track:clash', { r: f(was.r.filter(x => clEnd(x[0]) >= old)) }, was); };
+const addClash = (key, v) => putClash(R => R.filter(x => x[0] !== key).concat([[key, v]]));
+// 参加する予定に戻す。期間でまとめて外した中の1件なら、全部戻すか、その1件だけかを聞く
+function clashBack(d, e) {
+  const id = evId(d, e), K = evIds(d, e), R = clashList(), G = rangeOf(R, id, e.c).map(x => x[0]), say = () => toast('参加する予定に戻しました');
+  if (!G.length) { if (putClash(L => L.filter(x => !K.includes(x[0])))) say(); return; }
+  sure('この期間の授業を、すべて参加に戻しますか', '「' + (e.t || catName(e.c)) + '」は、期間でまとめて欠席にした授業です。', [], 'すべて戻す', () => { if (putClash(L => L.filter(x => !K.includes(x[0]) && !G.includes(x[0])))) { POP = null; drawPop(); drawTrack(); say(); } });
+  POP.no = 'この授業だけ戻す'; POP.noGo = () => { if (putClash(L => L.filter(x => !K.includes(x[0])).concat([[id, 'on']]))) { POP = null; drawPop(); drawTrack(); say(); } }; drawPop();
+}
+function clashes() {
+  const T = track(), R = clashList(), out = []; if (!T || jstToday() < (T.start || '')) return out;
+  const kept = new Set(R.filter(x => x[1] === 'keep').map(x => x[0])), o = current();
+  if (isOpen(o) && !forgot(o) && !draftOf(o) && planOf(o.d)) {
+    const now = minOf(o.d, Date.now()), W = planOf(o.d).filter(b => b.k === 'work' || b.k === 'pick');
+    dayEvents(o.d, now, bedTarget(o)).forEach(e => { const L = W.filter(b => Math.min(b.e, e.e) - Math.max(b.s, e.s) >= CL_MIN); if (L.length && !(o.skip || []).includes(evKey(e)) && !kept.has(evId(o.d, e))) out.push({ d: o.d, p: e, w: L }); });
+  }
+  for (let i = 0; i < CL_DAYS; i++) {
+    const d = addDay(jstToday(), i), now = minOf(d, Date.now()), L = dayEvents(d, 0, 1440).filter(e => e.e > now && e.c !== 'move');
+    L.forEach((a, n) => L.slice(n + 1).forEach(b => { if (b.s < 0 || Math.min(a.e, b.e) - Math.max(a.s, b.s) < CL_MIN || evTag(a) === evTag(b)) return; const c = { d, a, b }; if (!kept.has(clKey(c))) out.push(c); }));
+  }
+  return out;
+}
+const clLater = () => { try { const x = JSON.parse(localStorage.getItem(K_CLL) || '{}'); return x.d === jstToday() ? x.k || [] : []; } catch (e) { return []; } };
+function clashMaybe() {
+  if (balShown || !fresh || $('main').hidden || POP) return false;
+  const was = clLater(), c = clashes().find(x => !was.includes(clKey(x))); if (!c) return false;
+  POPPED = Date.now(); POP = { kind: 'clash', auto: true, c }; drawPop(); return true;
+}
+const clDay = m => short(addDay(POP.c.d, Math.floor(m / 1440)));
+const clTime = e => (e.s < 0 || e.e > 2880 ? clDay(e.s) + ' ' + hm(e.s) + '–' + clDay(e.e) + ' ' + hm(e.e) : hm(e.s) + '–' + hm(e.e)), clName = e => esc(e.t || catName(e.c)) + '<br><small>' + clTime(e) + '</small>';
+const clLine = e => '<div class="added"><span>' + clName(e) + '</span></div>';
+function clashForm() {
+  const c = POP.c, B = (id, t, main) => '<button' + (main ? ' class="main"' : '') + ' id="' + id + '">' + t + '</button>', col = L => '<div class="row stack">' + L.join('') + '</div>';
+  if (c.p) return '<div class="ttl">予定と計画が重なっています</div><div class="why">' + md(c.d) + '。カレンダーの予定は変更しません。</div><div class="fl">カレンダーの予定</div>' + clLine(c.p) + '<div class="fl">計画</div>' + c.w.map(b => clLine({ s: b.s, e: b.e, t: b.t || (b.k === 'pick' ? '作業を選択' : catName(b.c)) })).join('') +
+    col(isRoom(c.p) ? [B('clOff', 'この場所で、計画の作業をする', 1), B('clCut', '予約の時間を空けて、計画を短くする'), B('clRe', '計画を作り直す'), B('clLater', 'このままにする')]
+      : [B('clRe', '予定に合わせて計画を作り直す', 1), B('clCut', '重なる分だけ計画を短くする'), B('clOff', 'この予定には参加しない'), B('clLater', 'このままにする')]);
+  return '<div class="ttl">どちらが実際の予定ですか</div><div class="why">' + md(c.d) + 'の予定が重なっています。選んだ方だけを、計画と記録に入れます。カレンダーは変更しません。</div>' +
+    col([B('clA', clName(c.a), 1), B('clB', clName(c.b), 1), B('clBoth', '両方とも実際の予定'), B('clLater', '後で選ぶ')]);
+}
+// d を含む長い予定（登録した期間か、カレンダーの2日以上の予定）
+const spanOn = d => trips().filter(t => t.a <= d && d <= t.b).map(t => [t.a, t.b, t.n]).concat(longEvents().filter(e => e.d <= d && d <= e.u).map(e => [e.d, e.u, e.t]))[0];
+const clNext = () => { POP = null; drawPop(); drawTrack(); nextPop(); };
+function pressClash(id) {
+  const c = POP && POP.c, o = current(); if (!c) return;
+  if (id === 'clLater') { const k = clLater().concat(clKey(c)); try { localStorage.setItem(K_CLL, JSON.stringify({ d: jstToday(), k })); } catch (e) {} if (!c.p) toast('「今日」の画面からいつでも選べます。明日、もう一度お聞きします'); clNext(); return; }
+  if (id === 'clBoth') { if (addClash(clKey(c), 'keep')) { toast('両方に参加するものとして記録しました'); clNext(); } return; }
+  if (id === 'clCut') { POP = null; drawPop(); editPlan(o, B => placeBlock(B, { s: c.p.s, e: c.p.e, c: '', t: '', k: 'cut' }).filter(b => b.k !== 'cut')); toast('計画を予定に合わせて短くしました'); nextPop(); return; }
+  if (id === 'clRe') { POP = null; drawPop(); makeDraft(o, false); showTab('today'); drawTrack(); return; }
+  const x = id === 'clOff' ? c.p : id === 'clA' ? c.b : c.a; if (!addClash(evId(c.d, x, !c.p && evId(c.d, c.a) === evId(c.d, c.b)), 'off')) return;
+  toast(c.p && isRoom(x) ? '計画どおりに作業するものとして記録しました' : '「' + (x.t || catName(x.c)) + '」は不参加として記録しました');
+  const w = !c.p && x.c === 'class' && spanOn(c.d);
+  if (w && w[1] > c.d) { const k = [w[0], w[1]]; POP = null; sure('この期間の授業は、すべて欠席しますか', '「' + w[2] + '」（' + span(k) + '）の間の授業を、予定として数えないようにします。', [], 'すべて欠席する', () => { addClash(w[0] + '~' + w[1] + '|class', 'off'); clNext(); }); POP.no = 'この授業だけ'; POP.noGo = clNext; drawPop(); return; }
+  clNext();
+}
+const clashCard = () => { const n = clashes().length; return n ? '<div class="item one"><div><b>予定の重なりが' + n + '件あります</b><div class="why">実際の予定か、計画の直し方を選んでください</div></div><button class="small" id="clGo">確認する</button></div>' : ''; };
+// ---------- 今週の目標の入力 ----------
+// 週の最初の日から、答えるまで毎日、起床の後に出す（2027-01-01 本人「今週の目標が毎週必ず答えるように…入ってなかったら毎日出す」）
+// 答えた週は、設定の wk（その週の最初の日）に残す。時間は、旅行などで減らす分を入れた、この週に実際に使う時間で聞く
+const K_WKL = 'today.weekLater', GB_BIG = 180;
+const weekShare = (g, a) => weekDays(a).reduce((n, d) => n + (d >= g.s ? shareOn(d) : 0), 0);   // 1週間そのままなら 700
+const weekAsk = () => { const T = track(), d = goalDay(); return !!T && !!T.start && d >= T.start && settings().wk !== thisWeek() && weekDays(d).some(x => x >= d && shareOn(x) > 0); };
+function weekMaybe() {
+  if (balShown || !fresh || $('main').hidden || !weekAsk()) return false;
+  const o = current(); if (!isOpen(o) || forgot(o)) return false;
+  let later = ''; try { later = localStorage.getItem(K_WKL) || ''; } catch (e) {}
+  if (later === jstToday()) return false;
+  POPPED = Date.now(); openWeek(); return true;
+}
+const hourText = m => (m ? String(+(m / 60).toFixed(2)) : '');
+function openWeek() {
+  const B = goalBook(), a = thisWeek(), z = weekOf(a)[1], P = periodOf(B, a) || { o: B.g.map(g => g.c), h: {} }, prev = addDay(a, -1), L = prev >= ((track() || {}).start || '') ? weekRows(prev) : [];
+  POP = { kind: 'week', a, auto: true, rows: P.o.filter(c => B.g.find(g => g.c === c).s <= z).map(c => { const n = weekSum(B, B.g.find(g => g.c === c), a).week; return { c, v: hourText(n), was: n, last: L.find(x => x.c === c) }; }) };
+  drawPop();
+}
+// この週の残りの日の、予定・睡眠・食事などを除いた時間。目安として出す
+function weekFree(a) {
+  const s = settings(), up = toMin(s.wake), b = toMin(s.bed), bed = b <= up ? b + 1440 : b, life = s.life.reduce((n, m) => n + m, 0) + (s.ready || 0);
+  return weekDays(a).filter(d => d >= goalDay()).reduce((n, d) => { const busy = new Set(); dayEvents(d, up, bed).forEach(e => { for (let t = Math.max(up, e.s); t < Math.min(bed, e.e); t++) busy.add(t); }); return n + Math.max(0, bed - up - busy.size - life); }, 0);
+}
+const readHours = v => { const t = String(v == null ? '' : v).normalize('NFKC').trim(); return !t ? 0 : /^\d+(\.\d+)?$/.test(t) && +t <= 168 ? Math.round(+t * 4) * 15 : NaN; };
+const weekTotal = R => R.reduce((n, r) => n + (readHours(r.v) || 0), 0);
+function weekForm(err) {
+  const w = weekOf(POP.a), free = weekFree(POP.a), cut = trips().filter(t => t.k < 100 && t.a <= w[1] && t.b >= w[0]);
+  return '<div class="ttl">今週の目標（' + span(w) + '）</div><div class="why">今週、それぞれに使う時間を入力してください。毎日の計画は、この時間に合わせて作ります。</div>' +
+    POP.rows.map((r, i) => '<label class="bal wk1"><span>' + esc(catName(r.c)) + (r.last ? '<small>先週 ' + dur(r.last.today) + ' / ' + dur(r.last.target) + '</small>' : '') + '</span><input id="wk' + i + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(r.v) + '" aria-label="' + esc(catName(r.c)) + 'の時間"><em>時間</em></label>').join('') +
+    '<div class="addrow"><select id="wkCat" aria-label="項目を追加">' + catOptions('', '項目を追加', true) + '</select></div>' +
+    '<div class="wk" id="wkSum">' + weekSumText() + '</div><div class="why">空き時間の目安は ' + dur(Math.round(free / 30) * 30) + 'です（今日から' + short(w[1]) + 'まで。予定、睡眠、食事などを除きます）。空欄の項目は、目標の時間を取りません（期限のある用件は計画に入ります）。' +
+    (cut.length ? cut.map(t => esc(t.n || '登録した期間')).join('、') + 'の間は、計画に入れる量を減らします。' : '') + '</div>' + err +
+    '<div class="row"><button class="main" id="wkOk">この目標で始める</button><button id="wkLater">後で入力</button></div>';
+}
+const weekSumText = () => '合計 ' + dur(weekTotal(POP.rows));
+// 大きく変わる項目（3時間以上、かつ元の半分以上）。無かった項目は20時間から
+const bigRows = (was, B, a) => B.g.map(g => { const o = was.g.find(x => x.c === g.c), n = weekSum(B, g, a).week, m = o ? weekSum(was, o, a).week : 0, d = Math.abs(n - m); return (m ? d >= GB_BIG && d * 2 >= m : n >= 1200) ? [catName(g.c), m ? '変更前 ' + dur(m) : '新しい項目', n ? dur(n) : '目標なし'] : null; }).filter(Boolean);
+const BIG_Q = '本当に、この数字に変更してよろしいですか';
+function saveWeek() {
+  keepPop();
+  const a = POP.a, R = POP.rows, B = goalBook(), was = goalBook();
+  if (R.some(r => isNaN(readHours(r.v)))) { POP.err = '時間は数字で入力してください（168まで）'; drawPop(); return; }
+  const mod = R.filter(r => readHours(r.v) !== readHours(hourText(r.was))), z = weekOf(a)[1];
+  mod.forEach(r => { if (!B.g.some(g => g.c === r.c)) { B.g.push({ c: r.c, s: a, g: '', m: [] }); B.p.forEach(x => x.o.push(r.c)); } });
+  mod.forEach(r => { const g = B.g.find(x => x.c === r.c); if (g.s > z && readHours(r.v)) g.s = a; });   // これからの週に始める目標を、今週から始める
+  // 旅行や半端な日数のある週の数字は、その週だけのものにする。ふつうの週は、次に登録してある週の前まで続ける
+  const odd = weekDays(a).reduce((n, d) => n + shareOn(d), 0) !== 700;
+  if (mod.length) setWeek(B, a, odd, P => mod.forEach(r => { const n = readHours(r.v); if (n) P.h[r.c] = weekShare(B.g.find(g => g.c === r.c), a) === 700 ? { w: n } : { w: n, t: n }; else delete P.h[r.c]; }));
+  const go = () => { if ((mod.length && !saveBook(B, was)) || !saveSettings({ wk: a })) return; POP = null; drawPop(); toast('今週の目標を保存しました'); if (mod.length) remake(a); if (!POP) nextPop(); };
+  const big = mod.length ? bigRows(was, B, a) : [], D = weekRows(a), left = R.reduce((n, r) => n + Math.max(0, (readHours(r.v) || 0) - ((D.find(x => x.c === r.c) || {}).today || 0)), 0), over = left > weekFree(a) && mod.length;
+  if (big.length || over) sure(BIG_Q, over ? '残りの時間の合計が、今週の空き時間の目安を超えています。' : '前の数字から大きく変わります。', big, 'この目標で始める', go); else go();
+}
+// 目標を変えた日は、その日の計画から合わせる。決めた計画があれば、作り直すかを聞く（2027-01-01 本人「その日以降の計画は、変えた数字に合わせて」）
+function remake(a) {
+  const o = current();
+  if (a !== thisWeek() || !isOpen(o) || forgot(o) || o.off) return;
+  if (draftOf(o)) { makeDraft(o, false); drawTrack(); } else if (planOf(o.d)) {
+    POP = null; sure('今日の計画も作り直しますか', '変更した目標に合わせて、これからの時間の計画を作り直します。済ませた分は、そのまま残ります。', [], '計画を作り直す', () => { POP = null; drawPop(); makeDraft(current(), false); showTab('today'); drawTrack(); }); POP.no = '今の計画のまま'; POP.noGo = nextPop; drawPop();
+  }
+}
 // ---------- 今朝の一言 ----------
 // [体調 0 低い・1 ふつう・2 高い, 言葉, 誰, 出典]。すべて原文を確かめたもの（2027-01-01）。足すときも、原文を確かめてから
 const WORDS = [
@@ -3037,23 +3428,26 @@ function wakeNap(o) {
 }
 function openBed() {
   const o = current();
-  POP = { kind: 'bed', d: o.d, events: (o.events || [null, null, null]).slice(), skip: firstSkip(o.d, o), part: (o.part || []).slice(), add: (o.add || []).slice(), was: { events: o.events || null, skip: o.skip || [], part: o.part || [], add: o.add || [] }, at: hm2(minOf(o.d, Date.now())), pressed: minOf(o.d, Date.now()) };
-  drawPop();
+  POP = { kind: 'bed', d: o.d, events: (o.events || [null, null, null]).slice(), skip: firstSkip(o.d, o), part: (o.part || []).slice(), add: (o.add || []).map(a => a.slice()), was: { events: o.events || null, skip: o.skip || [], part: o.part || [], add: o.add || [] }, at: hm2(minOf(o.d, Date.now())), pressed: minOf(o.d, Date.now()) };
+  keepWant(); drawPop();
 }
 // 寝た時刻（その日の0時からの分）。起きた時刻より前か、小窓を開いた時に翌日のその時刻を過ぎていれば、翌日とみなす
 // 確かめてから進む小窓。go は「登録する」などを押したときにすること。「戻る」で、開く前の小窓（書きかけ）に戻る
 function sure(t, why, rows, ok, go) { POP = { kind: 'sure', t, why, rows, ok, go, back: POP }; POPPED = Date.now(); drawPop(); }
 const bedMin = (o, t) => { const m = toMin(t); return isNaN(m) ? NaN : m < o.up || (POP && POP.kind === 'bed' && m + 1440 <= POP.pressed + 5) ? m + 1440 : m; };
 function drawPop() {
-  $('tkPop').hidden = !POP; $('tkPop').className = POP && POP.kind === 'word' ? 'pop wipe' : 'pop';
+  $('tkPop').hidden = !POP; $('tkPop').className = POP && POP.kind === 'word' ? 'pop wipe' : POP && POP.kind === 'did' ? 'pop night' : 'pop';
   if (!POP) { html('tkCard', ''); return; }
   const err = POP.err ? '<div class="err">' + esc(POP.err) + '</div>' : '';
   if (POP.kind === 'sure') html('tkCard', '<div class="sure"><div class="ttl">' + esc(POP.t) + '</div><div class="why">' + esc(POP.why) + '</div>' + (POP.rows.length ? '<ul>' + POP.rows.map(r => '<li><div>' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></div><b>' + esc(r[2]) + '</b></li>').join('') + '</ul>' : '') +
-    '<div class="row"><button class="main" id="sureOk">' + esc(POP.ok) + '</button><button id="sureNo">戻る</button></div></div>');
+    '<div class="row"><button class="main" id="sureOk">' + esc(POP.ok) + '</button><button id="sureNo">' + esc(POP.no || '戻る') + '</button></div></div>');
   else if (POP.kind === 'word') { const w = WORDS[POP.w]; html('tkCard', '<div class="why">今朝の一言</div><blockquote>' + esc(w[1]) + '</blockquote><div><b>' + esc(w[2]) + '</b><small>' + esc(w[3]) + '</small></div><div class="row"><button class="main" id="wordOk">今日の計画へ</button></div>'); }
-  else if (POP.kind === 'did') { const o = allDays()[POP.d] || { d: POP.d, up: 0 }, h = didDone(o); html('tkCard', kindLine(o) + '<div class="ttl">今日できたこと</div>' + (h || '<div class="why">記録された項目はありません。ゆっくりお休みください。</div>') + '<div class="row"><button class="main" id="tkClose">おやすみなさい</button></div>'); }
+  else if (POP.kind === 'did') html('tkCard', nightHtml(allDays()[POP.d] || { d: POP.d, up: 0 }));
   else if (POP.kind === 'goal') html('tkCard', goalForm(err));
   else if (POP.kind === 'trip') html('tkCard', tripForm(err));
+  else if (POP.kind === 'clash') html('tkCard', clashForm());
+  else if (POP.kind === 'split') html('tkCard', splitForm());
+  else if (POP.kind === 'week') { html('tkCard', weekForm(err)); POP.rows.forEach((x, i) => { $('wk' + i).value = x.v; }); }
   else if (POP.kind === 'fix') html('tkCard', fixForm(err));
   else if (POP.kind === 'nap') {
     html('tkCard', '<div class="ttl">' + dur(POP.since) + 'の睡眠です。仮眠でしたか</div><div class="why">仮眠として記録すると、' + md(POP.d) + 'の続きになります。</div><div class="row"><button class="main" id="tkNap">仮眠として記録</button><button class="main" id="tkNew">新しい1日を始める</button></div>' + (POP.must ? '' : '<div class="row"><button id="tkClose">戻る</button></div>'));
@@ -3065,21 +3459,54 @@ function drawPop() {
       '<div class="row"><button class="main" id="tkUpOk">1日を始める</button>' + (!POP.must ? '<button id="tkClose">戻る</button>' : POP.late ? '<button id="tkStill">まだ就寝していない</button>' : '') + '</div>');
   } else {
     const o = allDays()[POP.d], end = Math.max(o.up, isNaN(bedMin(o, POP.at)) ? POP.pressed : bedMin(o, POP.at));
-    const L = didItems(o.d, o.up, end);
     html('tkCard', '<div class="ttl">今日もお疲れさまでした</div>' +
       '<label class="tf"><span>就寝時刻</span><input type="time" id="tkAt" value="' + POP.at + '"></label>' +
       '<div class="fl">今日の振り返り（1 悪い 〜 5 良い）</div>' + EVENT_L.map((n, i) => dots(n, i, POP.events[i])).join('') +
-      didHtml(L) + err +
+      didHtml() + err +
       '<div class="row"><button class="main" id="tkBedOk">記録して就寝</button></div><div class="row"><button id="tkNapGo">仮眠として記録</button><button id="tkClose">戻る</button></div>');
   }
 }
-function didHtml(L) {
-  const R = didRows(L), on = r => !r.keys.some(k => POP.skip.includes(k)), all = R.every(on); POP.see = R.flatMap(r => r.keys);
-  return (R.length ? '<div class="fl">実施したものを押して、選んでください。途中までのものは、できた割合（%）を変えられます</div><div class="row"><button id="tkAll" aria-pressed="' + all + '">' + (all ? '選択を外す' : 'すべて実施した') + '</button></div><ul class="tick">' + R.map(r => '<li' + (on(r) ? ' class="on"' : '') + '><button data-skip="' + esc(r.keys.join('\n')) + '" aria-pressed="' + on(r) + '"><span>' + hm(r.s) + '</span><span>' + esc(r.t) + '<small>' + dur(r.min) + '</small></span><b>' + (on(r) ? '✓' : '') + '</b></button>' + (on(r) ? '<label class="pc"><input type="text" inputmode="numeric" maxlength="4" aria-label="' + esc(r.t) + 'のできた割合（%）" data-part="' + esc(r.keys.join('\n')) + '" value="' + partOf(POP, r.keys[0]) + '">%</label>' : '') + '</li>').join('') + '</ul>' : '') +
-      '<div class="fl">予定になかった活動があれば、追加してください</div>' +
-      POP.add.map((x, i) => '<div class="added"><span>' + esc(catName(x[0])) + ' ' + dur(x[1]) + '</span><button class="small" data-unadd="' + i + '">削除</button></div>').join('') +
-      '<div class="addrow"><select id="tkCat" aria-label="活動">' + catOptions('', '選択') + '</select></div><div class="addrow"><select id="tkLen" aria-label="長さ">' + [15, 30, 45, 60, 90, 120, 180, 240, 300].map(m => '<option value="' + m + '"' + (m === 60 ? ' selected' : '') + '>' + dur(m) + '</option>').join('') + '</select><button class="small" id="tkAdd">追加</button></div>';
+// 小窓で見ている日。起床と就寝は、小窓に入っている時刻で数える
+function popDay() {
+  const o = allDays()[POP.d] || { d: POP.d }, fix = POP.kind === 'fix', up = fix ? toMin(POP.up) : o.up, m = fix ? NaN : bedMin(o, POP.at), end = fix ? fixBed(o, up) : Math.max(up, isNaN(m) ? POP.pressed : m);
+  return { o: Object.assign({}, o, { up, skip: popSkip(), part: POP.part.filter(x => x[1] > 0), add: [], naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= end) }, fix ? { ck: end } : {}), end };
 }
+// 実施した時間を選ぶ欄。15分ごと（4時間より先は30分ごと）と、途中の数字
+function minOptions(now, all, top) {
+  const L = [0]; for (let m = all && all < 60 ? 5 : 15; m < (all || 601); m += all && all < 60 ? 5 : m < 240 ? 15 : 30) L.push(m);
+  if (all) L.push(all); if (now != null) L.push(now);
+  return Array.from(new Set(L)).filter(m => m || now === 0).sort((a, b) => a - b).map(m => '<option value="' + m + '"' + (m === now ? ' selected' : '') + '>' + (all && m === all ? top + '（' + dur(m) + '）' : dur(m)) + '</option>').join('');
+}
+const didHtml = () => '<div id="tkRows">' + rowsHtml() + '</div><div id="tkLost">' + lostHtml() + '</div><div class="addrow"><select id="tkCat" aria-label="そのほかの活動">' + catOptions('', 'そのほかの活動を選択') + '</select></div><div class="addrow"><select id="tkLen" aria-label="長さ">' + minOptions(60) + '</select><button class="small" id="tkAdd">追加</button></div>';
+function rowsHtml() {
+  const R = fitRows(), { o } = popDay(), all = R.every(r => rowMin(r) === r.min); POP.see = R.flatMap(r => r.keys);
+  return R.length ? '<div class="fl">実施したものを押して、選んでください。途中までのものは、実施した時間を選ぶか、入力してください</div><div class="row"><button id="tkAll" aria-pressed="' + all + '">' + (all ? '選択を外す' : 'すべて実施した') + '</button></div><ul class="tick">' + R.map(r => { const on = rowOn(o, r), K = esc(r.keys.join('\n')), n = rowMin(r), t = esc(r.t); return '<li' + (on ? ' class="on"' : '') + '><button data-skip="' + K + '" aria-pressed="' + on + '"><span>' + hm(r.s) + '</span><span>' + t + '<small>' + dur(r.min) + '</small></span><b>' + (on ? '✓' : '') + '</b></button>' +
+      (on ? '<div class="pcb"><select data-mset="' + K + '" aria-label="' + t + 'を実施した時間">' + minOptions(n, r.min, 'すべて') + '</select><label class="pc"><input type="text" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="' + t + 'を実施した時間（分）" data-part="' + K + '" value="' + n + '">分</label></div>' : '') + '</li>'; }).join('') + '</ul>' : '';
+}
+// 入力中は、打っている欄（now）を描き直さずに、ほかの欄だけを合わせる
+function showRows(now) {
+  if (!document.querySelectorAll) return;
+  document.querySelectorAll('#tkRows .pcb').forEach(b => { const s = b.querySelector('select'), f = b.querySelector('input'), r = POP.rows.find(x => x.keys.join('\n') === s.dataset.mset); b.parentNode.hidden = !r; if (!r) return; s.innerHTML = minOptions(rowMin(r), r.min, 'すべて'); if (f !== now) f.value = rowMin(r); b.parentNode.querySelector('small').textContent = dur(r.min); });
+}
+// 予定していて、できなかった時間（分）。全部実施したときの空白と比べる。重なった時間や、就寝より後の分は入らない
+function lostMin() { if (!POP.touched) return 0; const { o, end } = popDay(); return isNaN(end) ? 0 : Math.max(0, count(o, end).blank - count(Object.assign({}, o, { skip: [], part: [] }), end).blank); }
+// していたこと。いくつでも選べる。時間を直していないもの（POP.auto）には、残りを均等に分ける（2027-01-01 本人「複数選択できるように…何分これした何分これした」）
+const LOST_C = ['rest', 'mate', 'meal', 'move', 'chore', 'sport', 'sleep', 'eng', 'study', 'job', 'reply', 'tool'];
+function spread() {
+  const A = POP.add.filter(x => (POP.auto || []).includes(x)); if (!A.length) return;
+  let left = Math.max(0, lostMin() - sumBy(POP.add.filter(x => !A.includes(x)), 1));
+  const each = Math.floor(left / A.length / 5) * 5; A.forEach((x, i) => { x[1] = i ? each : left - each * (A.length - 1); });
+}
+const leftText = () => { const n = lostMin() - sumBy(POP.add, 1); return n > 0 ? 'あと' + dur(n) + '。分からない分は、そのままで構いません。' : n < 0 ? 'できなかった時間より' + dur(-n) + '多く入力しています。' : 'すべて入力しました。'; };
+function lostHtml() {
+  spread();
+  const lost = lostMin(), has = c => POP.add.some(x => x[0] === c);
+  return (lost ? '<div class="fl">できなかった時間は ' + dur(lost) + 'です。その間にしていたことを選んでください（いくつでも）</div><div class="seg wrap">' + LOST_C.filter(c => catRow(c).id).map(c => '<button data-lost="' + c + '" aria-pressed="' + has(c) + '">' + esc(catName(c)) + '</button>').join('') + '</div>' : '<div class="fl">予定になかった活動があれば、追加してください</div>') +
+    POP.add.map((x, i) => '<div class="lst"><span>' + esc(catName(x[0])) + '</span><select data-aset="' + i + '" aria-label="' + esc(catName(x[0])) + 'の時間">' + minOptions(x[1]) + '</select><label class="pc"><input type="text" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="' + esc(catName(x[0])) + 'の時間（分）" data-amin="' + i + '" value="' + x[1] + '">分</label><button class="small" data-unadd="' + i + '" aria-label="' + esc(catName(x[0])) + 'を削除">削除</button></div>').join('') +
+    (lost ? '<div class="why" id="tkLeft">' + leftText() + '</div>' : '');
+}
+const addMin = (i, v) => { const x = POP.add[i], n = readMin(v); if (!x || n == null) return; x[1] = Math.min(1440, n); POP.auto = (POP.auto || []).filter(y => y !== x); };
+const popAdd = () => POP.add.filter(x => x[1] > 0);
 // 過ぎた日の記録を、後から足す・直す（起床や就寝を押せなかった日のため。2026-12-31 本人）
 const FIX_DAYS = 45;   // 計画と予定が残っている日数（scripts/track.py の FULL_DAYS）
 const canFix = d => !!track() && d >= (track().start || '') && d >= addDay(jstToday(), -FIX_DAYS) && (d < jstToday() || (d === jstToday() && Number.isInteger((allDays()[d] || {}).up)));
@@ -3088,20 +3515,18 @@ function openFix(d) {
   const x = allDays()[d], o = x && Number.isInteger(x.up) ? x : null, set = settings(), three = v => (v || [null, null, null]).slice();
   POP = { kind: 'fix', d, isNew: !o, live: !!o && (!!o.nap || (isOpen(o) && !forgot(o))), up: hm2(o ? o.up : toMin(set.wake)), at: hm2(bedOf(o) != null ? o.bed : toMin(set.bed)),
     ask: bedOf(allDays()[addDay(d, -1)]) != null ? null : o && o.sleep ? hm2(o.up - o.sleep) : '', state: three(o && o.state), events: three(o && o.events), skip: firstSkip(d, o), part: ((o && o.part) || []).slice(), add: ((o && o.add) || []).map(a => a.slice()) };
-  drawPop();
+  keepWant(); drawPop();
 }
 // 就寝時刻（その日の0時からの分）。変えていなければ前の値のまま。起床より前の時刻は、翌日とみなす
 const fixBed = (o, up) => { const t = toMin(POP.at); return bedOf(o) != null && o.bed > up && hm2(o.bed) === POP.at ? o.bed : t <= up ? t + 1440 : t; };
 function fixForm(err) {
-  const o = allDays()[POP.d], up = toMin(POP.up), bed = fixBed(o, up);
-  const L = POP.live || isNaN(up) || isNaN(bed) ? [] : didItems(POP.d, up, bed);
   return '<div class="ttl">' + md(POP.d) + 'の記録を' + (POP.isNew ? '追加' : '修正') + '</div>' +
     (POP.isNew ? '<div class="why">時刻には、設定した目安を入れてあります。実際の時刻に直してください。</div>' : '') +
     (POP.ask == null ? '' : '<label class="tf"><span>前夜の就寝時刻（任意）</span><input type="time" id="tkSlept" value="' + POP.ask + '"></label>') +
     '<label class="tf"><span>起床時刻</span><input type="time" id="tkFixUp" value="' + POP.up + '"></label>' +
     (POP.live ? '' : '<label class="tf"><span>就寝時刻</span><input type="time" id="tkAt" value="' + POP.at + '"></label>') +
     '<div class="fl">起床時の体調（1 悪い 〜 5 良い）</div>' + STATE_L.map((n, i) => dots(n, i, POP.state[i])).join('') +
-    (POP.live ? '' : '<div class="fl">1日の振り返り（1 悪い 〜 5 良い）</div>' + EVENT_L.map((n, i) => dots(n, i + 3, POP.events[i])).join('') + didHtml(L)) + err +
+    (POP.live ? '' : '<div class="fl">1日の振り返り（1 悪い 〜 5 良い）</div>' + EVENT_L.map((n, i) => dots(n, i + 3, POP.events[i])).join('') + didHtml()) + err +
     '<div class="row"><button class="main" id="tkFixOk">保存</button><button id="tkClose">戻る</button></div>';
 }
 function saveFix() {
@@ -3119,7 +3544,8 @@ function saveFix() {
   const bed = fixBed(o, up);
   if (isNaN(bed) || bed > now) return fail('就寝時刻をご確認ください');
   if (next && Number.isInteger(next.up) && bed - 1440 >= next.up) return fail('就寝時刻が、翌日の起床時刻より後になっています');
-  const patch = { up, sleep, state: some(POP.state), events: some(POP.events), skip: cutSkip(d, popSkip(), up, bed), part: cutPart(d, up, bed), ck: bed, add: POP.add, naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= bed) };
+  fitRows(); spread();
+  const patch = { up, sleep, state: some(POP.state), events: some(POP.events), skip: cutSkip(d, popSkip(), up, bed), part: cutPart(), ck: bed, add: popAdd(), naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= bed) };
   if (POP.isNew && goalBook().g.length && !shareOn(d)) patch.off = true;
   if (count(Object.assign({}, o, patch), bed).over) return fail('追加した時間が、活動時間を超えています');
   if (!saveDay(o, closeDay(o, bed, patch), { fix: true })) return;
@@ -3131,7 +3557,7 @@ function saveFix() {
   POP = null; drawPop(); drawTrack(); toast(md(d) + 'の記録を保存しました');
 }
 // 描き直す前に、入れてある時刻を覚える
-function keepPop() { if (!POP) return; if (POP.kind === 'goal' || POP.kind === 'trip') { keepForm(); POP.err = ''; return; } if (field('tkAt')) POP.at = field('tkAt'); if (field('tkFixUp')) POP.up = field('tkFixUp'); if (field('tkSlept')) POP.ask = field('tkSlept'); POP.err = ''; }
+function keepPop() { if (!POP) return; if (POP.kind === 'week') { POP.rows.forEach((x, i) => { const t = $('wk' + i); if (t && t.value != null) x.v = String(t.value); }); POP.err = ''; return; } if (POP.kind === 'goal' || POP.kind === 'trip') { keepForm(); POP.err = ''; return; } if (POP.kind === 'split') { keepSplit(); POP.err = ''; return; } if (field('tkAt')) POP.at = field('tkAt'); if (field('tkFixUp')) POP.up = field('tkFixUp'); if (field('tkSlept')) POP.ask = field('tkSlept'); POP.err = ''; }
 function closeDay(o, bed, patch) {
   const x = Object.assign({}, o, patch), n = count(x, bed), G = x.off ? [] : dayGoals(goalRows(o.d, n.cats));
   return Object.assign({}, patch, { bed, nap: null, est: null, kind: resultKind(x, bed), sum: { cats: n.cats, q: n.q, blank: n.blank, awake: n.awake, goals: G.map(g => [g.c, g.today, g.target]) } });
@@ -3166,13 +3592,14 @@ function saveUp() {
   const st = POP.state;
   POP = null; drawPop();
   const away = goalBook().g.length && !shareOn(d), day = { d, up, sleep, state: st.some(Boolean) ? st : null, off: away || null };
-  if (saveDay(day, {}, Object.assign({ first: true }, late ? { prev: o.d } : {}))) { makeDraft(current(), !!away); drawTrack(); if (wordOn()) { POP = { kind: 'word', w: pickWord(st) }; drawPop(); } if (away || !wordOn()) toast(away ? 'おはようございます。目標を減らす期間のため、休養日として始めます' : 'おはようございます。今日の計画を提案しました'); }
+  if (saveDay(day, {}, Object.assign({ first: true }, late ? { prev: o.d } : {}))) { makeDraft(current(), !!away); drawTrack(); if (wordOn()) { POP = { kind: 'word', w: pickWord(st) }; drawPop(); } if (away || !wordOn()) toast(away ? 'おはようございます。目標を減らす期間のため、休養日として始めます' : 'おはようございます。今日の計画を提案しました'); if (!POP) weekMaybe(); }
 }
 function saveBed(nap) {
   keepPop();
   const o = allDays()[POP.d], bed = bedMin(o, POP.at);
   if (isNaN(bed) || bed > minOf(o.d, Date.now()) + 5) { POP.err = '就寝時刻をご確認ください'; drawPop(); return; }
-  const patch = merge3(POP.was, { events: o.events || null, skip: o.skip || [], part: o.part || [], add: o.add || [] }, { events: POP.events.some(Boolean) ? POP.events : null, skip: !nap || POP.touched ? cutSkip(o.d, popSkip(), o.up, bed) : o.skip || [], part: !nap || POP.touched ? cutPart(o.d, o.up, bed) : o.part || [], add: POP.add }, true);
+  fitRows(); spread();   // 時刻を変えたまま保存したときも、その時刻で数える
+  const patch = merge3(POP.was, { events: o.events || null, skip: o.skip || [], part: o.part || [], add: o.add || [] }, { events: POP.events.some(Boolean) ? POP.events : null, skip: !nap || POP.touched ? cutSkip(o.d, popSkip(), o.up, bed) : o.skip || [], part: !nap || POP.touched ? cutPart() : o.part || [], add: popAdd() }, true);
   if (!nap || POP.touched) patch.ck = bed;
   if (count(Object.assign({}, o, patch), bed).over) { POP.err = '追加した時間が、活動時間を超えています'; drawPop(); return; }
   if (saveDay(o, nap ? Object.assign({}, patch, { bed, nap: true }) : closeDay(o, bed, patch))) { POP = nap ? null : { kind: 'did', d: o.d }; setDraft(null); drawTrack(); drawPop(); toast(nap ? 'おやすみなさい。起床したら「起床」を押してください' : '今日の集計を保存しました'); }
@@ -3204,7 +3631,7 @@ function goalsHtml(edit) {
   const list = !B.g.length ? '<div class="empty" style="padding:0">目標はまだありません。追加すると、朝の計画と毎日の達成度に反映します。</div>'
     : (R.length ? '<div class="why">合計 ' + (a <= now ? dur(sumBy(R, 'today')) + ' / ' : '') + dur(sumBy(R, 'target')) + '</div>' : '') + '<ol class="gl">' + P.o.map((c, i) => { const g = B.g.find(x => x.c === c), r = R.find(x => x.c === c), h = P.h[c];
       return '<li><b>' + (i + 1) + '. ' + esc(catName(c)) + '</b><div>' + (g.g ? esc(g.g) + '<br>' : '') + milestones(g).map(m => '中間目標：' + esc(m.n) + '（' + short(m.d) + 'まで）' + (m.past ? ' 合計 ' : ' 累計 ') + dur(m.min) + '<br>').join('') +
-        '時間：' + hoursText(h) + ((track() || { cats: [] }).cats.some(x => x.up === c && x.cals) ? '（' + (track().cats.filter(x => x.up === c && x.cals).map(x => esc(x.name)).join('、')) + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (!edit && r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
+        '時間：' + (h && h.t && P.f === a ? (a === now ? '今週 ' : 'この週 ') + dur(h.t) : hoursText(h)) + ((track() || { cats: [] }).cats.some(x => x.up === c && x.cals) ? '（' + (track().cats.filter(x => x.up === c && x.cals).map(x => esc(x.name)).join('、')) + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (!edit && r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
         (!edit || old ? '' : '<div class="row"><button class="small" data-gup="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を上げる"' + (i ? '' : ' disabled') + '>↑</button><button class="small" data-gdn="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を下げる"' + (i < P.o.length - 1 ? '' : ' disabled') + '>↓</button>' +
         '<button class="small" data-gedit="' + esc(c) + '">編集</button></div>') + '</li>'; }).join('') + '</ol>';
   const T = L.filter(t => t.b >= jstToday());
@@ -3213,7 +3640,7 @@ function goalsHtml(edit) {
 // a から始まる週の設定を f で変える。only なら、次の週からは今の設定に戻す。only でなければ、次に決めてある週の前まで続く
 function setWeek(B, a, only, f) {
   B.p.forEach(x => { if (x.tmp) { x.f = thisWeek(); delete x.tmp; } });
-  const z = weekOf(a)[1], n = addDay(z, 1), copy = x => ({ o: x.o.slice(), h: Object.assign({}, x.h) }), base = periodOf(B, a) || B.p[0] || { o: B.g.map(g => g.c), h: {} }, next = copy(periodOf(B, n) || base);
+  const z = weekOf(a)[1], n = addDay(z, 1), copy = x => ({ o: x.o.slice(), h: Object.keys(x.h).reduce((m, c) => { const y = Object.assign({}, x.h[c]); delete y.t; m[c] = y; return m; }, {}) }), base = periodOf(B, a) || { o: (B.p[0] || { o: B.g.map(g => g.c) }).o, h: {} }, next = copy(periodOf(B, n) || base);
   const mid = B.p.some(x => x.f > a && x.f <= z);   // 週の途中で始まる前の形は、ここで週の始まりにそろえる
   let P = B.p.find(x => x.f === a);
   if (!P) B.p.push(P = Object.assign({ f: a }, copy(base)));
@@ -3224,7 +3651,7 @@ function setWeek(B, a, only, f) {
 }
 // 目標を1つ直す小窓。時間は、見ている週から変える
 function openGoal(c) {
-  const B = goalBook(), g = B.g.find(x => x.c === c), a = showWeek(), h = (periodOf(B, a) || { h: {} }).h[c] || {};
+  const B = goalBook(), g = B.g.find(x => x.c === c), a = showWeek(), P = periodOf(B, a) || { h: {} }, h0 = P.h[c] || {}, h = h0.t && P.f === a ? { w: h0.t } : h0;
   POP = { kind: 'goal', c: c || '', isNew: !g, f: a, only: false, g: g ? g.g : '', m: g ? g.m.map(x => x.slice()) : [], unit: h.d ? 'd' : h.w || !g ? 'w' : '', hours: h.d || h.w ? String(+((h.d || h.w) / 60).toFixed(2)) : '' };
   POP.was = POP.unit + '|' + POP.hours; POP.g0 = POP.g; POP.m0 = POP.m.map(x => x.slice());
   drawPop();
@@ -3310,14 +3737,16 @@ function saveGoal() {
   const old = B.g.find(g => g.c === c);
   if (old) { if (POP.g !== POP.g0) old.g = POP.g; if (!eq(M, POP.m0)) old.m = M; }
   else { B.g.push({ c, s: goalDay(), g: POP.g, m: M }); B.p.forEach(x => x.o.push(c)); }
-  if (!B.p.length || !old || POP.was !== POP.unit + '|' + POP.hours) setWeek(B, POP.f, POP.only, P => { if (POP.unit) P.h[c] = POP.unit === 'd' ? { d: n } : { w: n }; else delete P.h[c]; });   // 時間を直していなければ、週の設定には触らない
-  if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を保存しました。次回の計画から反映します'); }
+  const moved = !old || POP.was !== POP.unit + '|' + POP.hours;
+  if (!B.p.length || !old || POP.was !== POP.unit + '|' + POP.hours) setWeek(B, POP.f, POP.only, P => { if (POP.unit) P.h[c] = POP.unit === 'd' ? { d: n } : (P.h[c] || {}).t ? { w: n, t: n } : { w: n }; else delete P.h[c]; });   // 時間を直していなければ、週の設定には触らない
+  const a = POP.f, go = () => { if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を保存しました'); if (moved) remake(a); } }, big = bigRows(was, B, a);
+  if (big.length) sure(BIG_Q, span(weekOf(a)) + 'の週の目標が、大きく変わります。', big, '変更する', go); else go();
 }
 function dropGoal(c) {
-  const B = goalBook(), was = goalBook();
+  const B = goalBook(), was = goalBook(), now = weekRows(thisWeek()).some(x => x.c === c);
   B.g = B.g.filter(g => g.c !== c);
   B.p.forEach(x => { x.o = x.o.filter(y => y !== c); delete x.h[c]; });
-  if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を削除しました。これまでの時間の記録は残ります'); }
+  if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を削除しました。これまでの時間の記録は残ります'); if (now) remake(thisWeek()); }
 }
 function moveGoal(c, step) {
   const B = goalBook(), was = goalBook();
@@ -3419,10 +3848,10 @@ function insights(D) {
   return out;
 }
 function saveSettings(patch) {
-  const was = settings(), T = S.today || {}, ids = (T.now || []).concat(T.rest || []).map(y => y && y.id);
+  const was = settings(), ids = allTodos().map(baseId), ours = m => ids.reduce((o, id) => { if (id in m) o[id] = m[id]; return o; }, {});
   delete was.id; delete was.at;
   const x = Object.assign({}, was, patch);
-  if (x.imp) x.imp = ids.reduce((m, id) => { if (id in x.imp) m[id] = x.imp[id]; return m; }, {});   // 済んで消えた用件の印は残さない
+  if (x.imp) x.imp = ours(x.imp); if (x.pr) x.pr = ours(x.pr);   // 一覧から消えた用件の印は残さない（完了を取り消せる間は残す）
   while (JSON.stringify(x).length > NOTE_MAX && x.rules.length) x.rules = x.rules.slice(1);   // 長くなったら、古い分類の直しから外す
   return putNote('track:settings', x, was);
 }
@@ -3430,14 +3859,13 @@ const num = id => { const v = String($(id).value == null ? '' : $(id).value).nor
 // 押したもの。自分のものなら true
 function trackClick(b) {
   const o = current(), x = b.dataset || {};
-  if (x.imp != null) { const y = ((S.today || {}).now || []).concat((S.today || {}).rest || []).find(z => z && z.id === x.imp); if (y && saveSettings({ imp: Object.assign({}, settings().imp, { [y.id]: isImp(y) ? 0 : 1 }) })) toast('保存しました。次回の計画から反映します'); }
-  else if (b.id === 'tkUp') openUp();
+  if (b.id === 'tkUp') openUp();
   else if (b.id === 'tkBed') openBed();
   else if (b.id === 'tkClose') { if (!POP || !POP.must) { POP = null; drawPop(); } }
   else if (b.id === 'tkStill') { try { localStorage.setItem(K_STILL, String(Date.now())); } catch (e) {} POP = null; drawPop(); }
   else if (b.id === 'wordOk') { POP = null; drawPop(); showTab('today'); if (typeof scrollTo === 'function') scrollTo(0, 0); nextPop(); }
   else if (x.word) { try { localStorage.setItem(K_WORD, x.word); } catch (e) {} drawWord(); }
-  else if (b.id === 'tkAll') { keepPop(); const all = !POP.see.some(k => POP.skip.includes(k)); POP.skip = all ? firstSkip(POP.d, null) : []; POP.part = []; POP.touched = true; drawPop(); }
+  else if (b.id === 'tkAll') { keepPop(); const all = fitRows().every(r => rowMin(r) === r.min); POP.skip = all ? firstSkip(POP.d, null) : []; POP.part = []; POP.want = []; POP.touched = true; drawPop(); }
   else if (b.id === 'tkUpOk') saveUp();
   else if (x.fix) { if (canFix(x.fix)) openFix(x.fix); }
   else if (x.gapskip) mark('gap:' + x.gapskip, 'done', md(x.gapskip) + 'は入力しないことにしました。「記録」からは、いつでも入力できます');
@@ -3447,7 +3875,7 @@ function trackClick(b) {
   else if (b.id === 'tkNap') { if (POP && o && o.d === POP.d && Number.isInteger(o.bed)) wakeNap(o); else { POP = null; drawPop(); drawTrack(); } }
   else if (b.id === 'tkNew') {
     if (o.d === jstToday()) { POP = null; drawPop(); toast('今日の記録はすでに始まっているため、仮眠として記録します'); wakeNap(o); }
-    else { if (o.nap && !saveDay(o, closeDay(o, o.bed, {}))) return true; POP = { kind: 'up', state: [null, null, null], ask: '', at: hm2(minOf(jstToday(), Date.now())), late: '' }; drawPop(); }
+    else { if (o.nap && !saveDay(o, Object.assign(closeDay(o, o.bed, { skip: cutSkip(o.d, firstSkip(o.d, o), o.up, o.bed) }), o.ck == null ? { est: true, kind: null } : {}))) return true; POP = { kind: 'up', state: [null, null, null], ask: '', at: hm2(minOf(jstToday(), Date.now())), late: '' }; drawPop(); }
   } else if (b.id === 'tkUndo') { if (saveDay(o, { bed: null, sum: null, kind: null, nap: null, un: o.bed })) toast('就寝を取り消しました。記録を続けます'); }
   else if (b.id === 'tkPlanNo') { setDraft(null); TMV = {}; drawTrack(); toast('決めた計画に戻しました'); nextPop(); }
   else if (b.id === 'tkEdit') { KEEP.add('tk:day'); drawTrack(); const e = document.querySelector('[data-keep="tk:day"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -3460,24 +3888,24 @@ function trackClick(b) {
   else if (b.id === 'tkPlanOk') {
     const d = draftOf(o), prev = rawOf(o.d), L = prev ? ((BACK && BACK.d === o.d && BACK.m.saved) || []).slice(0, BACK_MAX - 1).concat([prev]) : backs(o);   // 作り直したときは、前の計画に戻せるようにする
     setDraft(null);
-    if (savePlan(o, d.b, d.v)) { setBack(L.length ? { d: o.d, m: { saved: L } } : null); toast('今日の計画を保存しました'); } else setDraft(d);
+    if (savePlan(o, d.b, d.v)) { setBack(L.length ? { d: o.d, m: { saved: L } } : null); if (!prev && !readNote('first:' + o.d) && !(allDays()[o.d] || {}).plan0) putNote('first:' + o.d, packPlan(d.b, d.v)); toast('今日の計画を保存しました'); } else setDraft(d);   // 朝に決めた最初の計画は、直した後も別に残す
     drawTrack(); nextPop();
   } else if (x.pt != null) { keepPop(); const n = +x.pt, a = POP.kind === 'up' || (POP.kind === 'fix' && n < 3) ? POP.state : POP.events; a[n % 3] = a[n % 3] === +x.v ? null : +x.v; drawPop(); }
-  else if (x.skip != null) { keepPop(); const K = x.skip.split('\n'), off = K.some(k => POP.skip.includes(k)); POP.skip = POP.skip.filter(k => !K.includes(k)).concat(off ? [] : K); POP.part = POP.part.filter(y => !K.includes(y[0])); POP.touched = true; drawPop(); }
+  else if (x.skip != null) { keepPop(); const K = x.skip.split('\n'), off = K.every(k => POP.skip.includes(k)); POP.skip = POP.skip.filter(k => !K.includes(k)).concat(off ? [] : K); offWant(K); POP.touched = true; drawPop(); }
+  else if (x.lost) { keepPop(); POP.touched = true; if (POP.add.some(y => y[0] === x.lost)) POP.add = POP.add.filter(y => y[0] !== x.lost); else { const y = [x.lost, 0]; POP.add.push(y); POP.auto = (POP.auto || []).concat([y]); } drawPop(); }
   else if (x.unadd != null) { keepPop(); POP.add.splice(+x.unadd, 1); drawPop(); }
   else if (b.id === 'tkAdd') {
     const c = $('tkCat').value, m = +$('tkLen').value; keepPop();
-    if (!c) POP.err = '活動を選択してください'; else POP.add.push([c, m]);
+    if (!c) POP.err = '活動を選択してください'; else { const y = POP.add.find(z => z[0] === c); if (y) { y[1] += m; POP.auto = (POP.auto || []).filter(z => z !== y); } else POP.add.push([c, m]); }
     drawPop();
   } else if (x.pdel != null) { if (editPlan(o, B => B.filter(y => y.s !== +x.pdel))) toast('枠を削除しました。「元の計画に戻す」で戻せます'); }
   else if (x.pwho) { const w = x.pwho.split('|'); if (shownPlan(o).some(b => b.s === +w[0] && b.c !== w[1])) editPlan(o, B => B.map(b => (b.s === +w[0] ? Object.assign(b, { c: w[1] }) : b))); }
   else if (x.ptime) {
-    const at = +x.ptime.slice(1), b = shownPlan(o).find(y => y.s === at), t = b && readTime(o, x.ptime);
-    if (t && (t[0] !== b.s || t[1] !== b.e) && editPlan(o, B => placeBlock(B.filter(y => y.s !== at), Object.assign({}, b, { s: t[0], e: t[1] })))) toast('時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました');
+    const at = +x.ptime.slice(1), b = shownPlan(o).find(y => y.s === at);
+    if (b) withTime(o, x.ptime, t => { if ((t[0] !== b.s || t[1] !== b.e) && editPlan(o, B => placeBlock(B.filter(y => y.s !== at), Object.assign({}, b, { s: t[0], e: t[1] })))) toast('時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました'); });
   } else if (x.gapadd) {
     const c = field('tcg' + x.gapadd); if (!c) { toast('内容を選択してください'); return true; }
-    const t = readTime(o, 'g' + x.gapadd);
-    if (t && editPlan(o, B => placeBlock(B, Object.assign({ s: t[0], e: t[1] }, planPick(c))))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました');
+    withTime(o, 'g' + x.gapadd, t => { if (editPlan(o, B => placeBlock(B, Object.assign({ s: t[0], e: t[1] }, planPick(c))))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました'); });
   } else if (b.id === 'tkBedSet') setBed(o);
   else if (b.id === 'tkBack1') goBack(o, backs(o).length - 1);
   else if (b.id === 'tkBackAll') {
@@ -3491,12 +3919,22 @@ function trackClick(b) {
     LOGM = t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0'); LOGD = ''; drawLog();
   } else if (x.view) { LOGV = x.view; drawLog(); }
   else if (/^(lg|gs)W(Prev|Next)$/.test(b.id)) { const back = /Prev$/.test(b.id), w = weekOf(showWeek()), to = weekOf(addDay(w[back ? 0 : 1], back ? -1 : 1))[0]; LOGW = to === thisWeek() ? '' : to; drawLog(); }
+  else if (b.id === 'clGo') { try { localStorage.removeItem(K_CLL); } catch (e) {} const c = clashes()[0]; if (c) { POP = { kind: 'clash', c }; drawPop(); } }
+  else if (/^cl(A|B|Both|Later|Cut|Re|Off)$/.test(b.id)) pressClash(b.id);
+  else if (x.evoff) { const y = dayEvents(o.d, o.up, 2880).find(v => evTag(v) === x.evoff); if (y && addClash(evId(o.d, y), 'off')) toast('不参加として記録しました'); }
+  else if (x.evon) { const y = dayEvents(o.d, o.up, 2880, true).find(v => v.off && evTag(v) === x.evon); if (y) clashBack(o.d, y); }
+  else if (b.id === 'wkGo') openWeek();
+  else if (b.id === 'wkOk') saveWeek();
+  else if (b.id === 'wkLater') { try { localStorage.setItem(K_WKL, jstToday()); } catch (e) {} POP = null; drawPop(); toast('明日、改めて確認します。「今日」からも入力できます'); nextPop(); }
   else if (b.id === 'wkEdit') { LOGW = ''; drawLog(); showTab('sgoal'); if (typeof scrollTo === 'function') scrollTo(0, 0); }
   else if (b.id === 'tpNew') openTrip('');
   else if (x.tpk) { const k = x.tpk.split('|'); TPICK[k[0]] = +k[1]; drawTrack(); }
   else if (b.id === 'tpCheck') tripCheck();
+  else if (b.id === 'spOk') saveSplit();
+  else if (b.id === 'spOne') { const s = POP; if (saveTodo(s.id, s.o)) { POP = null; drawPop(); } }
+  else if (x.spdel != null) { keepPop(); POP.rows.splice(+x.spdel, 1); spanSteps(); drawPop(); }
   else if (b.id === 'sureOk') { if (POP && POP.kind === 'sure') POP.go(); }
-  else if (b.id === 'sureNo') { if (POP && POP.kind === 'sure') { POP = POP.back; drawPop(); } }
+  else if (b.id === 'sureNo') { if (POP && POP.kind === 'sure') { const f = POP.noGo; POP = POP.back; drawPop(); if (f) f(); } }
   else if (x.tpedit) openTrip(x.tpedit);
   else if (b.id === 'tpSave') saveTrip();
   else if (b.id === 'tpDel') dropTrip();
@@ -3523,13 +3961,18 @@ function trackChange(t) {
   const x = t.dataset || {}, o = current();
   if (x.tm) { TMV[x.tm] = t.value; return; }
   if ((x.pcat != null || x.evcat != null) && t.blur) t.blur();
+  // 保存のボタンをすぐ押しても効くように、ボタンは描き直さない
+  if (POP && POP.part && (t.id === 'tkAt' || t.id === 'tkFixUp')) { keepPop(); html('tkRows', rowsHtml()); html('tkLost', lostHtml()); return; }
+  if (POP && POP.part && (x.mset || x.aset != null)) { keepPop(); if (x.mset) setPart(x.mset, t.value); else addMin(+x.aset, t.value); drawPop(); return; }
+  if (POP && POP.kind === 'split' && /^sp[Dd]/.test(t.id || '')) { keepPop(); drawPop(); return; }
+  if (t.id === 'wkCat' && POP && POP.kind === 'week') { keepPop(); if (t.value && !POP.rows.some(y => y.c === t.value)) POP.rows.push({ c: t.value, v: '', was: 0 }); drawPop(); return; }
   const pick = /^(tpCal|mCal)$/.test(t.id || '') && POP && t.value ? t.value.split('|') : null;
   if (pick) {
     keepPop();
     if (t.id === 'tpCal') Object.assign(POP, { a: pick[0], b: pick[1], n: pick[2] || '' }); else POP.m.push([pick[2] || '', pick[1]]);
     drawPop();
   } else if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, planPick(t.value), { q: undefined, key: undefined }) : b)));
-  else if (x.evcat != null && t.value) saveSettings({ rules: settings().rules.filter(r => r[0] !== x.evcat).concat([[x.evcat, t.value]]) });
+  else if (x.evcat != null && t.value) { const n = hideName(x.evcat); saveSettings({ rules: settings().rules.filter(r => r[0] !== x.evcat && r[0] !== n).concat([[n, t.value]]) }); }
 }
 
 // ---------- 新しい版 ----------
@@ -3575,6 +4018,19 @@ function balNote(ym) {
   if (!n || !n.text) return null;
   try { const x = JSON.parse(n.text); return x && x.items && typeof x.items === 'object' ? x : null; } catch (e) { return null; }
 }
+// まだ答えていない口座。1つだけ入れた月を「答えた」にしない（2027-01-01 本人「入力がその日なかったらちゃんと次の日聞く」）
+function balLeft(ym) {
+  const n = balNote(ym) || {}, done = ((balMoney().asked || {})[ym] || []).concat(Object.keys(n.items || {}), Array.isArray(n.close) ? n.close : []);
+  return balAnswered(ym) || n.rest === true ? [] : balAccounts().filter(a => !done.includes(a.id));
+}
+// 書きかけ。保存するまで、この端末に残す
+const K_BALD = 'today.balDraft';
+const balDraft = ym => { try { const x = JSON.parse(localStorage.getItem(K_BALD)); return x && x.ym === ym ? x : null; } catch (e) { return null; } };
+function balKeep() {
+  if (!balShown) return;
+  const v = {}, close = []; balAccounts().forEach((a, i) => { const t = $('bal' + i).value; if (t) v[a.id] = t; if ($('balC' + i).checked) close.push(a.id); });
+  try { localStorage.setItem(K_BALD, JSON.stringify({ ym: balShown, v, close, add: balTyped() })); } catch (e) {}
+}
 const balSame = s => String(s || '').normalize('NFKC').replace(/\s/g, '').toLowerCase();   // 名前の比べ方は scripts/money.py の _same と同じ
 // 足す口座の行。描き直す前に、入れた途中のものを読んでから渡す
 let balNewN = 0;
@@ -3588,7 +4044,9 @@ function balAddDraw(rows) {
 // 自分から出すのは、今の中身を窓口から取れていて、まだ答えていないときだけ（電波が無いと保存できないため）
 function balMaybe() {
   const ym = balMonth();
-  if (!ym || !fresh || $('main').hidden || balShown || !balAccounts().length || balNote(ym) || balAnswered(ym)) return;
+  if (!ym || !fresh || $('main').hidden || balShown || !balLeft(ym).length) return;
+  const n = ((S.actions || {}).notes || {})[balKey(ym)];
+  if (n && n.text && jst(ts(n.at)).ymd === jstToday()) return;   // 今日答えた分の残りは、明日聞く
   let skip = balSkip;
   try { skip = localStorage.getItem(K_BAL) || skip; } catch (e) {}
   if (skip !== jstToday()) balOpen(ym);
@@ -3596,21 +4054,24 @@ function balMaybe() {
 const yen = n => Number(n).toLocaleString('en-US');
 function balOpen(ym) {
   balShown = ym;
-  const note = balNote(ym) || {}, A = balAccounts(), said = Object.assign({}, note.items), shut = Array.isArray(note.close) ? note.close : [];
+  const note = balNote(ym) || {}, A = balAccounts(), said = Object.assign({}, note.items), shut = Array.isArray(note.close) ? note.close : [], left = balLeft(ym), D0 = balDraft(ym) || { v: {}, add: null }, open = id => left.some(a => a.id === id), D = { v: Object.fromEntries(Object.entries(D0.v || {}).filter(x => open(x[0]))), add: (D0.add || []).filter(x => !A.some(y => balSame(y.name) === balSame(x[0]))), close: (D0.close || []).filter(open) };   // 別の端末で答えた口座には、書きかけを使わない
+  ((balMoney().asked || {})[ym] || []).forEach(id => { const a = A.find(x => x.id === id); if (a && !(id in said) && Number.isInteger(a.balance)) said[id] = a.balance; });
   const adds = (Array.isArray(note.add) ? note.add : []).filter(x => {   // 朝の更新で表に入った口座は、ふつうの行に出す
     const a = x && A.find(y => balSame(y.name) === balSame(x.name));
     if (a && !(a.id in said)) said[a.id] = x.balance;
     return x && !a;
   });
-  $('balTitle').textContent = balName(ym) + 'の口座の残高を教えてください';
+  $('balTitle').textContent = balName(ym) + 'の口座の残高を教えてください' + (left.length && left.length < A.length ? '（残り' + left.length + '口座）' : '');
   html('balRows', A.map((a, i) => '<label class="bal"><span>' + esc(a.name || a.id) + '</span>' +
     '<input id="bal' + i + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + (Number.isFinite(a.balance) ? '前回 ' + yen(a.balance) : '円') + '" value="' +
-    (Number.isInteger(said[a.id]) ? said[a.id] : '') + '"></label>').join(''));
-  html('balAdds', ''); balAddDraw(adds.map(x => [String(x.name || ''), String(x.balance)]));
-  html('balShut', A.map((a, i) => '<label class="pk"><input type="checkbox" id="balC' + i + '"' + (shut.includes(a.id) || a.closed === ym ? ' checked' : '') + '><span>' + esc(a.name || a.id) + '</span></label>').join(''));
+    esc(a.id in D.v ? D.v[a.id] : Number.isInteger(said[a.id]) ? said[a.id] : '') + '"></label>').join(''));
+  A.forEach((a, i) => { $('bal' + i).value = a.id in D.v ? D.v[a.id] : Number.isInteger(said[a.id]) ? String(said[a.id]) : ''; });
+  html('balAdds', ''); balAddDraw(Array.isArray(D.add) && D.add.length ? D.add : adds.map(x => [String(x.name || ''), String(x.balance)]));
+  html('balShut', A.map((a, i) => '<label class="pk"><input type="checkbox" id="balC' + i + '"' + (shut.includes(a.id) || D.close.includes(a.id) || a.closed === ym ? ' checked' : '') + '><span>' + esc(a.name || a.id) + '</span></label>').join(''));
   $('balShutBox').open = false;
   const old = A.filter(a => Number.isFinite(a.balance)).length;
-  $('balWhy').textContent = old === A.length ? '空欄の口座は、前回と同じ残高で集計します。' : old ? '空欄の口座は、前回と同じ残高で集計します。前回の残高がない口座は、合計に含めません。' : '空欄の口座は未入力として扱い、合計に含めません。';
+  $('balWhy').textContent = '分かる口座から入力してください。空欄の口座は、明日もう一度お聞きします。' + (old ? 'それまでは、前回の残高で集計します。' : 'それまでは、合計に含めません。');
+  $('balRest').hidden = !old;
   $('balMsg').hidden = true;
   $('balSave').disabled = false;
   popShow('balPop');
@@ -3622,7 +4083,7 @@ function balNum(v) {
   if (!t) return null;
   return /^\d{1,9}$/.test(t) ? Number(t) : NaN;
 }
-function balSave() {
+function balSave(rest) {
   const ym = balShown, A = balAccounts(), items = {}, bad = [], add = [], close = [];
   A.forEach((a, i) => { if ($('balC' + i).checked) close.push(a.id); const n = balNum($('bal' + i).value); if (n === null) return; if (isNaN(n)) bad.push(a.name || a.id); else items[a.id] = n; });
   let err = bad.length ? '数字だけで入力してください：' + bad.join('、') : '';
@@ -3634,11 +4095,12 @@ function balSave() {
     else if (n === null || isNaN(n)) err = err || '新しい口座の残高を数字で入力してください：' + name;
     else add.push({ name, balance: n });
   });
-  if (!err && !Object.keys(items).length && !add.length && !close.length) err = '1つ以上入力してください';
+  if (!err && rest) { const no = A.filter(a => !(a.id in items) && !close.includes(a.id) && !Number.isFinite(a.balance)).map(a => a.name || a.id); if (no.length) err = '前回の残高が無い口座は、金額を入力してください：' + no.join('、'); }
+  if (!err && !rest && !Object.keys(items).length && !add.length && !close.length) err = '1つ以上入力してください';
   $('balMsg').hidden = !err; $('balMsg').textContent = err;
   if (err) return;
-  press('saveNote', balKey(ym), JSON.stringify(Object.assign({ items }, add.length ? { add } : {}, close.length ? { close } : {}))); balClose(); render();
-  const all = A.every(x => Number.isFinite(x.balance)) && !(balMoney().answered || []).includes(ym);   // 前の月との差は、前回の残高が全部あるときだけ出す
+  press('saveNote', balKey(ym), JSON.stringify(Object.assign({ items }, add.length ? { add } : {}, close.length ? { close } : {}, rest ? { rest: true } : {}))); balClose(); try { localStorage.removeItem(K_BALD); } catch (e) {} render();
+  const all = A.every(x => Number.isFinite(x.balance)) && !(balMoney().answered || []).includes(ym) && !((balMoney().asked || {})[ym] || []).length;   // 前の月との差は、前回の残高が全部あるときだけ出す
   const blank = A.filter(x => !(x.id in items) && !close.includes(x.id) && !Number.isFinite(x.balance)).length;
   const more = add.reduce((p, x) => p + x.balance, 0), sum = more + A.reduce((p, x) => p + (x.id in items ? items[x.id] : close.includes(x.id) ? 0 : x.balance || 0), 0), was = A.reduce((p, x) => p + (x.balance || 0), 0);
   toast(balName(ym) + 'の残高を保存しました。合計 ' + yen(sum) + '円' + (blank && !all ? '（未入力の' + blank + '口座を除く）' : '') + (all ? '（前回より' + (sum >= was ? '+' : '-') + yen(Math.abs(sum - was)) + '円' + (more ? '。うち新しい口座 ' + yen(more) + '円' : '') + '）' : ''));
@@ -3660,7 +4122,7 @@ function detail(a) {
   if (ck.length) h += '<div class="fl">確認</div><ul class="plain">' + ck.map(k => '<li><span><b>' + esc(CHECK_LABEL[k] || k) + '</b> ' + esc(C[k]) + '</span></li>').join('') + '</ul>';
   if (Array.isArray(a.fields)) {
     h += a.fields.length ? a.fields.map(f => {
-      const v = String(f.value == null ? '' : f.value);
+      const v = String(f.value == null ? '' : f.value).replace('（送信時に記憶から入力）', '（送信するときに、登録済みの内容を入力します）');   // 住所など。承認の中身は変えず、見せ方だけを変える
       const cnt = f.limit ? '（' + v.length + '／' + f.limit + '字）' : '';
       return '<div class="fl">' + esc(f.label) + esc(cnt) + '</div><div class="es">' + (v ? esc(v) : '<span class="why">（空）</span>') + '</div>';
     }).join('') : '<div class="fl">入力項目はありません</div>';
@@ -3690,15 +4152,21 @@ function popShow(id) { if ($(id).hidden) POPPED = Date.now(); $(id).hidden = fal
 function strayTap(b, ev) {
   if (!ev.detail || typeof ev.clientX !== 'number') return false;
   const now = Date.now(), n = hitName(b), was = HIT;
-  if (now - POPPED < 500 && b.closest && b.closest(POP && POP.must ? '#tkPop' : '#mnPop, #balPop, .sure')) return true;
+  if (now - POPPED < 500 && b.closest && b.closest(POP && (POP.must || POP.auto) ? '#tkPop' : '#mnPop, #balPop, .sure')) return true;
   if (was && now - was.t < 400 && Math.abs(ev.clientX - was.x) < 24 && Math.abs(ev.clientY - was.y) < 24 && was.n !== n) return true;
   HIT = { t: now, x: ev.clientX, y: ev.clientY, n };
   return false;
 }
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'tdT') { ev.preventDefault(); addTodo(); } });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b || strayTap(b, ev)) return;
   if (b.dataset.tab) { showTab(b.dataset.tab); if (typeof scrollTo === 'function') scrollTo(0, 0); return; }
+  if (b.id === 'tdAdd') { addTodo(); return; }
+  if (b.id === 'tdSplit') { addTodo(true); return; }
+  if (b.id === 'tdNo') { formTodo(null); return; }
+  if (b.dataset.pr) { pressPr(b.dataset.pid, b.dataset.pr); return; }
+  if (b.dataset.tded) { const x = todoAll().concat(myTodos()).find(y => y.id === b.dataset.tded); if (x) { if (TAB !== 'todo') showTab('todo'); formTodo(x); if (typeof scrollTo === 'function') scrollTo(0, 0); $('tdT').focus && $('tdT').focus(); } return; }
   if (b.id === 'reload' || b.id === 'verGo') { updateApp(); return; }
   if (b.id === 'verOk') { $('verBar').hidden = true; try { localStorage.setItem(K_SEEN, String(PAGE_VERSION)); } catch (e) {} return; }
   if (b.id === 'openCfg') { showSetup(''); return; }
@@ -3763,9 +4231,10 @@ document.addEventListener('click', ev => {
   if (b.dataset.morn != null) { closeMorning(b.dataset.morn); return; }
   if (b.id === 'balOpen' || b.id === 'balOpen2') { balOpen(balMonth()); return; }
   if (b.id === 'balSave') { balSave(); return; }
-  if (b.id === 'balAdd') { balAddDraw(balTyped().concat([['', '']])); return; }
+  if (b.id === 'balRest') { balSave(true); return; }
+  if (b.id === 'balAdd') { balAddDraw(balTyped().concat([['', '']])); balKeep(); return; }
   if (b.id === 'balLater') {
-    balSkip = jstToday();
+    balKeep(); balSkip = jstToday();
     try { localStorage.setItem(K_BAL, balSkip); } catch (e) {}
     balClose(); toast('明日、改めて確認します。「記録」の「進捗・資産」からも入力できます');
     return;
@@ -3778,9 +4247,10 @@ document.addEventListener('click', ev => {
     else fallback();
     return;
   }
-  if (b.dataset.drop) { press('markTodo', 'drop:' + b.dataset.drop, 'done'); mark(b.dataset.drop, 'done', /^reply-/.test(b.dataset.drop) ? '返信不要にしました' : '対応不要にしました'); return; }
+  if (b.dataset.drop) { const E = /^exam-/.test(b.dataset.drop) && todoAll().find(x => x.id === b.dataset.drop); if (E) press('markTodo', 'drop:' + E.base, 'done'); press('markTodo', 'drop:' + b.dataset.drop, 'done'); mark(b.dataset.drop, 'done', /^reply-/.test(b.dataset.drop) ? '返信不要にしました' : '対応不要にしました'); return; }
   if (b.dataset.todo) {
     const id = b.dataset.todo, st = b.dataset.st;
+    if (st === 'undo' && gone(id) && /^exam-.*:\d{4}-\d{2}-\d{2}$/.test(id)) press('markTodo', 'drop:' + id.slice(0, -11), 'undo');
     if (st === 'undo' && gone(id)) press('markTodo', 'drop:' + id, 'undo');
     if (/^(did|pass):/.test(id) && st === 'done') OF.open = '';
     mark(id, st, st === 'later' ? '明日以降に延期しました' : st !== 'done' ? '元に戻しました' : (((S.today || {}).loops || {}).checks || []).some(x => x && x.id === id) ? '確認済みにしました。今後は表示しません' : /^want:/.test(id) ? '「気になる」に追加しました' : /^pass:/.test(id) ? '見送りました' : /^did:/.test(id) ? '応募済みとして記録しました' : /^((not)?sent|uncal|addcal):/.test(id) ? '記録しました' : '完了にしました');
@@ -3869,8 +4339,12 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t && (t.id === 'fUrl' || t.id === 'fKey')) TYPED = true;
   if (t && (t.id === 'fUrl' || t.id === 'fKey')) { splitCfg(t.id); return; }
+  if (t && /^wk\d+$/.test(t.id || '') && POP && POP.kind === 'week') { keepPop(); $('wkSum').textContent = weekSumText(); return; }
+  if (t && /^bal[NVC]?\d+$/.test(t.id || '')) { balKeep(); return; }
   if (!t || !t.dataset) return;
-  if (t.dataset.part != null && POP && POP.part) { setPart(t.dataset.part, t.value); return; }
+  // 入力中は、打っている欄を描き直さずに、選ぶ欄と、できなかった時間だけを合わせる
+  if (t.dataset.part != null && POP && POP.part) { setPart(t.dataset.part, t.value); showRows(t); html('tkLost', lostHtml()); return; }
+  if (t.dataset.amin != null && POP && POP.add) { addMin(+t.dataset.amin, t.value); if ($('tkLeft')) $('tkLeft').textContent = leftText(); const x = POP.add[+t.dataset.amin], b = t.closest && t.closest('.lst'); if (x && b) b.querySelector('select').innerHTML = minOptions(x[1]); return; }
   if (t.dataset.note) DRAFTS['n:' + t.dataset.note] = t.value;
   else if (t.dataset.qa) DRAFTS[t.dataset.qa] = t.value;
 });
