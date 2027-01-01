@@ -214,6 +214,19 @@
   .mc.my em.off { text-decoration: line-through; opacity: .55; } .mc.my small { font-size: 10px; font-weight: 400; color: var(--sub); line-height: 14px; }
   @media (min-width: 700px) { .mc.my button { min-height: 60px; } .mc.my em, .mc.my small { font-size: 12px; line-height: 18px; } .mc.my em { height: 18px; padding: 0 5px; } }
   .mc .ds { display: flex; gap: 3px; height: 8px; } .mc .dot { width: 7px; height: 7px; padding: 0; }
+  /* 実績の全体図。濃いほど点が高い（暗い画面では明るいほど） */
+  [data-tab="exp"] { --rS: #6e2d04; --rA: #a8480a; --rB: #d88a56; --rC: #ecc6aa; } [data-look="dark"] [data-tab="exp"] { --rS: #ffe3cd; --rA: #f0ab78; --rB: #b4693a; --rC: #6d4327; }
+  .gt { position: relative; margin-top: 6px; } .gt h3 { margin: 10px 0 2px; font-size: 13px; color: var(--hue); position: relative; } .gt .yr { position: relative; height: 18px; font-size: 12px; color: var(--sub); } .gt .yr span { position: absolute; left: calc(var(--x) + 3px); }
+  .gt .ax { position: absolute; top: 0; bottom: 0; left: var(--x); border-left: 1px solid var(--line); } .gt .ax.un { top: 18px; border-left: 1px dashed var(--edge); } .gt .ax.nw { top: 18px; border-left: 1.5px solid var(--hue); opacity: .55; }
+  .gt button { display: block; position: relative; width: 100%; height: 32px; min-height: 32px; padding: 0; border-radius: 6px; background: none; color: var(--ink); font-weight: 400; font-size: 12.5px; }
+  .gt button i { position: absolute; left: var(--a); right: calc(100% - var(--b)); min-width: 8px; top: 11px; height: 10px; border-radius: 4px; }
+  .gt button span { position: absolute; top: 0; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gt button span.gr { left: calc(max(var(--b), var(--a) + 8px) + 6px); right: 0; text-align: left; } .gt button span.gl { left: 0; right: calc(100% - var(--a) + 6px); text-align: right; }
+  .gt button.gu { height: 42px; } .gt button.gu i { top: 26px; } .gt button.gu span { left: var(--a); right: 0; line-height: 26px; text-align: left; } .gt button.gu span.ge { left: 0; right: calc(100% - var(--b)); text-align: right; }   /* 両側に名前が入らない帯は、上に出す */
+  .gt button em, .lg { font-style: normal; color: var(--sub); } .gt button em { font-size: 11.5px; }
+  .rS, .rA, .rB, .rC, .ron, .rpl, .rno { box-sizing: border-box; border: 1.2px solid var(--rA); } .rS { background: var(--rS); border-color: var(--rS); } .rA { background: var(--rA); } .rB { background: var(--rB); border-color: var(--rB); } .rC { background: var(--rC); border-color: var(--rC); } .ron { background: repeating-linear-gradient(45deg, var(--rB) 0 2px, var(--card) 2px 5px); } .rno { background: var(--card); } .rpl { background: var(--card); border-style: dashed; }
+  .lg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 8px; } .lg i, .xl i { display: inline-block; width: 14px; height: 9px; border-radius: 3px; margin-right: 4px; } .xl i { flex: 0 0 auto; width: 12px; height: 12px; margin: 0; }
+  .p3 { display: grid; grid-template-columns: 7.4em minmax(0, 1fr) 3em; gap: 9px 8px; align-items: center; font-size: 13px; margin: 10px 0 4px; } .p3 b { text-align: right; font-variant-numeric: tabular-nums; } .p3 div { position: relative; height: 10px; border-radius: 4px; background: var(--fill); } .p3 i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); border-radius: 4px; background: var(--hue); } .p3 u { position: absolute; left: 65%; top: -4px; bottom: -4px; border-left: 2px solid var(--ink); }
+  .xl .s { width: 100%; text-align: left; } .cdd { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
   /* 実績と結果 */
   .bar4 { display: block; height: 6px; border-radius: 3px; background: linear-gradient(var(--hue) 0 0) 0 / var(--p) 100% no-repeat var(--line); } .shelf .bar4 { width: 100%; } .pop.full .bd > .bar4 { margin: 0 0 12px; } .pop.full .bd > .row button:not(.main) { background: var(--card); }
   .rd { display: block; width: 100%; max-width: 380px; margin: 6px auto 4px; } .rd circle, .rd line { fill: none; stroke: var(--line); stroke-width: 1; } .rd polygon { fill: var(--hue); fill-opacity: .2; stroke: var(--hue); stroke-width: 2; stroke-linejoin: round; } .rd .p { fill: var(--hue); stroke: var(--card); stroke-width: 2; }
@@ -483,7 +496,12 @@
   <!-- 実績（ガクチカ）：もとは db/experiences.json。活動は何に使えるか、結果は落ちたものも含めて全部 -->
   <div id="L-exp" hidden>
     <div class="note stale" id="exErr" hidden></div>
-    <div id="exMe" style="margin-top:14px"></div>
+    <div class="cnt" id="exCnt"></div>
+    <div id="exMap"></div>
+    <div id="exMe"></div>
+    <div id="exParts"></div>
+    <div id="exCand"></div>
+    <h2>活動の一覧<span id="exN"></span></h2>
     <div class="chips one" id="exKind"></div>
     <div id="exs" style="margin-top:12px"></div>
     <div class="item"><div class="hd">活動を追加</div>
@@ -567,6 +585,7 @@
   </section>
 
   <!-- 募集1件の中身 -->
+  <div id="exPop" class="pop full" role="dialog" aria-modal="true" aria-label="活動の内容" hidden></div>
   <div id="ofPop" class="pop full" role="dialog" aria-modal="true" aria-label="募集の内容" hidden></div>
   <!-- 活動1件への質問 -->
   <div id="qaPop" class="pop full" role="dialog" aria-modal="true" aria-label="活動への質問" hidden></div>
@@ -608,8 +627,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 42;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.4.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 43;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.5.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -1223,33 +1242,83 @@ function ofPress(k, v) {
   if ((k === 'all' || k === 'pick') && typeof scrollTo === 'function') scrollTo(0, 0);
 }
 // ---------- 実績（ガクチカ。scripts/gakuchika.py の page） ----------
-const EX = { kind: '' };
+const EX = { kind: '', open: '' };   // open は、中身を開いている活動
 // 就活偏差値（本人全体で1つ。scripts/career.py）。目盛りは40〜80。会社の目安の名前は today で渡す
 const devAt = n => Math.max(0, Math.min(100, Math.round((n - 40) * 25) / 10)) + '%';
 function drawCareer() {
   const C = (S.today || {}).profile, on = C && Array.isArray(C.parts);
   html('exMe', !C ? '' : !on ? '<div class="note stale">' + esc(C.error || '') + '</div>' :
     '<div class="item ex"><div class="top"><div><div class="ttl">就活偏差値</div><div class="why" style="margin:2px 0 0">就職活動をする大学生全体の平均を50とした、Claudeによる推定値です</div></div><div class="n">' + esc(C.n) + '<small>' + esc(C.lo) + '〜' + esc(C.hi) + '</small></div></div>' +
+    '<div class="cm" style="margin-top:10px"><span><b>現在</b></span><div class="cr" style="--a:' + devAt(C.lo) + ';--b:' + devAt(C.hi) + '"><i style="background:var(--hue)"></i></div><span>' + esc(C.lo) + '〜' + esc(C.hi) + '</span>' + (C.marks || []).map(m => '<span>' + esc(m[0]) + '</span><div class="cr" style="--a:' + devAt(m[1]) + ';--b:' + devAt(m[2]) + '"><i></i></div><span>' + esc(m[1]) + '〜' + esc(m[2]) + '</span>').join('') + '</div>' +
+    '<div class="why">' + esc(markText(C)) + '</div>' +
+    '<details data-keep="exme"' + (KEEP.has('exme') ? ' open' : '') + '><summary>内訳と算出の理由</summary>' +
     radar(C.parts.map(p => [p[0], (p[1] - 40) / 40, String(p[1])]), '就活偏差値の内訳') +
-    '<dl class="fx" style="margin-top:6px">' + C.parts.map(p => '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[2]) + '</dd>').join('') + '</dl>' + (C.next ? '<div class="why">' + esc(C.next) + '</div>' : '') +
-    '<details data-keep="exme"' + (KEEP.has('exme') ? ' open' : '') + '><summary>企業別の目安と算出の理由</summary>' +
-    '<div class="cm" style="margin-top:8px"><span>現在</span><div class="cr" style="--a:' + devAt(C.lo) + ';--b:' + devAt(C.hi) + '"><i style="background:var(--hue)"></i></div><span>' + esc(C.lo) + '〜' + esc(C.hi) + '</span>' + (C.marks || []).map(m => '<span>' + esc(m[0]) + '</span><div class="cr" style="--a:' + devAt(m[1]) + ';--b:' + devAt(m[2]) + '"><i></i></div><span>' + esc(m[1]) + '〜' + esc(m[2]) + '</span>').join('') + '</div>' +
-    '<div class="why">企業の値は、就活サイトが公表している非公式の就職偏差値です。サイトにより1〜3の差があります。</div>' +
-    '<dl class="fx" style="margin-top:6px">' + C.parts.map(p => '<dt>' + esc(p[0]) + ' ' + esc(p[1]) + '</dt><dd>' + esc(p[3]) + '</dd>').join('') + '</dl>' + (C.missing ? '<div class="why">' + esc(C.missing) + '</div>' : '') + '</details></div>');
+    '<dl class="fx" style="margin-top:6px">' + C.parts.map(p => '<dt>' + esc(p[0]) + ' ' + esc(p[1]) + '</dt><dd>' + esc(p[2]) + '<br><span class="why">' + esc(p[3]) + '</span></dd>').join('') + '</dl>' + (C.next ? '<div class="why">' + esc(C.next) + '</div>' : '') +
+    '<div class="why">企業の値は、就活サイトが公表している非公式の就職偏差値です。サイトにより1〜3の差があります。</div>' + (C.missing ? '<div class="why">' + esc(C.missing) + '</div>' : '') + '</details></div>');
+}
+// 届いている業界と、次に近い業界までの差
+function markText(C) {
+  const M = (C.marks || []).slice().sort((a, b) => a[1] - b[1]), up = M.filter(m => m[1] > C.n)[0], ok = M.filter(m => m[1] <= C.n).pop();
+  return !M.length ? '' : !up ? 'すべての業界の目安に届いています。' : (ok ? ok[0] + 'の目安には届いています。' : '') + up[0] + 'の目安までは、あと' + (up[1] - C.n) + 'です。';
+}
+// ---------- 全体図（2027-01-01 本人が選んだ案1）。時期（from と to の月）と分野（field）があるものだけを描く ----------
+const AREAS = ['政治・社会', '事業・仕事', '教育', '海外・研究', '表現・行動'];
+const monN = t => { const m = /^(20\d\d)-(0[1-9]|1[0-2])$/.exec(String(t || '')); return m ? m[1] * 12 + +m[2] - 1 : NaN; };
+const nameOf = e => e.short || e.title, ended = e => todoState('expend:' + e.id) === 'done' || todoState('expdrop:' + e.id) === 'done';
+// 点があれば S〜C、無ければ 参加予定（pl）・参加中（on）・採点前（no）
+const lookOf = e => e.score ? e.score.rank : e.state !== 'ongoing' || ended(e) ? 'no' : monN(e.from) > monN(jstToday().slice(0, 7)) ? 'pl' : 'on';
+const LOOK_T = { on: '参加中', pl: '参加予定', no: '採点前' };
+const monT = t => { const n = monN(t); return Math.floor(n / 12) + '年' + (n % 12 + 1) + '月'; };
+const spanT = e => isNaN(monN(e.from)) ? '' : monT(e.from) + (e.to === e.from ? '' : '〜' + (isNaN(monN(e.to)) ? '' : Math.floor(monN(e.to) / 12) === Math.floor(monN(e.from) / 12) ? monN(e.to) % 12 + 1 + '月' : monT(e.to)));
+const workT = e => Array.isArray(e.worked) ? e.worked[0] + '日・合計' + Math.round(e.worked[1] / 6) / 10 + '時間（' + short(e.worked[2]) + 'から）' : '';
+function drawMap() {
+  const now = monN(jstToday().slice(0, 7)), E = exps(), end = e => isNaN(monN(e.to)) ? Math.max(now, monN(e.from)) : monN(e.to);
+  const X = E.filter(e => AREAS.includes(e.field) && !isNaN(monN(e.from)) && end(e) >= monN(e.from));
+  if (!X.length) { html('exMap', ''); return; }
+  const lo = Math.min(...X.map(e => monN(e.from))) - 1, hi = Math.max(now, ...X.map(end)) + 2, at = m => Math.round((m - lo) / (hi - lo) * 1000) / 10;
+  const line = (m, c) => m >= lo && m <= hi ? '<div class="ax ' + c + '" style="--x:' + at(m) + '%"></div>' : '', Y = [];
+  for (let y = Math.ceil(lo / 12); y * 12 <= hi; y++) Y.push(y);
+  const row = e => { const a = at(monN(e.from)), b = at(end(e) + 1), k = lookOf(e), t = e.score ? '<b>' + esc(e.score.total) + '</b>' : '<em>' + LOOK_T[k] + '</em>',
+      need = [...(nameOf(e) + (e.score ? '' : LOOK_T[k]))].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 7.2 : 12.8), 30), up = Math.max(a, 100 - b) * 2.4 < need;   // 幅320の画面での図の幅で見る
+    return '<button' + (up ? ' class="gu"' : '') + ' data-exopen="' + esc(e.id) + '" style="--a:' + a + '%;--b:' + b + '%" aria-label="' + esc(nameOf(e) + '、' + spanT(e) + '、' + (e.score ? e.score.total + '点' : LOOK_T[k])) + '"><i class="r' + esc(k) + '"></i><span class="' + (up ? (a > 100 - b ? 'ge' : '') : 100 - b >= a ? 'gr' : 'gl') + '">' + esc(nameOf(e)) + ' ' + t + '</span></button>'; };
+  const un = monN(((S.today || {}).profile || {}).enter), G = AREAS.map(f => [f, X.filter(e => e.field === f).sort((p, q) => monN(p.from) - monN(q.from) || end(p) - end(q))]).filter(g => g[1].length);
+  html('exMap', '<div class="item" style="margin-top:12px"><div class="ttl">活動の全体図</div><div class="lg">' + [['S', 'S 80〜'], ['A', 'A 65〜'], ['B', 'B 50〜'], ['C', 'C 〜49'], ['on', '参加中'], ['pl', '参加予定'], ['no', '採点前']].map(k => '<span><i class="r' + k[0] + '"></i>' + k[1] + '</span>').join('') + '</div>' +
+    '<div class="gt">' + Y.map(y => line(y * 12, '')).join('') + line(un, 'un') + line(now, 'nw') + '<div class="yr">' + Y.filter(y => hi - y * 12 > 3).map(y => '<span style="--x:' + at(y * 12) + '%">' + y + '</span>').join('') + '</div>' + G.map(g => '<h3>' + g[0] + '</h3>' + g[1].map(row).join('')).join('') + '</div>' +
+    '<div class="why">' + (isNaN(un) ? '' : '点線は大学入学、') + '色の線は現在です。帯を押すと、詳しい内容を開きます。' + (E.length > X.length ? 'ほか' + (E.length - X.length) + '件は、下の一覧にあります。' : '') + '</div></div>');
+}
+// 点の高い3件の、項目ごとの平均。線はAランクの65%
+function drawParts() {
+  const T = exps().filter(e => e.score && Array.isArray(e.score.parts)).sort((a, b) => b.score.total - a.score.total).slice(0, 3);
+  const P = !T.length ? [] : T[0].score.parts.map(p => { const q = T.map(e => e.score.parts.find(x => x[0] === p[0])).filter(Boolean); return [p[0], Math.round(q.reduce((n, x) => n + x[1] / x[2], 0) / q.length * 100)]; });
+  const low = P.slice().sort((a, b) => a[1] - b[1])[0];
+  html('exParts', !P.length ? '' : '<div class="item"><div class="ttl">上位' + T.length + '件の平均と、Aランクの線</div><div class="p3">' + P.map(p => '<span>' + esc(p[0]) + '</span><div><i style="--p:' + p[1] + '%"></i><u></u></div><b>' + p[1] + '%</b>').join('') + '</div><div class="why">縦の線がAランク（65%）です。最も伸ばせるのは「' + esc(low[0]) + '」です。</div></div>');
+}
+// カレンダーから見つけた候補（scripts/activities.py の candidates）。追加は、本人が書いた活動と同じ所（notes の exp:new-…）に入れる
+function candOf(id) { const C = (S.today || {}).exp_cand; return (Array.isArray(C) ? C : []).find(x => x && x.id === id); }
+function drawCand() {
+  const C = (S.today || {}).exp_cand, L = (Array.isArray(C) ? C : []).filter(x => x && x.id), W = exps().filter(e => e.state === 'ongoing' && !ended(e) && workT(e));
+  const one = x => { const add = noteOf('exp:new-' + x.id), no = todoState('expc:' + x.id) === 'done';
+    return '<div class="cdd"><b>' + esc(x.t) + '</b><div class="why" style="margin:2px 0 0">' + short(x.d) + (x.u ? '〜' + short(x.u) : '') + '</div>' + (add ? '<div class="st okc">追加を受け付けました。土曜の朝に整理し、質問をお送りします</div><div class="row"><button class="small" data-excand="-' + esc(x.id) + '">元に戻す</button></div>' :
+      no ? '<div class="st okc">追加しないものとして記録しました</div><div class="row"><button class="small" data-todo="expc:' + esc(x.id) + '" data-st="undo">元に戻す</button></div>' :
+      '<div class="row"><button class="small main" data-excand="' + esc(x.id) + '">活動に追加</button><button class="small" data-todo="expc:' + esc(x.id) + '" data-st="done">追加しない</button></div>') + '</div>'; };
+  html('exCand', (L.length ? '<div class="item"><div class="ttl">カレンダーから見つかった候補</div><div class="why" style="margin:2px 0 0">終了した予定のうち、活動と思われるものです。</div>' + L.map(one).join('') + '</div>' : '') +
+    (W.length ? '<div class="item"><div class="ttl">参加中の勤務の集計</div><div class="why" style="margin:2px 0 0">カレンダーの勤務予定から自動で計算します。</div>' + W.map(e => '<div class="cdd"><b>' + esc(nameOf(e)) + '</b><div>' + esc(workT(e)) + '</div></div>').join('') + '</div>' : ''));
 }
 function drawExps() {
-  drawCareer();
+  drawCareer(); drawMap(); drawParts(); drawCand();
   const T = (S.today || {}).exps, E = exps(), themes = [...new Set(E.flatMap(e => e.themes || []))].filter(t => E.filter(e => (e.themes || []).includes(t)).length > 1);
   $('exErr').hidden = !(T && T.error); $('exErr').textContent = T && T.error || '';
   html('exKind', [''].concat(themes).map(k => '<button data-of="exp:' + esc(k) + '" aria-pressed="' + (EX.kind === k) + '">' + esc(k || 'すべて ' + E.length) + '</button>').join(''));
   const live = offers().filter(x => !/^(did|pass)$/.test(ofState(x))).sort(SORT.score);
-  const D = (S.today || {}).exp_doc || {}, on = E.filter(e => e.state === 'ongoing' && !(todoState('expend:' + e.id) === 'done' || todoState('expdrop:' + e.id) === 'done')), off = E.filter(e => e.state === 'ongoing' && !on.includes(e));
+  const D = (S.today || {}).exp_doc || {};
   const kind = e => !EX.kind || (e.themes || []).includes(EX.kind), sc = e => e.score ? e.score.total : -1;
   const list = (t, xs, h) => xs.length ? '<div class="fl">' + t + '</div>' + h(xs) : '';
   const card = e => {
     const fit = live.filter(x => (x.use || []).some(u => u[0] === e.id)), key = 'exp:' + e.id, saved = noteOf(key), v = DRAFTS['n:' + key] != null ? DRAFTS['n:' + key] : saved, Q = openQ(e), G = (e.gaps || []).concat(Q.map(q => q.q)), s = e.score;
-    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (s ? '<div class="n">' + s.total + '<small>' + s.rank + (s.room ? '　+' + s.room : '') + '</small></div>' : '<div class="why" style="margin:0">' + (e.state === 'ongoing' ? '参加中' : '採点前') + '</div>') + '</div>' + (s ? radar(s.parts.map(p => [p[0], p[1] / p[2], p[1] + '/' + p[2]]), e.title + 'の点の内訳') : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
-      (e.state === 'ongoing' ? '<div class="why">' + (e.ends_on ? short(e.ends_on) + ' に終了予定です。終了日の翌朝に質問をお送りし、採点します。' : '終了したら押してください。翌朝に質問をお送りし、採点します。') + '</div><div class="row"><button class="small" data-todo="expend:' + esc(e.id) + '" data-st="done">終了した</button><button class="small" data-todo="expdrop:' + esc(e.id) + '" data-st="done">不参加</button></div>' : '') +
+    return '<div class="item ex"><div class="top"><div><div class="ttl">' + esc(e.title) + '</div><div class="why" style="margin:2px 0 0">' + esc([e.period, e.role].filter(Boolean).join('・')) + '</div></div>' + (s ? '<div class="n">' + s.total + '<small>' + s.rank + (s.room ? '　+' + s.room : '') + '</small></div>' : '<div class="why" style="margin:0">' + LOOK_T[lookOf(e)] + '</div>') + '</div>' + (s ? radar(s.parts.map(p => [p[0], p[1] / p[2], p[1] + '/' + p[2]]), e.title + 'の点の内訳') : '<div style="height:8px"></div>') + '<div>' + esc(e.summary) + '</div>' +
+      (workT(e) ? '<div class="why">カレンダー上の勤務：' + esc(workT(e)) + '</div>' : '') +
+      (e.state === 'ongoing' && ended(e) ? '<div class="st okc">' + (todoState('expend:' + e.id) === 'done' ? '終了として記録しました。翌朝に質問をお送りします' : '不参加として記録しました') + '</div><div class="row"><button class="small" data-todo="' + (todoState('expend:' + e.id) === 'done' ? 'expend:' : 'expdrop:') + esc(e.id) + '" data-st="undo">元に戻す</button></div>' :
+      e.state === 'ongoing' ? '<div class="why">' + (e.ends_on ? short(e.ends_on) + ' に終了予定です。終了日の翌朝に質問をお送りし、採点します。' : '終了したら押してください。翌朝に質問をお送りし、採点します。') + '</div><div class="row"><button class="small" data-todo="expend:' + esc(e.id) + '" data-st="done">終了した</button><button class="small" data-todo="expdrop:' + esc(e.id) + '" data-st="done">不参加</button></div>' : '') +
       (e.state !== 'ongoing' && Q.length ? '<div class="row"><button class="small" data-qaopen="' + esc(e.id) + '">質問' + Q.length + '問に答える' + (s && s.room ? '（+' + s.room + '点の見込み）' : '') + '</button></div>' : '') +
       '<details data-keep="ex:' + esc(e.id) + '"' + (KEEP.has('ex:' + e.id) ? ' open' : '') + '><summary>採点の理由・実績・活用例</summary>' +
       (s ? '<dl class="fx" style="margin-top:6px">' + s.parts.map(p => '<dt>' + esc(p[0]) + ' ' + p[1] + '/' + p[2] + '</dt><dd>' + esc(p[3]) + '</dd>').join('') + '</dl>' : '') +
@@ -1260,15 +1329,20 @@ function drawExps() {
       '<textarea data-note="' + esc(key) + '" placeholder="修正や追加のご希望" aria-label="' + esc(e.title) + 'への修正・追加">' + esc(v) + '</textarea><div class="row"><button class="small" data-savenote="' + esc(key) + '">保存</button>' + (saved ? '<span class="st okc">保存しました。土曜の朝に反映します</span>' : '') + '</div></details>' +
       (fit.length ? '<div class="fits"><b>この活動を活かせる募集</b><div>' + fit.slice(0, 3).map(x => '<button data-ofopen="' + esc(x.id) + '">' + esc(x.title) + '</button>').join('') + (fit.length > 3 ? '<span class="why">ほか' + (fit.length - 3) + '件</span>' : '') + '</div></div>' : '') + '</div>';
   };
-  const fold = (key, t, xs) => xs.length ? '<details class="fold" data-keep="' + key + '" style="margin-bottom:10px"' + (KEEP.has(key) ? ' open' : '') + '><summary>' + t + ' ' + xs.length + '件</summary>' + xs.map(card).join('') + '</details>' : '';
-  const done = E.filter(e => e.state !== 'ongoing' && kind(e)).sort((a, b) => sc(b) - sc(a));
-  html('exs', !E.length ? (T && T.error ? '' : '<div class="empty">翌朝の更新後に表示します。</div>') :
-    '<div class="why" style="margin:0 0 14px">点数は、ガクチカとしての強さを示します。役割20・課題と工夫20・成果の数字20・第三者の評価15・学び15・規模10の100点満点で、S 80点以上、A 65点以上、B 50点以上。記録にない内容は採点に含めていません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全活動をまとめた資料を開く（Googleドキュメント）') : '') + '</div>' +
-    fold('f:exon', '参加中', on.filter(kind)) + off.map(e => '<div class="item"><b>' + esc(e.title) + '</b><div class="st okc">' + (todoState('expend:' + e.id) === 'done' ? '終了として記録しました。翌朝に質問をお送りします' : '不参加として記録しました') + '</div><div class="row"><button class="small" data-todo="' + (todoState('expend:' + e.id) === 'done' ? 'expend:' : 'expdrop:') + esc(e.id) + '" data-st="undo">元に戻す</button></div></div>').join('') +
-    [['大学入学後', e => e.stage !== 'high'], ['高校卒業まで', e => e.stage === 'high']].map(([t, f]) => [t, done.filter(e => !e.minor && f(e))]).map(([t, xs]) => xs.length ? '<h2>' + t + '</h2>' + xs.map(card).join('') : '').join('') + fold('f:exs', 'その他の活動', done.filter(e => e.minor)));
+  // 一覧は1件1行。押すと中身（card）を開く
+  const line = e => '<li class="r xl"><button class="s" data-exopen="' + esc(e.id) + '"><i class="r' + esc(lookOf(e)) + '"></i><span class="t">' + esc(nameOf(e)) + '<small>' + esc([spanT(e) || e.period, e.stage === 'high' ? '高校' : ''].filter(Boolean).join('・')) + '</small></span><span class="d">' + (e.score ? esc(e.score.total) + ' ' + esc(e.score.rank) : LOOK_T[lookOf(e)]) + '</span></button></li>';
+  const rows = xs => '<ul class="rows">' + xs.map(line).join('') + '</ul>', all = E.filter(kind).sort((a, b) => sc(b) - sc(a) || (b.from || '').localeCompare(a.from || '')), main = all.filter(e => !e.minor), rest = all.filter(e => e.minor);
+  $('exN').textContent = nKen(all.length);
+  html('exCnt', !E.length ? '' : [['就活偏差値', ((S.today || {}).profile || {}).n || '―'], ['活動', E.length], ['S・A', E.filter(e => e.score && /^[SA]$/.test(e.score.rank)).length], ['採点前', E.filter(e => lookOf(e) === 'no').length]].map(x => '<div><b>' + esc(x[1]) + '</b>' + x[0] + '</div>').join(''));
+  html('exs', !E.length ? (T && T.error ? '' : '<div class="empty">翌朝の更新後に表示します。</div>') : rows(main) +
+    (rest.length ? '<details class="fold" data-keep="f:exs" style="margin:10px 0"' + (KEEP.has('f:exs') ? ' open' : '') + '><summary>その他の活動 ' + rest.length + '件</summary>' + rows(rest) + '</details>' : '') +
+    '<div class="why" style="margin:12px 0 14px">点数は、ガクチカとしての強さを示します。役割20・課題と工夫20・成果の数字20・第三者の評価15・学び15・規模10の100点満点です。記録にない内容は採点に含めていません。' + (safeUrl(D.url) ? '<br>' + link(D.url, '全活動をまとめた資料を開く（Googleドキュメント）') : '') + '</div>');
+  const x = EX.open ? E.find(e => e.id === EX.open) : null, box = $('exPop');
+  box.hidden = !x;
+  html('exPop', x ? '<div class="bar"><div><button data-exopen="">‹ 戻る</button><b>' + esc(nameOf(x)) + '</b></div></div><div class="bd">' + card(x) + '</div>' : '');
   const nw = DRAFTS['n:exp:new'] != null ? DRAFTS['n:exp:new'] : '';
   if ($('exNew').value !== nw) $('exNew').value = nw;
-  const W = Object.keys(S.actions.notes || {}).filter(k => /^exp:new/.test(k) && S.actions.notes[k].text && !E.some(e => e.notes_done_at === S.actions.notes[k].at));
+  const W = Object.keys(S.actions.notes || {}).filter(k => /^exp:new/.test(k) && !candOf(k.slice(8)) && S.actions.notes[k].text && !E.some(e => e.notes_done_at === S.actions.notes[k].at));
   html('exWait', W.map(k => '<div class="st okc">保存済み：' + esc(S.actions.notes[k].text.slice(0, 40)) + (S.actions.notes[k].text.length > 40 ? '…' : '') + '</div>').join(''));
   drawQaList();
 }
@@ -1402,6 +1476,7 @@ function showTab(t) {
   if (!VIEWS.includes(t)) return;
   const back = t === 'today' && TAB !== 'today' && S && NOW3.ids.some(id => todoState(id));
   TAB = t;
+  if (S && EX.open) { EX.open = ''; drawExps(); }
   if (back) { NOW3 = { day: '', ids: [] }; render(); }
   const s = setOf(t), hue = s ? 'set' : t;
   $('main').dataset.tab = hue;
@@ -3493,6 +3568,12 @@ document.addEventListener('click', ev => {
     let t = '内容が新しくなりました。ご確認のうえ、もう一度押してください';
     try { render(); } catch (e) { t = '最新の内容を表示できないため、現在は操作できません'; }
     toast(t); return;
+  }
+  if (b.dataset.exopen != null) { EX.open = b.dataset.exopen; drawExps(); $('exPop').scrollTop = 0; return; }
+  if (b.dataset.excand) {
+    const id = b.dataset.excand, off = id[0] === '-', x = candOf(off ? id.slice(1) : id);
+    if (x) { press('saveNote', 'exp:new-' + x.id, off ? '' : 'カレンダーから追加：' + x.t + '（' + x.d + (x.u ? '〜' + x.u : '') + '）'); render(); toast(off ? '元に戻しました' : '追加を受け付けました'); }
+    return;
   }
   if (b.dataset.qaopen != null) { QA = b.dataset.qaopen; drawQa(); $('qaPop').scrollTop = 0; return; }
   if (b.dataset.qasave) { saveQa(b.dataset.qasave); return; }
