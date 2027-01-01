@@ -58,7 +58,10 @@
   header.top small, header.top .day { font-size: 14px; }
   header.top small { display: block; }
   header.top .asof { display: block; height: 18px; margin-bottom: -10px; font-size: 12.5px; line-height: 18px; white-space: nowrap; }
-  header.top .day { font-variant-numeric: tabular-nums; }
+  header.top .day { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hr { display: flex; align-items: center; gap: 12px; } .hback { background: transparent; color: #fff; padding: 0 12px 0 0; min-height: 44px; margin: -14px 0 -4px; font-size: 14px; font-weight: 600; }
+  .hbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px; border-radius: 12px; background: rgba(255,255,255,.18); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .hbtn svg { width: 18px; height: 18px; fill: var(--band); stroke: currentColor; stroke-width: 2; stroke-linecap: round; } @media (max-width: 350px) { .hbtn svg { display: none; } }
   #main { background: var(--tint); min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   h2 { font-size: 15px; font-weight: 700; color: var(--hue); margin: 20px 0 8px; display: flex; gap: 8px; }
   h2 span { font-weight: 400; color: var(--sub); font-variant-numeric: tabular-nums; }
@@ -239,10 +242,15 @@
   .rt { margin: 14px 0 0; padding: 0; list-style: none; }
   .rt li { border-left: 3px solid var(--hue); padding: 0 0 16px 14px; } .rt li:last-child { padding-bottom: 0; }
   .rt b { display: block; } .rt small { color: var(--hue); font-size: 14px; font-weight: 700; }
-  .look { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .look .seg { margin: 0; flex: 1; max-width: 260px; }
+  [id^="L-s"] > .item:first-child, [id^="L-s"] > div:first-child > .item:first-child { margin-top: 16px; } #L-slook .seg { margin: 0 0 12px; }
+  .sl { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 16px; overflow: hidden; } .sl li + li { border-top: 1px solid var(--line); }
+  .sl button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; background: transparent; color: var(--ink); border-radius: 0; font-size: 16px; font-weight: 400; text-align: left; }
+  .sl span { flex: 1; min-width: 0; } .sl small { color: var(--sub); font-size: 14px; } .sl i { font-style: normal; color: var(--sub); } .sl .bad { background: #b42318; color: #fff; border-radius: 10px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; }
+  .one { display: flex; align-items: center; gap: 12px; margin-top: 12px; } .one > div { flex: 1; min-width: 0; } .one .why { margin: 2px 0 0; }
+  .sure ul { list-style: none; margin: 12px 0 0; padding: 0; } .sure li { display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); } .sure li div { flex: 1; min-width: 0; } .sure li small { display: block; color: var(--sub); font-size: 14px; } .sure li b { white-space: nowrap; }
   footer { margin-top: 24px; font-size: 13px; color: var(--sub); }
   footer .linkbtn { min-height: 40px; }
-  #pushBox { margin: 0 0 14px; color: var(--ink); font-size: 16px; } #pushIn { padding: 14px 16px; background: var(--card); border-radius: 16px; } #pushIn .why { margin: 0; }
+  #pushIn .why { margin: 0; }
   .pk { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); } .pk input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--band); } .pk b, .pk small { display: block; } .pk small { font-size: 13px; color: var(--sub); }
   #setup { background: var(--tint); min-height: 100vh; padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: 40px; }
   #setup h1 { font-size: 24px; font-weight: 700; margin: 0 0 8px; }
@@ -315,8 +323,16 @@
   ul.tick span:first-child { flex: 0 0 44px; color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
   ul.tick span:nth-child(2) { flex: 1; min-width: 0; }
   ul.tick b { flex: 0 0 24px; height: 24px; line-height: 20px; border: 2px solid var(--edge); border-radius: 6px; text-align: center; }
-  ul.tick .off span { text-decoration: line-through; color: var(--sub); }
-  ul.tick .off b { border-color: var(--ng); color: var(--ng); }
+  ul.tick span small { color: var(--sub); font-size: 13px; margin-left: 6px; white-space: nowrap; }
+  ul.tick .on b { border-color: var(--band); background: var(--band); color: #fff; }
+  ul.did { list-style: none; margin: 4px 0 0; padding: 0; } ul.did li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); } ul.did li::before { content: "✓"; flex: none; color: var(--hue); font-weight: 700; }
+  ul.did span { flex: 1; min-width: 0; } ul.did small { color: var(--sub); font-size: 14px; white-space: nowrap; }
+  #trbl:not(:empty) { margin-top: 16px; } #trbl .item { border: 2px solid var(--ng); } #trbl ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .pop.wipe { background: var(--band); display: flex; align-items: center; animation: wipe .7s cubic-bezier(.7, 0, .2, 1); } .pop.wipe .card { width: 100%; background: transparent; color: #fff; }
+  .pop.wipe blockquote { margin: 14px 0 22px; font-size: 24px; line-height: 1.7; font-weight: 700; } .pop.wipe .why, .pop.wipe small { color: #fff; } .pop.wipe small { display: block; font-size: 14px; margin-top: 2px; }
+  .pop.wipe .row { margin-top: 32px; } .pop.wipe .main { background: #fff; color: #1b1d22; }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: reduce) { .pop.wipe { animation: none; } }
   .addrow { display: flex; gap: 8px; margin-top: 8px; } #tpCal, #mCal { margin-top: 10px; }
   .addrow select { flex: 1; min-width: 0; } .addrow input { flex: 1; min-width: 0; }
   .added { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 15px; }
@@ -343,7 +359,7 @@
   <!-- 最初の設定（窓口のURLと合言葉）。合言葉が違うときもここに戻る -->
   <section id="setup" class="in" hidden>
     <h1>初期設定</h1>
-    <div class="why" style="margin-top:0">窓口のURLと合言葉を入力してください。入力内容は、この端末にのみ保存されます。すでに利用中の端末がある場合は、その端末の「設定」で「設定をコピー」を押し、下の「窓口のURL」に貼り付けると、両方が入力されます。</div>
+    <div class="why" style="margin-top:0">窓口のURLと合言葉を入力してください。入力内容は、この端末にのみ保存されます。すでに利用中の端末がある場合は、その端末の「設定」→「接続の設定」で「設定をコピー」を押し、下の「窓口のURL」に貼り付けると、両方が入力されます。</div>
     <div class="err" id="setupMsg" hidden></div>
     <label for="fUrl">窓口のURL</label>
     <input id="fUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
@@ -358,7 +374,7 @@
   </section>
 
   <section id="main" data-tab="today" hidden>
-  <header class="top"><div class="in"><div><small id="tabSub">用件と予定</small><h1 id="tabName">今日</h1></div><span class="day" id="day"></span></div><div class="in asof" id="asof" role="status"></div></header>
+  <header class="top"><div class="in"><div><button class="hback" id="setBack" data-tab="set" hidden>‹ 設定に戻る</button><small id="tabSub">用件と予定</small><h1 id="tabName">今日</h1></div><span class="hr"><span class="day" id="day"></span><button class="hbtn" id="setBtn" data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg><span id="setT">設定</span></button></span></div><div class="in asof" id="asof" role="status"></div></header>
   <div class="in">
   <!-- 新しい版の知らせ（versions.json） -->
   <div id="verBar" class="note" hidden></div>
@@ -368,6 +384,7 @@
   <div class="seg" id="segs" hidden></div>
   <div id="L-today">
     <!-- 時間と調子（起きた、今日の計画、寝る） -->
+    <div id="trbl"></div>
     <div id="trk" hidden></div>
     <h2>優先する用件<span id="nowN"></span></h2>
     <ul class="rows" id="now"><li class="empty">読み込み中です</li></ul>
@@ -461,8 +478,6 @@
       <div id="moneyBody"></div>
       <div id="moneyAsk"></div>
     </details>
-    <details class="fold"><summary>更新履歴</summary><ul class="plain" id="vers"></ul></details>
-    <details class="fold" id="chgBox" hidden><summary>仕様変更の記録</summary><ul class="plain" id="chg"></ul></details>
   </div>
 
   <!-- 実績（ガクチカ）：もとは db/experiences.json。活動は何に使えるか、結果は落ちたものも含めて全部 -->
@@ -501,7 +516,7 @@
     <h2>時間の目標</h2>
     <div class="item">
       <div id="lgGoals" style="margin-top:6px"></div>
-      <div class="row"><button class="small" id="gNew">目標を追加</button><button class="small" id="tpNew">旅行などを登録</button></div>
+      <div class="row"><button class="small" data-tab="sgoal">目標を変更する</button></div>
       <div class="why">1週間は、土曜日から金曜日までです。週の目標は、残りの日数で割り、毎朝の計画に反映します。達成できなかった分は、翌週に持ち越しません。</div>
     </div>
     <h2>日々の記録</h2>
@@ -512,25 +527,41 @@
     <div id="lgDay"></div>
     <div id="lgSum"></div>
     <details class="fold" data-keep="f:see"><summary>記録から見える傾向</summary><ul class="plain" id="lgSee"></ul></details>
-    <details class="fold" data-keep="f:set"><summary>計画の設定</summary><div class="item">
-      <label class="tf"><span>就寝の目安</span><input id="sBed" type="time"></label>
-      <label class="tf"><span>起床の目安</span><input id="sWake" type="time"></label>
-      <label class="tf"><span>空き時間に占める作業の割合（%）</span><input id="sRatio" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>朝の支度（分。朝食を含む）</span><input id="sPrep" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>昼食（分）</span><input id="sLunch" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>夕食（分）</span><input id="sDinner" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>外出した日の夕食</span><select id="sEat"><option value="home">自宅で食べる</option><option value="out">外食する</option></select></label>
-      <label class="tf"><span>帰宅後の休憩（分）</span><input id="sBack" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>入浴（分）</span><input id="sBath" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>入浴の時間帯</span><select id="sBathAt"><option value="home">帰宅後すぐ</option><option value="dinner">夕食の後</option><option value="bed">就寝前</option></select></label>
-      <label class="tf"><span>就寝の支度（分）</span><input id="sReady" type="text" inputmode="numeric"></label>
-      <label class="tf"><span>外出時の片道の移動時間（分）</span><input id="sMove" type="text" inputmode="numeric"></label>
-      <div class="why">片道の移動時間は、カレンダーに「移動」の予定がない外出にのみ使用します。</div>
-      <div class="row"><button class="main" id="sSave">設定を保存</button></div></div></details>
     </div>
   </div>
 
-  <footer><div class="look"><span>外観</span><div class="seg" id="looks"></div></div><details class="fold" id="pushBox"><summary><span>通知（<span id="pushN">オフ</span>）</span></summary><div id="pushIn"></div></details><div id="upd"></div><button class="linkbtn" id="reload">最新の情報に更新</button> <button class="linkbtn" id="openCfg">設定</button> <span id="ver"></span></footer>
+  <!-- 設定：右上の「設定」で開く。1段目が一覧（L-set）、2段目がそれぞれの画面。毎日は触らないものを、押し間違えない所に集める（2027-01-01 本人） -->
+  <div id="L-set" hidden><div id="setList"></div></div>
+  <div id="L-strip" hidden><div id="gsTrips"></div></div>
+  <div id="L-sgoal" hidden>
+    <div class="item"><div id="gsGoals"></div><div class="row"><button class="main" id="gNew">目標を追加</button></div></div>
+    <div class="why">1週間は、土曜日から金曜日までです。達成の状況は「記録」に表示します。</div>
+  </div>
+  <div id="L-splan" hidden>
+    <div class="item">
+    <label class="tf"><span>就寝の目安</span><input id="sBed" type="time"></label>
+    <label class="tf"><span>起床の目安</span><input id="sWake" type="time"></label>
+    <label class="tf"><span>空き時間に占める作業の割合（%）</span><input id="sRatio" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>朝の支度（分。朝食を含む）</span><input id="sPrep" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>昼食（分）</span><input id="sLunch" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>夕食（分）</span><input id="sDinner" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>外出した日の夕食</span><select id="sEat"><option value="home">自宅で食べる</option><option value="out">外食する</option></select></label>
+    <label class="tf"><span>帰宅後の休憩（分）</span><input id="sBack" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>入浴（分）</span><input id="sBath" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>入浴の時間帯</span><select id="sBathAt"><option value="home">帰宅後すぐ</option><option value="dinner">夕食の後</option><option value="bed">就寝前</option></select></label>
+    <label class="tf"><span>就寝の支度（分）</span><input id="sReady" type="text" inputmode="numeric"></label>
+    <label class="tf"><span>外出時の片道の移動時間（分）</span><input id="sMove" type="text" inputmode="numeric"></label>
+    <div class="why">片道の移動時間は、カレンダーに「移動」の予定がない外出にのみ使用します。</div>
+    <div class="row"><button class="main" id="sSave">設定を保存</button></div></div>
+  </div>
+  <div id="L-spush" hidden><div class="item" id="pushIn"></div></div>
+  <div id="L-slook" hidden><div class="item"><div class="seg" id="looks"></div><div class="why">「自動」は、端末の設定に合わせて切り替わります。この設定は、この端末にのみ適用されます。</div></div>
+    <h2>今朝の一言</h2><div class="item"><div class="seg" id="wordSet"></div><div class="why">起床を記録した後に、名言を1つ表示します。この設定は、この端末にのみ適用されます。</div></div></div>
+  <div id="L-sacct" hidden><div id="gsAcct"></div></div>
+  <div id="L-svers" hidden><div class="item"><ul class="plain" id="vers"></ul></div></div>
+  <div id="L-schg" hidden><div class="item"><ul class="plain" id="chg"></ul></div></div>
+
+  <footer><div id="upd"></div><button class="linkbtn" id="reload">最新の情報に更新</button> <span id="ver"></span></footer>
   </div>
   <nav class="tabs" aria-label="レイヤー"><div class="in" id="tabs"></div></nav>
   </section>
@@ -577,8 +608,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 41;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.3.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 42;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.4.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -586,7 +617,11 @@ const verName = x => 'ver ' + (x.n || x.v);
 const TABS = [['today', '今日', '用件と予定', [['today', '']]], ['reply', '返信', '返信が必要なメール', [['reply', '']]],
   ['offer', '募集', '提案と応募', [['offer', 'おすすめ'], ['apply', '応募・懸賞']]], ['cal', 'カレンダー', '締切と予定', [['cal', '募集の締切'], ['plan', '予定']]],
   ['exp', '実績', '活動と応募結果', [['exp', '活動'], ['res', '応募結果'], ['wait', '回答待ち']]], ['log', '記録', '時間・進捗・資産', [['log', '時間と体調'], ['prog', '進捗・資産']]]];
-const VIEWS = TABS.flatMap(x => x[3].map(v => v[0]));
+// 設定の画面（右上のボタンで開く。下の札には並べない）。1つめが一覧
+const SETS = [['set', '設定'], ['strip', '長い予定の間の目標'], ['sgoal', '時間の目標'], ['splan', '計画の設定'], ['spush', '通知'], ['slook', '外観'], ['sacct', '口座の追加・整理'], ['svers', '更新履歴'], ['schg', '仕様変更の記録']];
+const setOf = t => SETS.find(x => x[0] === t);
+const VIEWS = TABS.flatMap(x => x[3].map(v => v[0])).concat(SETS.map(x => x[0]));
+let LEFT = 'today';   // 設定を閉じたときに戻る画面
 let TAB = 'today';
 const KEEP = new Set();   // 開いている行（描き直しても閉じない）
 const COUNT = {};
@@ -1290,11 +1325,12 @@ function snap() {
   const o = {}; offers().forEach(x => { o[x.id] = x.deadline || ''; });
   const h = {}; hists().forEach(x => { h[x.id] = x.result; });
   const x = {}; exps().forEach(e => { if (e.score) x[e.id] = e.score.total; });
-  return { x, at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
+  return { x, k: resAsk().map(y => y.id), at: (S.today || {}).generated_at || '', day: jstToday(), o, h, a: ((S.today || {}).approvals || []).filter(a => a.batch === true).map(a => a.id), r: ((S.replies || {}).items || []).map(r => r && r.id) };
 }
 function keepSnap() { mornSeen = snap(); try { localStorage.setItem(K_MORN, JSON.stringify(mornSeen)); } catch (e) {} }
 function lastSnap() { let s = mornSeen; try { s = JSON.parse(localStorage.getItem(K_MORN)) || s; } catch (e) {} return s && s.o && s.h ? s : null; }
 // 何が変わったか。[件数, 題, 補足, 押したときの画面]
+const MORN_GO = ['res', 'reply', 'apply', 'due'];   // この種類の更新がある朝だけ、自分から出す。新しい募集などは、次に出すときにまとめて知らせる
 function changes(p) {
   if (!p) return [];
   const O = offers().filter(x => !ofState(x)), names = xs => xs.slice(0, 2).map(x => x.title).join('、') + (xs.length > 2 ? 'ほか' : ''), out = [];
@@ -1304,6 +1340,7 @@ function changes(p) {
   add(prizes().filter(x => x.said === '確認待' && !(p.a || []).includes(x.id)), '懸賞の確認待ち', '承認すると、次の土曜の夜に応募します', 'apply');
   const near = offers().filter(x => !/^(did|pass)$/.test(ofState(x)) && isNear(x) && (ofState(x) === 'want' || (x.score && /^[SA]$/.test(x.score.rank))) && !(p.o[x.id] && Date.parse(p.o[x.id]) - Date.parse(p.day) <= 7 * 86400000));
   add(near, '締切まで1週間', names(near), 'cal');
+  const T = S.today || {}, dd = offers().filter(x => ofState(x) === 'want' && x.deadline === jstToday()).concat((T.now || []).concat(T.rest || []).filter(x => x && x.id && isSchool(String(x.title || '')) && dueOf(x) === jstToday() && !todoState(x.id)).map(x => ({ title: split(x.title).t }))); add(dd, '本日が締切', names(dd), 'due');
   const mv = O.filter(x => p.o[x.id] && x.deadline && p.o[x.id] !== x.deadline); add(mv, '締切の変更', names(mv), 'cal');
   const rs = hists().filter(x => x.id in p.h && p.h[x.id] !== x.result); add(rs, '結果の更新', rs.slice(0, 2).map(x => x.org + ' ' + x.result).join('、'), 'res');
   const up = p.x ? exps().filter(e => e.score && p.x[e.id] !== e.score.total) : []; add(up, '活動の採点', up.slice(0, 2).map(e => e.title + ' ' + (p.x[e.id] != null ? p.x[e.id] + '→' : '') + e.score.total + '点').join('、'), 'exp');
@@ -1320,11 +1357,13 @@ function mornMaybe() {
   const p = lastSnap();
   // 朝の更新が届かなかった日も、9時を過ぎたら、答えを待っているものだけは聞く
   const now = jst(Date.now()), gen = ts(S.today.generated_at), late = !isNaN(gen) && jst(gen).ymd < now.ymd && now.hm >= '09:00';
-  if (p && p.at === S.today.generated_at && !(late && p.day !== now.ymd)) return false;
+  if (p && ((p.at === S.today.generated_at && !(late && p.day !== now.ymd)) || (p.q === S.today.generated_at && !(late && p.qd !== now.ymd)))) return false;
   const rows = changes(p), ask = resAsk().filter(x => !isLater(x.id)).sort((a, b) => laterAt(a.id) - laterAt(b.id));
-  // 活動への質問：新しく終わった・書き足したものは2つまで。無ければ、前からの活動を1日に1つ、順に回す
-  const X = askExps().filter(e => !isLater('exp:' + e.id)).sort((a, b) => laterAt('exp:' + a.id) - laterAt('exp:' + b.id)), fre = X.filter(e => !e.score && !laterAt('exp:' + e.id)), exp = (fre.length ? fre.slice(0, 2) : X.slice(0, 1)).map(e => e.id);
-  if (!rows.length && !ask.length && !exp.length) { keepSnap(); return false; }
+  // 活動への質問は、採点のある土曜に1つだけ
+  const sat = new Date(now.ymd + 'T00:00:00Z').getUTCDay() === 6, X = !sat ? [] : askExps().filter(e => !isLater('exp:' + e.id)).sort((a, b) => laterAt('exp:' + a.id) - laterAt('exp:' + b.id)), fre = X.filter(e => !e.score && !laterAt('exp:' + e.id)), exp = (fre.length ? fre : X).slice(0, 1).map(e => e.id);
+  // 結果の確認は、初めて聞くもの、前の日までに「後で回答」を押したもの、土曜のどれかがあるときに出す
+  const go = rows.some(r => MORN_GO.includes(r[3])) || exp.length || ask.some(x => !p || !(p.k || []).includes(x.id) || laterAt(x.id) || sat);
+  if (!go) { if (!p) keepSnap(); else { mornSeen = Object.assign({}, p, { q: S.today.generated_at, qd: now.ymd }); try { localStorage.setItem(K_MORN, JSON.stringify(mornSeen)); } catch (e) {} } return false; }
   MORN = { at: S.today.generated_at, rows, exp, ask: ask.slice(0, ASK_MAX).map(x => x.id), more: Math.max(0, ask.length - ASK_MAX) };
   drawMorning();
   return true;
@@ -1338,7 +1377,7 @@ function drawMorning() {
     (A.length ? (MORN.rows.length ? '<div class="hd" style="margin-top:16px">結果をお聞かせください</div>' : '') + '<div class="why">メールから確認できなかった応募のみ、お伺いしています。</div>' + A.map(x => { const s = resSaid(x.id); return isLater(x.id) && !s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">明日以降、改めてお伺いします</div></div>' : s ? '<div class="ask"><b>' + esc(x.org) + '</b><div class="st okc">' + esc(resName(s.r)) + 'と記録しました</div></div>' : askHtml(x, true); }).join('') +
       (MORN.more ? '<div class="why">ほか' + MORN.more + '件は「実績」の「回答待ち」にあります。</div>' : '') : '') +
     (X.length ? (MORN.rows.length || A.length ? '<div class="hd" style="margin-top:18px">活動についてお聞かせください</div>' : '') + X.map(e => { const lt = isLater('exp:' + e.id), n = openQ(e).length;
-      return '<div class="ask"><div class="ttl">' + esc(e.title) + '</div>' + (lt ? '<div class="st okc">明日以降、改めてお伺いします</div>' : !n || Object.keys(answers(e.id)).length ? '<div class="st okc">回答を保存しました。次の土曜に採点します</div>' : '<div class="why" style="margin:0">' + esc(qaSub(e)) + '</div><div class="chips"><button data-qaopen="' + esc(e.id) + '">回答する</button><button data-asklater="exp:' + esc(e.id) + '">後で回答</button></div>') + '</div>'; }).join('') : '') +
+      return '<div class="ask"><div class="ttl">' + esc(e.title) + '</div>' + (lt ? '<div class="st okc">次の土曜以降に、改めてお伺いします</div>' : !n || Object.keys(answers(e.id)).length ? '<div class="st okc">回答を保存しました。次の土曜に採点します</div>' : '<div class="why" style="margin:0">' + esc(qaSub(e)) + '</div><div class="chips"><button data-qaopen="' + esc(e.id) + '">回答する</button><button data-asklater="exp:' + esc(e.id) + '">後で回答</button></div>') + '</div>'; }).join('') : '') +
     '<div class="row"><button class="main" data-morn="">確認しました</button></div>');
 }
 // 選んだまま保存していない結果があれば、知らせて止める（同じ選択肢をもう一度押すと、選択を外せる）
@@ -1347,7 +1386,7 @@ function repLeft() {
   toast('選んだ結果をまだ保存していません。「この結果で保存」を押してください');
   return true;
 }
-function closeMorning(go) { if (MORN && MORN.ask.includes(REP.id) && repLeft()) return; MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); drawHist(); if (go) showTab(go); balMaybe(); }
+function closeMorning(go) { if (MORN && MORN.ask.includes(REP.id) && repLeft()) return; MORN = null; REP.id = REP.r = ''; keepSnap(); drawMorning(); drawHist(); if (go) showTab(go === 'due' ? 'today' : go); balMaybe(); }
 
 // 長くなる欄は、最初の n 件だけ出して残りを畳む。開いた・閉じたは描き直しても変えない
 function some(key, rows, n, cls) {
@@ -1364,14 +1403,29 @@ function showTab(t) {
   const back = t === 'today' && TAB !== 'today' && S && NOW3.ids.some(id => todoState(id));
   TAB = t;
   if (back) { NOW3 = { day: '', ids: [] }; render(); }
-  $('main').dataset.tab = t;
-  if (document.body) document.body.dataset.tab = t;
+  const s = setOf(t), hue = s ? 'set' : t;
+  $('main').dataset.tab = hue;
+  if (document.body) document.body.dataset.tab = hue;
   VIEWS.forEach(v => { $('L-' + v).hidden = v !== t; });
   Object.keys(PEND).forEach(id => { if (viewOf($(id)) === t) html(id, PEND[id]); });
-  const g = TABS.find(x => x[3].some(v => v[0] === t));
+  const g = s ? ['', s[1], '目標・通知・表示'] : TABS.find(x => x[3].some(v => v[0] === t)), deep = !!s && t !== 'set';
+  if (!s) LEFT = t;
   $('tabName').textContent = g[1]; $('tabSub').textContent = g[2];
+  $('tabSub').hidden = $('setBtn').hidden = $('day').hidden = deep; $('setBack').hidden = !deep;
+  $('setBtn').dataset.tab = s ? LEFT : 'set'; $('setT').textContent = s ? '閉じる' : '設定';
+  if (t === 'set' && S) drawSet();
+  if (t === 'spush') { drawPush(); if (pushCan() && getCfg() && !(PU.info && PU.info.key)) pushLoad(); }
   paintTop();
   drawTabs();
+}
+// 設定の一覧。右側に、いまの状態を小さく出す
+function drawSet() {
+  const T = track(), n = T ? tripAsks().length : 0, A = balAccounts().length, LK = LOOKS.find(k => k[0] === look()) || LOOKS[0];
+  const row = (t, right, id) => '<li><button ' + (id ? 'id="' + id + '"' : 'data-tab="' + t + '"') + '><span>' + (id ? '接続の設定' : setOf(t)[1]) + '</span>' + (right || '') + '<i aria-hidden="true">›</i></button></li>', sub = t => '<small>' + esc(t) + '</small>';
+  const part = (name, L) => (L.some(Boolean) ? '<h2>' + name + '</h2><ul class="sl">' + L.filter(Boolean).join('') + '</ul>' : '');
+  html('setList', part('目標と計画', T ? [row('strip', n ? '<small class="bad">未登録 ' + n + '件</small>' : ''), row('sgoal', sub(nKen(goalBook().g.length))), row('splan', sub('就寝・起床・食事など'))] : []) +
+    part('通知と表示', [row('spush', sub(pushOn() ? 'オン' : 'オフ')), row('slook', sub(LK[1]))]) + part('お金', [A && row('sacct', sub(A + '口座'))]) +
+    part('アプリ', [row('svers', sub('ver ' + VER_NAME)), CHN && row('schg'), row('', '', 'openCfg')]));
 }
 // 見た目（明るい・暗い）。この端末だけに覚える
 const K_LOOK = 'today.look', LOOKS = [['auto', '自動'], ['light', 'ライト'], ['dark', 'ダーク']];
@@ -1380,7 +1434,7 @@ function applyLook() {
   const l = look(), root = document.documentElement;
   if (root) root.dataset.look = l === 'dark' || (l === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   html('looks', LOOKS.map(k => '<button data-look-set="' + k[0] + '" aria-pressed="' + (l === k[0]) + '">' + k[1] + '</button>').join(''));
-  paintTop();
+  paintTop(); drawWord();
 }
 // ---------- スマホの通知 ----------
 // 設定は端末ごと。登録先は窓口（today-api の push）が覚え、送るのは Google側の Macカレンダー窓口。何をいつ送るかは、そちらの「スマホの通知」に書いてある
@@ -1414,8 +1468,6 @@ async function pushNew(reg) {
 }
 function drawPush() {
   const on = pushOn(), kinds = (pushRec() || {}).kinds || [], why = t => '<div class="why">' + t + '</div>', bad = PU.err ? '<div class="err">' + esc(PU.err) + '</div>' : '';
-  $('pushN').textContent = on ? 'オン' : 'オフ';
-  if (!$('pushBox').open) return;
   html('pushIn', !pushCan() ? why('この画面では通知を受け取れません。iPhoneでは、ホーム画面に追加した「マイボード」から開いてください（iOS 16.4以降）。MacではChromeまたはSafariで利用できます。')
     : Notification.permission === 'denied' ? why('通知が許可されていません。端末の「設定」の「通知」で「マイボード」を許可してから、もう一度開いてください。')
     : on ? PUSH_KINDS.map(k => '<label class="pk"><input type="checkbox" data-push="' + k[0] + '"' + (kinds.includes(k[0]) ? ' checked' : '') + '><span><b>' + k[1] + '</b><small>' + k[2] + '</small></span></label>').join('') +
@@ -1482,11 +1534,12 @@ function paintTop() {
   if (m && typeof getComputedStyle === 'function') m.content = getComputedStyle($('main')).getPropertyValue('--band').trim() || '#1d4ed8';
 }
 if (typeof matchMedia === 'function') { const q = matchMedia('(prefers-color-scheme: dark)'); if (q.addEventListener) q.addEventListener('change', applyLook); }
+let CHN = 0;   // 仕様変更の記録の件数
 function drawTabs() {
   const n = v => COUNT[v] || 0;
   html('tabs', TABS.map(x => { const c = x[3].reduce((p, v) => p + n(v[0]), 0);
     return '<button data-tab="' + x[0] + '" aria-pressed="' + x[3].some(v => v[0] === TAB) + '"><b>' + (c || '') + '</b>' + x[1] + '</button>'; }).join(''));
-  const V = TABS.find(x => x[3].some(v => v[0] === TAB))[3];
+  const V = setOf(TAB) ? [] : TABS.find(x => x[3].some(v => v[0] === TAB))[3];
   $('segs').hidden = V.length < 2;
   html('segs', V.length < 2 ? '' : V.map(v => '<button data-tab="' + v[0] + '" aria-pressed="' + (v[0] === TAB) + '">' + v[1] + (n(v[0]) ? '（' + n(v[0]) + '）' : '') + '</button>').join(''));
 }
@@ -1725,7 +1778,7 @@ function render() {
   const WT = list('waiting'), FD = list('found');
   html('wts', WT.length ? WT.map(x => loopRow(x)).join('') : empty('回答が必要な件はありません。'));
   const CH = ((S.today || {}).changes || []).filter(x => x && x.w);
-  $('chgBox').hidden = !CH.length;
+  CHN = CH.length;
   html('chg', CH.map(x => '<li><span><b>' + esc(x.a) + '</b><br>' + esc(x.w) + '</span><span class="why">' + esc(short(x.d) + ' ' + x.t) + '</span></li>').join(''));
   html('fds', FD.length ? FD.map(x => loopRow(x)).join('') : empty('未完了の件はありません。'));
   COUNT.prog = WT.filter(x => !isOff(x)).length; $('wtN').textContent = nKen(COUNT.prog);
@@ -1765,10 +1818,14 @@ function render() {
       : '<div class="row" style="align-items:center">' + (said ? '<span class="st okc">' + balName(ym) + 'の残高を保存しました（翌朝、集計に反映します）</span>' : '') +
         '<button class="small" id="balOpen">' + (said || balAnswered(ym) ? '再入力する' : balName(ym) + 'の残高を入力する') + '</button></div>');
   }
+  html('gsAcct', '<div class="item"><ul class="plain">' + balAccounts().map(a => '<li><span>' + esc(a.name || a.id) + '</span></li>').join('') + '</ul></div>' +
+    '<div class="why">口座の追加と、使わなくなった口座の整理は、残高の入力画面で行います。</div>' + (balMonth() ? '<div class="row"><button class="main" id="balOpen2">残高の入力画面を開く</button></div>' : ''));
+  const TR = (Array.isArray((S.today || {}).trouble) ? S.today.trouble : []).filter(x => x && x.line);
+  html('trbl', !TR.length ? '' : '<div class="item"><div class="ttl">仕組みの異常 ' + TR.length + '件</div><ul>' + TR.map(x => '<li>' + esc(x.line) + '</li>').join('') + '</ul><div class="why">今朝の自動点検で見つかりました。対応が必要なときは、Claude Code にお伝えください。</div></div>');
   drawTrack();
   drawTabs();
   LATE = false;
-  if (!mornMaybe()) balMaybe();
+  nextPop();
 }
 
 // ---------- 時間と調子（毎日の集計。2026-12-30） ----------
@@ -1931,13 +1988,13 @@ function rebase(a, T) {
     // もう届いていた「寝る」を、別の端末が取り消したか、仮眠として終えていたら、戻さない
     if (day && Number.isInteger(o.bed) && ((s.un === o.bed && o.un !== s.un) || (napAt(s, o.bed) && !napAt(o, o.bed)))) b = over(o);
     const mine = !q.soft && !(ts(at) >= ts(q.at)), m = merge3(b, s, o, mine, true);
-    if (day && q.soft && Number.isInteger(s.bed) && !s.est) delete m.est;
+    if (day && q.soft && Number.isInteger(s.bed) && !s.est) { delete m.est; ['skip', 'ck'].forEach(y => { if (s[y] == null) delete m[y]; else m[y] = s[y]; }); }
     if (day && s.est && Number.isInteger(o.bed) && !o.est) {
-      ['bed', 'nap', 'sum'].forEach(y => { if (o[y] == null) delete m[y]; else m[y] = o[y]; }); delete m.est;
+      ['bed', 'nap', 'sum', 'skip', 'ck'].forEach(y => { if (o[y] == null) delete m[y]; else m[y] = o[y]; }); delete m.est;
       const nx = Object.keys(N).filter(y => /^day:/.test(y) && y > k).sort()[0], y = nx && !QUEUE[nx] && parse(N[nx].text), len = y ? y.up + minOf(k.slice(4), day0(nx.slice(4))) - o.bed : 0;
       if (y && !o.nap && len > 0 && len <= 960) QUEUE[nx] = { text: JSON.stringify(Object.assign({}, y, { sleep: len })), at: q.at, base: y };
     }
-    if (day && s.bed !== o.bed) { const z = m.bed === o.bed ? o : s; ['nap', 'sum'].forEach(y => { if (z[y] == null) delete m[y]; else m[y] = z[y]; }); }
+    if (day && s.bed !== o.bed) { const z = m.bed === o.bed ? o : s; ['nap', 'sum', 'skip', 'ck'].forEach(y => { if (z[y] == null) delete m[y]; else m[y] = z[y]; }); }
     if (day && q.first && Number.isInteger(s.up)) ['up', 'sleep', 'state'].forEach(y => { if (s[y] != null) m[y] = s[y]; });
     while (k === 'track:settings' && (m.rules || []).length && JSON.stringify(m).length > NOTE_MAX) m.rules = m.rules.slice(1);
     if (q.soft && Number.isInteger(m.bed) && m.bed !== o.bed) beds[k.slice(4)] = m.bed;
@@ -2099,14 +2156,16 @@ function keepEvents() {
   try { localStorage.setItem(K_EVENTS, JSON.stringify(oldEvents().concat(eventList()).filter(e => !isNaN(ts(e.e)) && evDay(e) >= a && evDay(e) <= b))); } catch (e) {}
 }
 // 端末に予定が残っていない、前の日の予定。表の1日か、月の予定から取る
+// 授業、勤務、移動。就寝の画面で、初めから「実施した」にしておく
+const isSet = (c, t) => (['class', 'work', 'move'].includes(calKind({ c: String(c || ''), t: String(t || '') })) ? { f: 1 } : {});
 function pastEvents(d) {
   const C = tableDay(d).cal, L = Array.isArray(C) ? C : calRows().filter(e => e.d === d && !e.u).map(e => { const m = String(e.h || '').split('–').map(toMin); return [m[0], m[1] <= m[0] ? m[1] + 1440 : m[1], e.c, e.t]; });
-  return L.filter(e => e[0] >= 0 && e[1] > e[0]).map(e => ({ s: e[0], e: e[1], t: String(e[3] || ''), c: classify(e[3], e[2]), k: 'ev' }));
+  return L.filter(e => e[0] >= 0 && e[1] > e[0]).map(e => Object.assign({ s: e[0], e: e[1], t: String(e[3] || ''), c: classify(e[3], e[2]), k: 'ev' }, isSet(e[2], e[3])));
 }
 function dayEvents(d, from, to) {
   const own = d < eventsFrom() ? oldEvents() : [], E = own.concat(eventList());
   if (d < eventsFrom() && !own.some(e => evDay(e) === d)) return pastEvents(d).filter(e => e.e > e.s && e.e > from && e.s < to).sort((a, b) => a.s - b.s || a.e - b.e);
-  return E.map(e => ({ s: minOf(d, ts(e.s)), e: minOf(d, ts(e.e)), t: String(e.t || ''), c: classify(e.t, e.c), k: 'ev', o: !!e.o }))
+  return E.map(e => Object.assign({ s: minOf(d, ts(e.s)), e: minOf(d, ts(e.e)), t: String(e.t || ''), c: classify(e.t, e.c), k: 'ev', o: !!e.o }, isSet(e.c, e.t)))
     .filter(e => e.e > e.s && e.e > from && e.s < to).sort((a, b) => a.s - b.s || a.e - b.e);
 }
 const tableDay = d => ((track() || {}).days || []).find(x => x && x.d === d) || {};
@@ -2503,13 +2562,49 @@ function timeline(o, bed) {
     return '<li class="k-' + b.k + (here ? ' here' : '') + (off ? ' off' : '') + '"><details data-keep="' + esc(keep) + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + body + '</div></details></li>';
   }).join('');
 }
+// 就寝を押さずに翌朝閉じた日。計画をどこまで実施したか分からないので、達成率も平均も出さない
+const unsure = o => !!o.est && o.ck == null;
+// その日の、実施したかどうかを選ぶもの：カレンダーの予定と、計画の作業。同じ作業が休憩で分かれているときは1行にまとめる
+const didItems = (d, from, to) => dayEvents(d, from, to).concat((planOf(d) || []).filter(b => b.k === 'work' && b.s < to && b.e > from)).sort((a, b) => a.s - b.s);
+const didKey = b => (b.k === 'ev' ? evKey(b) : planKey(b));
+function didRows(L) {
+  const out = [], M = {};
+  L.forEach(b => { const id = b.k === 'work' ? b.c + '|' + b.t : '', r = id && M[id], n = b.e - b.s; if (r) { r.keys.push(didKey(b)); r.min += n; } else { const y = { keys: [didKey(b)], s: b.s, t: b.t || catName(b.c), c: b.c, min: n, ev: b.k === 'ev' }; out.push(y); if (id) M[id] = y; } });
+  return out;
+}
+// 初めから外しておくもの。前に答えた分（ck の時刻まで）はそのまま、ほかは授業・勤務・移動だけを「実施した」にする（2027-01-01 本人「1寝るボタンでこれ出すようにして」）
+function firstSkip(d, o) {
+  const was = (o && o.skip) || [], till = !o ? -1 : o.ck != null ? o.ck : bedOf(o) != null && !o.est ? o.bed : -1;
+  // 日中に「完了」を押した用件の作業も、初めから選んでおく
+  const T = S.today || {}, done = [].concat(T.now || [], T.rest || []).filter(x => x && x.id && todoState(x.id) === 'done' && todoState('drop:' + x.id) !== 'done').map(x => todoKey(x.id));
+  return didItems(d, 0, 2880).filter(b => was.includes(didKey(b)) || (b.s >= till && !b.f && !(typeof b.key === 'string' && done.includes(b.key)))).map(didKey);
+}
+const cutSkip = (d, skip, from, to) => { const K = didItems(d, from, to).map(didKey); return skip.filter(k => K.includes(k)); };
+// その日できたこと：[見出し, [[題, 補足], …]] の並び
+function didParts(o) {
+  const end = Number.isInteger(o.bed) ? o.bed : minOf(o.d, Date.now()), skip = o.skip || [], out = [], T = S.today || {}, A = S.actions || {}, at = t => { const m = minOf(o.d, ts(t)); return m >= o.up && m <= end + 30; };
+  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|sleep)$/.test(b.c))).map(r => [r.t, dur(r.min)]).concat((o.add || []).map(x => [catName(x[0]), dur(x[1])]));
+  const todo = A.todo || {}, on = id => todo[id] && todo[id].state === 'done' && !(todo['drop:' + id] && todo['drop:' + id].state === 'done') && at(todo[id].at), L = k => (Array.isArray(T[k]) ? T[k] : []).filter(x => x && x.id);
+  const F = L('now').concat(L('rest'), L('soon')).filter(x => on(x.id)).map(x => split(x.title).t.replace(/^自分で：/, ''))
+    .concat(((S.replies || {}).items || []).filter(r => r && r.id && on(r.id)).map(r => '返信：' + (r.to_label || r.subject || 'メール')), offers().filter(x => on('did:' + x.id)).map(x => '応募：' + x.title),
+      L('approvals').filter(x => { const a = (A.approvals || {})[x.id]; return a && /^(ok|approved)$/.test(a.state || a.status || '') && at(a.at); }).map(x => '承認：' + x.title),
+      (((track() || {}).done || {})[o.d] || []).filter(r => r[1] === 'done').map(r => split(r[0]).t.replace(/^自分で：/, '')));
+  const G = o.off || unsure(o) ? [] : ((o.sum || {}).goals || []).filter(g => g[2] && g[1] >= g[2]);
+  if (did.length) out.push(['実施した活動', did]);
+  const F2 = Array.from(new Set(F)).filter(t => !did.some(x => x[0] === t));
+  if (F2.length) out.push(['完了した用件', F2.map(t => [t, ''])]);
+  if (G.length) out.push(['達成した目標', G.map(g => [catName(g[0]), dur(g[1])])]);
+  return out;
+}
+const didDone = o => didParts(o).map(p => '<div class="fl">' + p[0] + '</div><ul class="did">' + p[1].map(x => '<li><span>' + esc(x[0]) + '</span>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</li>').join('') + '</ul>').join('');
 function resultHtml(o, log) {
-  const s = o.sum || { cats: {}, blank: 0, awake: 0, goals: [] }, G = (s.goals || []).map(g => ({ c: g[0], today: g[1], target: g[2] })), r = o.off ? null : rate(G);
+  const s = o.sum || { cats: {}, blank: 0, awake: 0, goals: [] }, G = (s.goals || []).map(g => ({ c: g[0], today: g[1], target: g[2] })), r = o.off || unsure(o) ? null : rate(G);
   const C = Object.keys(s.cats || {}).sort((a, b) => s.cats[b] - s.cats[a]);
   const kind = kindText(planKind(o.d));
-  return moods(o) + (kind && !o.off ? '<div class="why">計画：' + kind + '</div>' : '') + (o.off ? '<div class="why">休養日</div>' : r == null ? '' : '<div class="big">目標の達成 <b>' + r + '%</b></div>' + goalHtml(G)) +
+  return moods(o) + (kind && !o.off ? '<div class="why">計画：' + kind + '</div>' : '') + (o.off ? '<div class="why">休養日</div>' : unsure(o) ? '<div class="why">目標の達成：未確認（就寝が記録されなかったため、計画した作業は数えていません）</div>' : r == null ? '' : '<div class="big">目標の達成 <b>' + r + '%</b></div>' + goalHtml(G)) +
     '<div class="why">' + hm(o.up) + ' 起床' + (Number.isInteger(o.bed) ? '・' + hm(o.bed) + ' 就寝' : '') + '・空白 ' + dur(s.blank || 0) + '</div>' +
     (Number.isInteger(o.bed) && o.d === (current() || {}).d ? '<div class="why">' + hm(toMin(settings().wake)) + 'に起きると、睡眠は ' + dur((((toMin(settings().wake) - o.bed) % 1440) + 1440) % 1440) + 'です</div>' : '') +
+    (Number.isInteger(o.bed) && !o.nap && didParts(o).length ? '<details data-keep="did:' + o.d + '"' + (KEEP.has('did:' + o.d) ? ' open' : '') + '><summary>' + (o.d === jstToday() || !log ? '今日できたこと' : 'この日できたこと') + '</summary>' + didDone(o) + '</details>' : '') +
     (log && C.length && hasViews() ? viewHtml(s, [o]) : C.length ? '<details data-keep="cat:' + o.d + '"' + (KEEP.has('cat:' + o.d) ? ' open' : '') + '><summary>時間の内訳</summary><ul class="plain">' + C.map(c => '<li><span>' + esc(c === 'none' ? '未分類' : catName(c)) + '</span><span>' + dur(s.cats[c]) + '</span></li>').join('') + '</ul></details>' : '');
 }
 // 「記録」で日付を押したときの内訳。3つの見方を切り替える
@@ -2593,11 +2688,29 @@ function tripAsk() {
   return L.filter((e, i) => e.u >= a && e.d <= z && !T.some(x => x.a <= e.u && x.b >= e.d && (x.k < 100 || x.a === e.d || !REST.test(x.n || ''))) && !L.some((y, j) => j !== i && y.d <= e.d && y.u >= e.u && (y.d === e.d && y.u === e.u ? j < i : !REST.test(y.t))) && !(REST.test(e.t) && L.some(y => y.d === e.d && y.u < e.u)))
     .sort((x, y) => (x.d < y.d ? -1 : 1)).map(e => ({ a: e.d, b: e.u, n: String(e.t).slice(0, 20), t: e.t, k: e.d in TPICK ? TPICK[e.d] : guess(e) }));
 }
-function tripHtml() {
-  const L = track() && goalBook().g.length ? tripAsk() : [], [a, z] = longRange(), mon = d => +d.slice(5, 7) + '月';
-  return !L.length ? '' : '<div class="gap" style="display:block"><b>長い予定の間の目標（' + mon(a) + '〜' + mon(z) + '）</b><div class="why">カレンダーから' + L.length + '件取り込みました。その間の勉強の量を選んでください。</div>' +
-    L.map(e => '<div class="fl">' + esc(e.t) + '<span class="why"> ' + span([e.a, e.b]) + '</span></div><div class="seg k3">' + TRIP_K.map(k => '<button data-tpk="' + esc(e.a) + '|' + k[0] + '" aria-pressed="' + (e.k === k[0]) + '">' + k[1] + '</button>').join('') + '</div>').join('') +
-    '<div class="row"><button class="main" id="tpAll">この内容で登録</button></div><div class="row"><button class="small" id="tpNew2">カレンダーに無い期間を入力</button></div></div>';
+const tripAsks = () => (track() && goalBook().g.length ? tripAsk() : []);   // 目標が無ければ、減らすものも無い
+const tripMonths = () => longRange().map(d => +d.slice(5, 7) + '月').join('〜');
+const tripKind = k => (TRIP_K.find(x => x[0] === k) || ['', k + '%'])[1];
+// 「今日」には1行の知らせだけを出す。選ぶのと登録は「設定」で行う（「起床」の近くで押し間違えないように。2027-01-01 本人）
+function tripLine() {
+  const n = tripAsks().length;
+  return !n ? '' : '<div class="item one"><div><b>長い予定の間の目標が未登録です</b><div class="why">' + n + '件（' + tripMonths() + '）</div></div><button class="small" data-tab="strip">設定で確認</button></div>';
+}
+function tripPage() {
+  const L = tripAsks(), T = trips().filter(t => t.b >= jstToday()), any = goalBook().g.length;
+  return (!L.length ? '<div class="item"><div class="why" style="margin:0">' + (any ? '未登録の長い予定はありません。カレンダーに2日以上の予定が増えると、ここに表示します。' : '時間の目標を登録すると、カレンダーにある2日以上の予定をここに表示します。') + '</div></div>'
+    : '<h2>未登録<span>' + nKen(L.length) + '</span></h2><div class="item"><div class="why" style="margin-top:0">カレンダーにある' + tripMonths() + 'の予定です。その間の勉強の量を選んでください。この時点では、まだ登録されません。</div>' +
+      L.map(e => '<div class="fl">' + esc(e.t) + '<span class="why"> ' + span([e.a, e.b]) + '</span></div><div class="seg k3">' + TRIP_K.map(k => '<button data-tpk="' + esc(e.a) + '|' + k[0] + '" aria-pressed="' + (e.k === k[0]) + '">' + k[1] + '</button>').join('') + '</div>').join('') +
+      '<div class="row"><button class="main" id="tpCheck">内容を確認する</button></div></div>') +
+    '<h2>登録済み<span>' + nKen(T.length) + '</span></h2><div class="item">' + (T.length ? T.map(t => '<div class="added"><span>' + (t.n ? esc(t.n) + ' ' : '') + span([t.a, t.b]) + '（' + tripKind(t.k) + '）</span><button class="small" data-tpedit="' + esc(t.a) + '">編集</button></div>').join('') : '<div class="why" style="margin:0">登録した期間はありません。</div>') +
+      '<div class="row"><button class="small" id="tpNew">カレンダーに無い期間を登録</button></div></div>';
+}
+// 登録する内容を見せて、もう一度押してもらう。見せたものだけを保存する。同じ日から始まるものは入れ替える
+const TRIP_WHY = '登録すると、週の目標と次回からの計画に反映します。後から、この画面で変更や取り消しができます。';
+const tripRows = L => L.map(t => [t.n || '名称なし', span([t.a, t.b]), tripKind(t.k)]);
+function tripCheck() {
+  const L = tripAsks().map(e => ({ a: e.a, b: e.b, k: e.k, n: e.n }));
+  if (L.length) sure('この内容で登録しますか', TRIP_WHY, tripRows(L), '登録する', () => { if (saveTrips(trips().filter(t => !L.some(x => x.a === t.a)).concat(L), '登録しました')) TPICK = {}; });
 }
 // カレンダーの予定から選ぶ欄。値は「始まり|終わり|題」。授業、勤務、移動は出さない。kinds：出す種類（calKind）
 function calPick(id, first, kinds) {
@@ -2605,14 +2718,14 @@ function calPick(id, first, kinds) {
   return !L.length ? '' : '<select id="' + id + '" aria-label="' + first + '"><option value="">' + first + '</option>' + L.map(e => '<option value="' + esc([e.d, e.u || e.d, split(e.t).t.slice(0, 20)].join('|')) + '">' + (e.u ? span([e.d, e.u]) : short(e.d)) + ' ' + esc(split(e.t).t) + '</option>').join('') + '</select>';
 }
 function drawDay() {
-  const o = current(), wait = tripHtml() + gapHtml() + (unsaved() ? '<div class="why">保存が完了していません。通信が回復すると送信します。それまで、この画面を閉じないでください。</div>' : Object.keys(QUEUE).length ? '<div class="why">この端末に保存しました。通信が回復すると、自動で送信します。</div>' : '');
+  const o = current(), wait = gapHtml() + (unsaved() ? '<div class="why">保存が完了していません。通信が回復すると送信します。それまで、この画面を閉じないでください。</div>' : Object.keys(QUEUE).length ? '<div class="why">この端末に保存しました。通信が回復すると、自動で送信します。</div>' : '');
   const start = (track() || {}).start || '';
-  if (jstToday() < start) html('trk', '<div class="item"><div class="ttl">1日の記録</div><div class="why">記録は' + (+start.slice(5, 7)) + '月' + (+start.slice(8, 10)) + '日から始まります。当日の朝に「起床」を押してください。前夜の就寝時刻も、そのときに入力できます。</div>' + wait + '</div>');
+  if (jstToday() < start) html('trk', '<div class="item"><div class="ttl">1日の記録</div><div class="why">記録は' + (+start.slice(5, 7)) + '月' + (+start.slice(8, 10)) + '日から始まります。当日の朝に「起床」を押してください。前夜の就寝時刻も、そのときに入力できます。</div>' + wait + '</div>' + tripLine());
   else if (!isOpen(o) || forgot(o)) {
     const nap = o && !isOpen(o) && o.nap, done = o && !isOpen(o) && !nap && minOf(o.d, Date.now()) - o.bed < 960, wk = done ? weekLine(goalRows(o.d, (o.sum || {}).cats)) : '', we = done ? weekEnd(o.d) : '';
     html('trk', '<div class="item">' + (done ? '<div class="ttl">' + md(o.d) + 'の集計</div>' + resultHtml(o) + (we || (wk ? '<div class="wk">' + esc(wk) + '</div>' : ''))
       : '<div class="ttl">' + (nap ? '仮眠中（' + hm(o.bed) + 'から）' : forgot(o) ? md(o.d) + 'の就寝が記録されていません' : '1日の記録') + '</div><div class="why">起床したら押してください。' + (nap ? '' : '体調を入力すると、今日の計画を提案します。') + '</div>') + wait +
-      '<div class="row"><button class="main" id="tkUp">起床</button>' + (done || nap ? '<button id="tkUndo">就寝を取り消す</button>' : forgot(o) ? '<button id="tkBed">就寝する</button>' : '') + '</div></div>');
+      '<div class="row"><button class="main" id="tkUp">起床</button>' + (done || nap ? '<button id="tkUndo">就寝を取り消す</button>' : forgot(o) ? '<button id="tkBed">就寝する</button>' : '') + '</div></div>' + tripLine());
   } else {
     const now = minOf(o.d, Date.now()), d = draftOf(o), P = planOf(o.d), G = o.off ? [] : goalRows(o.d, count(o, now).cats), bed = bedTarget(o);
     const all = dayEvents(o.d, o.up, bed).concat(P || []).filter(b => !(o.skip || []).includes(b.k === 'ev' ? evKey(b) : planKey(b)) && b.k !== 'pick').sort((a, b) => a.s - b.s);
@@ -2623,10 +2736,10 @@ function drawDay() {
       '<div class="why">' + hm(o.up) + ' 起床' + (o.sleep ? '・睡眠 ' + dur(o.sleep) : '') + '・' + hm(bed) + ' 就寝の目安' + (o.off ? '・休養日' : !d && kindText(planKind(o.d)) ? '・計画は' + kindText(planKind(o.d)) : '') + '</div>' +
       (d ? plan3Html(d) + (picks ? '<div class="why">「作業を選択」の枠を押すと、内容を選べます。未選択の枠は空白として集計します。</div>' : '') + '<ul class="tl">' + timeline(o, bed) + '</ul>' +
           '<div class="row"><button class="main" id="tkPlanOk">この計画で進める</button><button id="tkOff">' + (d.off ? '休養日を取り消す' : '休養日にする') + '</button></div><div class="row"><button id="tkBed">就寝</button></div>'
-        : line('現在', here) + line('次', next) + goalHtml(dayGoals(G)) +
+        : line('現在', here) + line('次', next) + goalHtml(dayGoals(G)) + (P && G.length ? '<div class="why">計画どおりに進んだ場合の見込みです。就寝時に選んだもので確定します。</div>' : '') +
           (weekLine(G) ? '<div class="wk">' + esc(weekLine(G)) + '</div>' : '') +
           (P ? '<details data-keep="tk:day"' + (KEEP.has('tk:day') ? ' open' : '') + '><summary>1日の予定</summary><ul class="tl">' + timeline(o, bed) + '</ul></details>' : '') +
-          '<div class="row"><button class="main" id="tkBed">就寝</button><button id="tkPlan">' + (P ? '計画を作り直す' : '計画を提案') + '</button></div>') + wait + '</div>');
+          '<div class="row"><button class="main" id="tkBed">就寝</button><button id="tkPlan">' + (P ? '計画を作り直す' : '計画を提案') + '</button></div>') + wait + '</div>' + tripLine());
   }
 }
 
@@ -2643,6 +2756,58 @@ function openUp() {
   } else POP = { kind: 'up', state: [null, null, null], ask: !o || forgot(o) || since > 960 ? hm2(o && forgot(o) ? bedTarget(o) : toMin(settings().bed)) : '', at: hm2(now), late: forgot(o) ? o.d : '' };
   drawPop();
 }
+// 起床の画面を自分から出す。朝5時か、前の就寝の5時間後の、遅い方から。その日の起床が記録されるまで、開くたびに出す（2027-01-01 本人「朝起きるのは仕組み実行してその強制的になるように。朝500くらい…前日の就寝時間見て調整」）
+const WAKE_AT = 300, WAKE_SLEPT = 300, STILL = 120, K_STILL = 'today.still';
+function wakeMaybe() {
+  const d = jstToday(), T = track(), has = T && Number.isInteger((allDays()[d] || {}).up);
+  if (POP) { if (POP.must && has) { POP = null; drawPop(); } else return true; }
+  if (!fresh || !T || has || $('main').hidden || d < (T.start || '')) return false;
+  const o = current(), now = minOf(d, Date.now());
+  if (now < WAKE_AT || (isOpen(o) && !forgot(o)) || (o && !isOpen(o) && now < o.bed + minOf(d, day0(o.d)) + WAKE_SLEPT)) return false;
+  let still = 0; try { still = +localStorage.getItem(K_STILL) || 0; } catch (e) {}
+  if (Date.now() - still < STILL * 60000) return false;
+  POPPED = Date.now(); openUp(); if (POP) { POP.must = true; drawPop(); }
+  return true;
+}
+// 計画を選んでいる間は、お知らせと残高の小窓を出さない（起床から1時間まで）
+const planning = () => { const o = track() && current(); return !!o && isOpen(o) && (!!draftOf(o) || !planOf(o.d)) && minOf(o.d, Date.now()) - o.up < 60; };
+const nextPop = () => { if (!wakeMaybe() && !planning() && !mornMaybe()) balMaybe(); };
+// ---------- 今朝の一言 ----------
+// [体調 0 低い・1 ふつう・2 高い, 言葉, 誰, 出典]。すべて原文を確かめたもの（2027-01-01）。足すときも、原文を確かめてから
+const WORDS = [
+  [0, '朝、起きるのがつらいときは、こう思うこと。人としての仕事をするために、起きるのだと。', 'マルクス・アウレリウス', 'ローマ皇帝・哲学者　『自省録』第5巻（訳は Claude）'],
+  [0, '平らな地面に、かご一杯の土をあけただけでも、進んだなら、それは自分が進んだのだ。', '孔子', '『論語』子罕篇（訳は Claude）'],
+  [0, '私は一大決心のもとにふたたびサビついたスパイクシューズを手入れした。', '人見絹枝', '陸上選手　「世界記録と私」1929年。五輪の後の疲れから競技に戻るとき'],
+  [0, 'どんな物事にも、取っ手が二つある。持てる取っ手と、持てない取っ手が。', 'エピクテトス', '哲学者　『提要』43（訳は Claude）'],
+  [0, 'ごくゆっくり歩く人でも、まっすぐな道を外れなければ、走って道をそれる人より、ずっと先へ行ける。', 'ルネ・デカルト', '哲学者　『方法序説』第1部（訳は Claude）'],
+  [0, '誰を負かすのでもない。ただ正当なたゆまざる努力である。', '相馬愛蔵', '新宿中村屋の創業者　『私の小売商道』1952年'],
+  [0, '（単独行者は）一歩一歩確実に足場をふみかためて進み、いささかの飛躍をもなさない。', '加藤文太郎', '登山家　『単独行』'],
+  [1, '働く日の一時間一時間を誠実に使っていれば、最後の結果は、結果のほうに任せておいてよい。', 'ウィリアム・ジェームズ', '心理学者　『Talks to Teachers on Psychology』第8章（訳は Claude）'],
+  [1, 'いちばん効くデバッグの道具は、今も、よく考えること。それと、考えて置いた print 文だ。', 'ブライアン・カーニハン', '計算機科学者　「UNIX For Beginners」1978年（訳は Claude）'],
+  [1, '富士はやはり登ってみなければわからない。', '寺田寅彦', '物理学者　「科学者とあたま」1933年'],
+  [1, '人の幸せは、めったに来ない大きな幸運よりも、毎日起きる小さな得から生まれる。', 'ベンジャミン・フランクリン', '科学者・政治家　『フランクリン自伝』（訳は Claude）'],
+  [1, '石を積んだだけでは家にならないように、事実を集めただけでは科学にならない。', 'アンリ・ポアンカレ', '数学者　『科学と仮説』（訳は Claude）'],
+  [1, 'やるべきことを、やるべきときに、好き嫌いにかかわらず、自分にやらせる力。', 'T. H. ハクスリー', '生物学者　教育のいちばん価値ある成果として。「Technical Education」1877年（要旨の訳は Claude）'],
+  [1, '複雑さと戦ういちばんの方法は、たいていの場合、はじめから複雑さを作らないことだ。', 'サルバトーレ・サンフィリッポ', 'Redis の作者　「Redis Manifesto」（訳は Claude）'],
+  [1, '惜しまず分け合い、与えるより多くは取りませんように。', 'D. リチャード・ヒップ', 'SQLite の作者　ソースの冒頭に置かれた言葉（訳は Claude）'],
+  [2, '人はよく、もう少しで成るところで失敗する。終わりも始めと同じように慎重なら、しくじらない。', '老子', '『老子』64章（訳は Claude）'],
+  [2, '本当に学びたいなら、飛行機械に乗り、実際に試して癖をつかむしかない。', 'ウィルバー・ライト', '飛行機の発明者　「Some Aeronautical Experiments」（訳は Claude）'],
+  [2, '知識よりも無知のほうが、自信を生むことが多い。', 'チャールズ・ダーウィン', '博物学者　『人間の由来』序論（訳は Claude）'],
+  [2, '大きな決断と小さな決断の違いは、あとから直せるかどうかにある。', 'Linux カーネルの公式文書', '「Linux kernel management style」（要旨の訳）'],
+  [2, '急いで事を行うな。一歩ごとによく見よ。そして始めから、どんな終わりになりうるかを考えよ。', 'エドワード・ウィンパー', '登山家　『Scrambles Amongst the Alps』最後の一文（訳は Claude）']];
+const K_WORD = 'today.word', K_WORDS = 'today.words';
+const wordOn = () => { try { return localStorage.getItem(K_WORD) !== 'off'; } catch (e) { return true; } };
+const drawWord = () => html('wordSet', [['on', '表示する'], ['off', '表示しない']].map(k => '<button data-word="' + k[0] + '" aria-pressed="' + ((k[0] === 'on') === wordOn()) + '">' + k[1] + '</button>').join(''));
+// 体調に合うものから選び、全部出るまで同じものを出さない
+function pickWord(st) {
+  let seen = []; try { seen = JSON.parse(localStorage.getItem(K_WORDS)) || []; } catch (e) {}
+  const a = avg(st), m = !a ? 1 : a < 3 ? 0 : a < 3.7 ? 1 : 2, all = WORDS.map((w, i) => i);
+  let L = all.filter(i => !seen.includes(i));
+  if (!L.length) { seen = seen.slice(-1); L = all.filter(i => !seen.includes(i)); }
+  const fit = L.filter(i => WORDS[i][0] === m), P = fit.length ? fit : L, i = P[Math.floor(Math.random() * P.length)];
+  try { localStorage.setItem(K_WORDS, JSON.stringify(seen.concat(i))); } catch (e) {}
+  return i;
+}
 function wakeNap(o) {
   const naps = (o.naps || []).concat([[o.bed, minOf(o.d, Date.now())]]);
   POP = null; drawPop();
@@ -2650,40 +2815,46 @@ function wakeNap(o) {
 }
 function openBed() {
   const o = current();
-  POP = { kind: 'bed', d: o.d, events: (o.events || [null, null, null]).slice(), skip: (o.skip || []).slice(), add: (o.add || []).slice(), was: { events: o.events || null, skip: o.skip || [], add: o.add || [] }, at: hm2(minOf(o.d, Date.now())), pressed: minOf(o.d, Date.now()) };
+  POP = { kind: 'bed', d: o.d, events: (o.events || [null, null, null]).slice(), skip: firstSkip(o.d, o), add: (o.add || []).slice(), was: { events: o.events || null, skip: o.skip || [], add: o.add || [] }, at: hm2(minOf(o.d, Date.now())), pressed: minOf(o.d, Date.now()) };
   drawPop();
 }
 // 寝た時刻（その日の0時からの分）。起きた時刻より前か、小窓を開いた時に翌日のその時刻を過ぎていれば、翌日とみなす
+// 確かめてから進む小窓。go は「登録する」などを押したときにすること。「戻る」で、開く前の小窓（書きかけ）に戻る
+function sure(t, why, rows, ok, go) { POP = { kind: 'sure', t, why, rows, ok, go, back: POP }; POPPED = Date.now(); drawPop(); }
 const bedMin = (o, t) => { const m = toMin(t); return isNaN(m) ? NaN : m < o.up || (POP && POP.kind === 'bed' && m + 1440 <= POP.pressed + 5) ? m + 1440 : m; };
 function drawPop() {
-  $('tkPop').hidden = !POP;
+  $('tkPop').hidden = !POP; $('tkPop').className = POP && POP.kind === 'word' ? 'pop wipe' : 'pop';
   if (!POP) { html('tkCard', ''); return; }
   const err = POP.err ? '<div class="err">' + esc(POP.err) + '</div>' : '';
-  if (POP.kind === 'goal') html('tkCard', goalForm(err));
+  if (POP.kind === 'sure') html('tkCard', '<div class="sure"><div class="ttl">' + esc(POP.t) + '</div><div class="why">' + esc(POP.why) + '</div>' + (POP.rows.length ? '<ul>' + POP.rows.map(r => '<li><div>' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></div><b>' + esc(r[2]) + '</b></li>').join('') + '</ul>' : '') +
+    '<div class="row"><button class="main" id="sureOk">' + esc(POP.ok) + '</button><button id="sureNo">戻る</button></div></div>');
+  else if (POP.kind === 'word') { const w = WORDS[POP.w]; html('tkCard', '<div class="why">今朝の一言</div><blockquote>' + esc(w[1]) + '</blockquote><div><b>' + esc(w[2]) + '</b><small>' + esc(w[3]) + '</small></div><div class="row"><button class="main" id="wordOk">今日の計画へ</button></div>'); }
+  else if (POP.kind === 'did') { const o = allDays()[POP.d] || { d: POP.d, up: 0 }, h = didDone(o); html('tkCard', '<div class="ttl">今日できたこと</div>' + (h || '<div class="why">記録された項目はありません。ゆっくりお休みください。</div>') + '<div class="row"><button class="main" id="tkClose">おやすみなさい</button></div>'); }
+  else if (POP.kind === 'goal') html('tkCard', goalForm(err));
   else if (POP.kind === 'trip') html('tkCard', tripForm(err));
   else if (POP.kind === 'fix') html('tkCard', fixForm(err));
   else if (POP.kind === 'nap') {
-    html('tkCard', '<div class="ttl">' + dur(POP.since) + 'の睡眠です。仮眠でしたか</div><div class="why">仮眠として記録すると、' + md(POP.d) + 'の続きになります。</div><div class="row"><button class="main" id="tkNap">仮眠として記録</button><button class="main" id="tkNew">新しい1日を始める</button></div><div class="row"><button id="tkClose">戻る</button></div>');
+    html('tkCard', '<div class="ttl">' + dur(POP.since) + 'の睡眠です。仮眠でしたか</div><div class="why">仮眠として記録すると、' + md(POP.d) + 'の続きになります。</div><div class="row"><button class="main" id="tkNap">仮眠として記録</button><button class="main" id="tkNew">新しい1日を始める</button></div>' + (POP.must ? '' : '<div class="row"><button id="tkClose">戻る</button></div>'));
   } else if (POP.kind === 'up') {
     html('tkCard', '<div class="ttl">おはようございます</div>' +
       (POP.ask ? '<label class="tf"><span>' + (POP.late ? md(POP.late) + 'の就寝時刻' : '昨夜の就寝時刻') + '</span><input type="time" id="tkSlept" value="' + POP.ask + '"></label>' : '') +
       '<label class="tf"><span>起床時刻</span><input type="time" id="tkAt" value="' + POP.at + '"></label>' +
       '<div class="fl">現在の体調（1 悪い 〜 5 良い）</div>' + STATE_L.map((n, i) => dots(n, i, POP.state[i])).join('') + err +
-      '<div class="row"><button class="main" id="tkUpOk">1日を始める</button><button id="tkClose">戻る</button></div>');
+      '<div class="row"><button class="main" id="tkUpOk">1日を始める</button>' + (!POP.must ? '<button id="tkClose">戻る</button>' : POP.late ? '<button id="tkStill">まだ就寝していない</button>' : '') + '</div>');
   } else {
     const o = allDays()[POP.d], end = Math.max(o.up, isNaN(bedMin(o, POP.at)) ? POP.pressed : bedMin(o, POP.at));
-    const L = dayEvents(o.d, o.up, end).concat((planOf(o.d) || []).filter(b => b.k === 'work' && b.s < end)).sort((a, b) => a.s - b.s);
+    const L = didItems(o.d, o.up, end);
     html('tkCard', '<div class="ttl">今日もお疲れさまでした</div>' +
       '<label class="tf"><span>就寝時刻</span><input type="time" id="tkAt" value="' + POP.at + '"></label>' +
       '<div class="fl">今日の振り返り（1 悪い 〜 5 良い）</div>' + EVENT_L.map((n, i) => dots(n, i, POP.events[i])).join('') +
       didHtml(L) + err +
-      '<div class="row"><button class="main" id="tkBedOk">おやすみなさい</button></div><div class="row"><button id="tkNapGo">仮眠として記録</button><button id="tkClose">戻る</button></div>');
+      '<div class="row"><button class="main" id="tkBedOk">記録して就寝</button></div><div class="row"><button id="tkNapGo">仮眠として記録</button><button id="tkClose">戻る</button></div>');
   }
 }
-// 実施しなかったものと、予定になかった活動
+// 実施したものと、予定になかった活動
 function didHtml(L) {
-  return (L.length ? '<div class="fl">実施しなかったものを押して、除外してください</div><ul class="tick">' + L.map(b => { const k = b.k === 'ev' ? evKey(b) : planKey(b), off = POP.skip.includes(k);
-        return '<li' + (off ? ' class="off"' : '') + '><button data-skip="' + esc(k) + '" aria-pressed="' + off + '"><span>' + hm(b.s) + '</span><span>' + esc(b.t || catName(b.c)) + '</span><b>' + (off ? '×' : '') + '</b></button></li>'; }).join('') + '</ul>' : '') +
+  const R = didRows(L), on = r => !r.keys.some(k => POP.skip.includes(k)), all = R.every(on); POP.see = R.flatMap(r => r.keys);
+  return (R.length ? '<div class="fl">実施したものを押して、選んでください</div><div class="row"><button id="tkAll" aria-pressed="' + all + '">' + (all ? '選択を外す' : 'すべて実施した') + '</button></div><ul class="tick">' + R.map(r => '<li' + (on(r) ? ' class="on"' : '') + '><button data-skip="' + esc(r.keys.join('\n')) + '" aria-pressed="' + on(r) + '"><span>' + hm(r.s) + '</span><span>' + esc(r.t) + '<small>' + dur(r.min) + '</small></span><b>' + (on(r) ? '✓' : '') + '</b></button></li>').join('') + '</ul>' : '') +
       '<div class="fl">予定になかった活動があれば、追加してください</div>' +
       POP.add.map((x, i) => '<div class="added"><span>' + esc(catName(x[0])) + ' ' + dur(x[1]) + '</span><button class="small" data-unadd="' + i + '">削除</button></div>').join('') +
       '<div class="addrow"><select id="tkCat" aria-label="活動">' + catOptions('', '選択') + '</select></div><div class="addrow"><select id="tkLen" aria-label="長さ">' + [15, 30, 45, 60, 90, 120, 180, 240, 300].map(m => '<option value="' + m + '"' + (m === 60 ? ' selected' : '') + '>' + dur(m) + '</option>').join('') + '</select><button class="small" id="tkAdd">追加</button></div>';
@@ -2695,14 +2866,14 @@ const bedOf = x => (x && Number.isInteger(x.bed) && !x.nap ? x.bed : null);
 function openFix(d) {
   const x = allDays()[d], o = x && Number.isInteger(x.up) ? x : null, set = settings(), three = v => (v || [null, null, null]).slice();
   POP = { kind: 'fix', d, isNew: !o, live: !!o && (!!o.nap || (isOpen(o) && !forgot(o))), up: hm2(o ? o.up : toMin(set.wake)), at: hm2(bedOf(o) != null ? o.bed : toMin(set.bed)),
-    ask: bedOf(allDays()[addDay(d, -1)]) != null ? null : o && o.sleep ? hm2(o.up - o.sleep) : '', state: three(o && o.state), events: three(o && o.events), skip: ((o && o.skip) || []).slice(), add: ((o && o.add) || []).map(a => a.slice()) };
+    ask: bedOf(allDays()[addDay(d, -1)]) != null ? null : o && o.sleep ? hm2(o.up - o.sleep) : '', state: three(o && o.state), events: three(o && o.events), skip: firstSkip(d, o), add: ((o && o.add) || []).map(a => a.slice()) };
   drawPop();
 }
 // 就寝時刻（その日の0時からの分）。変えていなければ前の値のまま。起床より前の時刻は、翌日とみなす
 const fixBed = (o, up) => { const t = toMin(POP.at); return bedOf(o) != null && o.bed > up && hm2(o.bed) === POP.at ? o.bed : t <= up ? t + 1440 : t; };
 function fixForm(err) {
   const o = allDays()[POP.d], up = toMin(POP.up), bed = fixBed(o, up);
-  const L = POP.live || isNaN(up) || isNaN(bed) ? [] : dayEvents(POP.d, up, bed).concat((planOf(POP.d) || []).filter(b => b.k === 'work' && b.s < bed && b.e > up)).sort((a, b) => a.s - b.s);
+  const L = POP.live || isNaN(up) || isNaN(bed) ? [] : didItems(POP.d, up, bed);
   return '<div class="ttl">' + md(POP.d) + 'の記録を' + (POP.isNew ? '追加' : '修正') + '</div>' +
     (POP.isNew ? '<div class="why">時刻には、設定した目安を入れてあります。実際の時刻に直してください。</div>' : '') +
     (POP.ask == null ? '' : '<label class="tf"><span>前夜の就寝時刻（任意）</span><input type="time" id="tkSlept" value="' + POP.ask + '"></label>') +
@@ -2727,7 +2898,7 @@ function saveFix() {
   const bed = fixBed(o, up);
   if (isNaN(bed) || bed > now) return fail('就寝時刻をご確認ください');
   if (next && Number.isInteger(next.up) && bed - 1440 >= next.up) return fail('就寝時刻が、翌日の起床時刻より後になっています');
-  const patch = { up, sleep, state: some(POP.state), events: some(POP.events), skip: POP.skip, add: POP.add, naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= bed) };
+  const patch = { up, sleep, state: some(POP.state), events: some(POP.events), skip: cutSkip(d, POP.skip, up, bed), ck: bed, add: POP.add, naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= bed) };
   if (POP.isNew && goalBook().g.length && !shareOn(d)) patch.off = true;
   if (count(Object.assign({}, o, patch), bed).over) return fail('追加した時間が、活動時間を超えています');
   if (!saveDay(o, closeDay(o, bed, patch), { fix: true })) return;
@@ -2767,22 +2938,23 @@ function saveUp() {
       let bed = slept + minOf(o.d, day0(d));
       if (bed - o.up > 1800) bed = bedTarget(o);   // 何日も押していなかったときは、その日の目安の時刻で閉じる
       if (bed <= o.up) { POP.err = '就寝時刻が、起床時刻より前になっています'; drawPop(); return; }
-      if (!saveDay(o, Object.assign(closeDay(o, bed, {}), { est: true }), { soft: true })) return;
+      if (!saveDay(o, Object.assign(closeDay(o, bed, { skip: cutSkip(o.d, firstSkip(o.d, o), o.up, bed) }), { est: true }), { soft: true })) return;
     }
   }
   const sleep = slept != null && up - slept > 0 && up - slept <= 960 ? up - slept : null;
   const st = POP.state;
   POP = null; drawPop();
   const away = goalBook().g.length && !shareOn(d), day = { d, up, sleep, state: st.some(Boolean) ? st : null, off: away || null };
-  if (saveDay(day, {}, Object.assign({ first: true }, late ? { prev: o.d } : {}))) { makeDraft(current(), !!away); drawTrack(); toast(away ? 'おはようございます。目標を減らす期間のため、休養日として始めます' : 'おはようございます。今日の計画を提案しました'); }
+  if (saveDay(day, {}, Object.assign({ first: true }, late ? { prev: o.d } : {}))) { makeDraft(current(), !!away); drawTrack(); if (wordOn()) { POP = { kind: 'word', w: pickWord(st) }; drawPop(); } if (away || !wordOn()) toast(away ? 'おはようございます。目標を減らす期間のため、休養日として始めます' : 'おはようございます。今日の計画を提案しました'); }
 }
 function saveBed(nap) {
   keepPop();
   const o = allDays()[POP.d], bed = bedMin(o, POP.at);
   if (isNaN(bed) || bed > minOf(o.d, Date.now()) + 5) { POP.err = '就寝時刻をご確認ください'; drawPop(); return; }
-  const patch = merge3(POP.was, { events: o.events || null, skip: o.skip || [], add: o.add || [] }, { events: POP.events.some(Boolean) ? POP.events : null, skip: POP.skip, add: POP.add }, true);
+  const patch = merge3(POP.was, { events: o.events || null, skip: o.skip || [], add: o.add || [] }, { events: POP.events.some(Boolean) ? POP.events : null, skip: !nap || POP.touched ? cutSkip(o.d, POP.skip, o.up, bed) : o.skip || [], add: POP.add }, true);
+  if (!nap || POP.touched) patch.ck = bed;
   if (count(Object.assign({}, o, patch), bed).over) { POP.err = '追加した時間が、活動時間を超えています'; drawPop(); return; }
-  if (saveDay(o, nap ? Object.assign({}, patch, { bed, nap: true }) : closeDay(o, bed, patch))) { POP = null; setDraft(null); drawPop(); drawTrack(); toast(nap ? 'おやすみなさい。起床したら「起床」を押してください' : '今日の集計を保存しました。おやすみなさい'); }
+  if (saveDay(o, nap ? Object.assign({}, patch, { bed, nap: true }) : closeDay(o, bed, patch))) { POP = nap ? null : { kind: 'did', d: o.d }; setDraft(null); drawTrack(); drawPop(); toast(nap ? 'おやすみなさい。起床したら「起床」を押してください' : '今日の集計を保存しました'); }
 }
 
 // ---------- 「記録」 ----------
@@ -2801,20 +2973,21 @@ function fixedHtml(a) {
   const I = (track() || { cats: [] }).cats.filter(c => sum[c.id]), F = Array.from(new Set(I.map(c => c.frame || '')));
   return !I.length ? '' : '<div class="fl">カレンダーで決まっている時間<span class="why"> 合計 ' + dur(I.reduce((n, c) => n + sum[c.id], 0)) + '</span></div>' + F.map(f => (f ? '<div class="why ax">' + esc(f) + '</div>' : '') + I.filter(c => (c.frame || '') === f).map(c => itemRow(c.name, sum[c.id], subText(M[c.id]))).join('')).join('');
 }
-function goalsHtml() {
+// edit なら「設定」の画面（並べ替えと編集）。でなければ「記録」の画面（実績）
+function goalsHtml(edit) {
   const B = goalBook(), a = showWeek(), w = weekOf(a), now = thisWeek(), old = a < now, P = periodOf(B, a) || { o: B.g.map(g => g.c), h: {} }, R = weekRows(a), n = weekDays(a).length, L = trips().filter(t => t.k < 100);
   const day = d => short(d) + '（' + '日月火水木金土'[new Date(day0(d) + 9 * 3600000).getUTCDay()] + '）', cutBy = L.filter(t => t.a <= w[1] && t.b >= w[0]), kind = k => (TRIP_K.find(x => x[0] === k) || ['', k + '%'])[1];
-  const nav = '<div class="calh"><button class="small" id="lgWPrev" aria-label="前の週"' + (a <= weekOf((track() || {}).start || a)[0] ? ' disabled' : '') + '>前へ</button><b class="wkn">' + day(w[0]) + '〜' + day(w[1]) + '<small>' + (a === now ? '今週' : old ? '終わった週' : 'これからの週') + '</small></b><button class="small" id="lgWNext" aria-label="次の週">次へ</button></div>';
+  const nav = '<div class="calh"><button class="small" id="' + (edit ? 'gs' : 'lg') + 'WPrev" aria-label="前の週"' + (a <= weekOf((track() || {}).start || a)[0] ? ' disabled' : '') + '>前へ</button><b class="wkn">' + day(w[0]) + '〜' + day(w[1]) + '<small>' + (a === now ? '今週' : old ? '終わった週' : 'これからの週') + '</small></b><button class="small" id="' + (edit ? 'gs' : 'lg') + 'WNext" aria-label="次の週">次へ</button></div>';
   const note = (n > 7 ? '<div class="why">この週は' + n + '日間です。目標は、日数に合わせて増やしています。</div>' : '') +
     (cutBy.length ? '<div class="why">' + cutBy.map(t => esc(t.n || '登録した期間') + '（' + span([t.a, t.b]) + '）は「' + kind(t.k) + '」').join('、') + 'のため、目標を減らしています。</div>' : '');
   const list = !B.g.length ? '<div class="empty" style="padding:0">目標はまだありません。追加すると、朝の計画と毎日の達成度に反映します。</div>'
     : (R.length ? '<div class="why">合計 ' + (a <= now ? dur(sumBy(R, 'today')) + ' / ' : '') + dur(sumBy(R, 'target')) + '</div>' : '') + '<ol class="gl">' + P.o.map((c, i) => { const g = B.g.find(x => x.c === c), r = R.find(x => x.c === c), h = P.h[c];
       return '<li><b>' + (i + 1) + '. ' + esc(catName(c)) + '</b><div>' + (g.g ? esc(g.g) + '<br>' : '') + milestones(g).map(m => '中間目標：' + esc(m.n) + '（' + short(m.d) + 'まで）' + (m.past ? ' 合計 ' : ' 累計 ') + dur(m.min) + '<br>').join('') +
-        '時間：' + hoursText(h) + ((track() || { cats: [] }).cats.some(x => x.up === c && x.cals) ? '（' + (track().cats.filter(x => x.up === c && x.cals).map(x => esc(x.name)).join('、')) + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
-        (old ? '' : '<div class="row"><button class="small" data-gup="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を上げる"' + (i ? '' : ' disabled') + '>↑</button><button class="small" data-gdn="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を下げる"' + (i < P.o.length - 1 ? '' : ' disabled') + '>↓</button>' +
+        '時間：' + hoursText(h) + ((track() || { cats: [] }).cats.some(x => x.up === c && x.cals) ? '（' + (track().cats.filter(x => x.up === c && x.cals).map(x => esc(x.name)).join('、')) + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (!edit && r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
+        (!edit || old ? '' : '<div class="row"><button class="small" data-gup="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を上げる"' + (i ? '' : ' disabled') + '>↑</button><button class="small" data-gdn="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を下げる"' + (i < P.o.length - 1 ? '' : ' disabled') + '>↓</button>' +
         '<button class="small" data-gedit="' + esc(c) + '">編集</button></div>') + '</li>'; }).join('') + '</ol>';
   const T = L.filter(t => t.b >= jstToday());
-  return nav + note + list + fixedHtml(a) + (T.length ? '<div class="fl">目標を減らす期間</div>' + T.map(t => '<div class="added"><span>' + span([t.a, t.b]) + (t.n ? ' ' + esc(t.n) : '') + '（' + kind(t.k) + '）</span><button class="small" data-tpedit="' + esc(t.a) + '">編集</button></div>').join('') : '');
+  return nav + note + list + (edit ? (old ? '<div class="why">終わった週の目標は変更できません。</div>' : '') : fixedHtml(a) + (T.length ? '<div class="fl">目標を減らす期間</div>' + T.map(t => '<div class="added"><span>' + span([t.a, t.b]) + (t.n ? ' ' + esc(t.n) : '') + '（' + kind(t.k) + '）</span></div>').join('') : ''));
 }
 // a から始まる週の設定を f で変える。only なら、次の週からは今の設定に戻す。only でなければ、次に決めてある週の前まで続く
 function setWeek(B, a, only, f) {
@@ -2856,9 +3029,9 @@ function openTrip(a) {
 function tripForm(err) {
   return '<div class="ttl">目標を減らす期間を' + (POP.was ? '変更' : '登録') + '</div><div class="why">旅行や試験など、勉強の時間が取れない期間を登録します。その日数に合わせて、週の目標と毎朝の計画を減らします。</div>' + (POP.was ? '' : calPick('tpCal', 'カレンダーの予定から選ぶ', ['ev', 'asg'])) +
     '<label class="tf"><span>開始日</span><input id="tpA" type="date" value="' + esc(POP.a) + '"></label><label class="tf"><span>終了日</span><input id="tpB" type="date" value="' + esc(POP.b) + '"></label>' +
-    '<label class="tf"><span>勉強の量</span><select id="tpK">' + TRIP_K.slice(0, 2).map(k => '<option value="' + k[0] + '"' + (+POP.k === k[0] ? ' selected' : '') + '>' + k[1] + '</option>').join('') + '</select></label>' +
+    '<label class="tf"><span>勉強の量</span><select id="tpK">' + TRIP_K.slice(0, POP.was ? 3 : 2).map(k => '<option value="' + k[0] + '"' + (+POP.k === k[0] ? ' selected' : '') + '>' + k[1] + '</option>').join('') + '</select></label>' +
     '<label class="fl" for="tpN">名称（任意）</label><input id="tpN" type="text" maxlength="20" value="' + esc(POP.n) + '">' + err +
-    '<div class="row"><button class="main" id="tpSave">保存</button><button id="tkClose">戻る</button></div>' + (POP.was ? '<div class="row"><button id="tpDel">この期間を削除</button></div>' : '');
+    '<div class="row"><button class="main" id="tpSave">内容を確認する</button><button id="tkClose">戻る</button></div>' + (POP.was ? '<div class="row"><button id="tpDel">この登録を取り消す</button></div>' : '');
 }
 // 期間を保存する。今日が「勉強しない」に入ったら、始まっている今日も休養日にする
 function saveTrips(L, text) {
@@ -2876,7 +3049,15 @@ function saveTrip() {
   const D = /^\d{4}-\d{2}-\d{2}$/, k = +POP.k, L = trips().filter(t => t.a !== POP.was && !(t.a === POP.a && t.k === 100));
   POP.err = !D.test(POP.a) || !D.test(POP.b) ? '開始日と終了日の日付を入力してください' : POP.b < POP.a ? '終了日が、開始日より前になっています' : L.some(t => t.a === POP.a) ? '開始日が同じ期間が、すでに登録されています' : '';
   if (POP.err) { drawPop(); return; }
-  saveTrips(L.concat([{ a: POP.a, b: POP.b, k, n: POP.n }]), '保存しました。週の目標と、次回の計画に反映します');
+  const x = { a: POP.a, b: POP.b, k, n: POP.n }, was = POP.was;
+  sure(was ? 'この内容に変更しますか' : 'この内容で登録しますか', TRIP_WHY, tripRows([x]), was ? '変更する' : '登録する', () => saveTrips(trips().filter(t => t.a !== was && t.a !== x.a).concat([x]), was ? '変更しました' : '登録しました'));
+}
+function dropTrip() {
+  keepPop();
+  const was = POP.was, x = trips().find(t => t.a === was), o = current();
+  if (!x) { POP = null; drawPop(); return; }
+  sure('この登録を取り消しますか', '減らしていた目標が元に戻ります。カレンダーにある予定は、未登録の一覧に戻ります。', tripRows([x]), '登録を取り消す', () => saveTrips(trips().filter(t => t.a !== was),
+    '登録を取り消しました' + (isOpen(o) && o.off && x.k < 1 && x.a <= o.d && o.d <= x.b ? '。今日は休養日のままです。戻す場合は「今日」で取り消してください' : '')));
 }
 function keepForm() {
   const val = id => String($(id) && $(id).value != null ? $(id).value : '');
@@ -2911,8 +3092,8 @@ function saveGoal() {
   if (!B.p.length || !old || POP.was !== POP.unit + '|' + POP.hours) setWeek(B, POP.f, POP.only, P => { if (POP.unit) P.h[c] = POP.unit === 'd' ? { d: n } : { w: n }; else delete P.h[c]; });   // 時間を直していなければ、週の設定には触らない
   if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を保存しました。次回の計画から反映します'); }
 }
-function dropGoal() {
-  const B = goalBook(), was = goalBook(), c = POP.c;
+function dropGoal(c) {
+  const B = goalBook(), was = goalBook();
   B.g = B.g.filter(g => g.c !== c);
   B.p.forEach(x => { x.o = x.o.filter(y => y !== c); delete x.h[c]; });
   if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を削除しました。これまでの時間の記録は残ります'); }
@@ -2926,7 +3107,7 @@ function drawLog() {
   const D = allDays(), today = jstToday(), m = logMonth(), o = current();
   // 目標
   const s = settings();
-  html('lgGoals', goalsHtml());
+  html('lgGoals', goalsHtml()); html('gsGoals', goalsHtml(true)); html('gsTrips', tripPage()); drawSet();
   // 月ごとの色
   const [y, mo] = m.split('-').map(Number), first = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   $('lgMonth').textContent = y + '年' + mo + '月'; $('lgPrev').disabled = m <= logFirst();
@@ -2952,7 +3133,7 @@ function drawLog() {
 }
 // 月のまとめ：計画の選び方、1日の平均、目標の合計、時間の内訳（2026-12-31 本人「どのくらいゆとりを選んだかとか…細かいデータも」）
 const meanOf = a => { const x = a.filter(v => v != null && !isNaN(v)); return x.length ? x.reduce((p, n) => p + n, 0) / x.length : null; };
-const rateOf = x => (x.off || !x.sum ? null : rate((x.sum.goals || []).map(g => ({ today: g[1], target: g[2] }))));
+const rateOf = x => (x.off || !x.sum || unsure(x) ? null : rate((x.sum.goals || []).map(g => ({ today: g[1], target: g[2] }))));
 const monthDays = (D, m) => Object.keys(D).filter(d => d.slice(0, 7) === m && Number.isInteger(D[d].up)).sort().map(d => D[d]);
 const kindOf = x => (x.off ? 'off' : planKind(x.d) || (planOf(x.d) ? 'other' : 'none'));
 const KIND_L = PLAN3.map(p => [p[0], p[1]]).concat([['off', '休養日'], ['none', '計画なし'], ['other', '種類の記録なし']]);
@@ -2981,20 +3162,35 @@ function monthHtml(D, m) {
     more('ms:cat', '時間の内訳', Object.keys(C).length && hasViews() ? viewHtml({ cats: C, q: S2.every(x => Array.isArray(x.sum.q)) ? q : null }, S2) : '') +
     '<div class="why">未実施の予定 ' + skip + '件・予定外の活動 ' + dur(extra) + '</div></div>';
 }
-// 見たい関係。14日分たまるまでは出さない。一緒に動いているかだけを見る（どちらが原因かは分からない）
-function insights(D) {
-  const L = Object.keys(D).sort().map(k => D[k]), both = L.filter(x => avg(x.state) && avg(x.events)), out = [];
-  if (both.length < 14) return ['体調と振り返りを' + 14 + '日分入力すると表示します（現在' + both.length + '日分）'];
-  const mean = a => a.reduce((p, n) => p + n, 0) / a.length;
-  const low = both.filter(x => avg(x.state) < 3), ok = both.filter(x => avg(x.state) >= 3);
-  out.push(low.length < 3 || ok.length < 3 ? '体調の良い日と悪い日の差は、記録が少ないため比較できません' : '体調が3未満の日は、振り返りの平均が ' + mean(low.map(x => avg(x.events))).toFixed(1) + '。3以上の日は ' + mean(ok.map(x => avg(x.events))).toFixed(1));
-  [['達成感', 1], ['楽しさ', 2]].forEach(([name, i]) => {
-    const Y = L.filter(x => x.sum && x.events && x.events[i]), hi = Y.filter(x => x.events[i] >= 4), lo = Y.filter(x => x.events[i] < 4);
-    if (hi.length < 3 || lo.length < 3) { out.push(name + 'が高い日の時間の使い方は、記録が少ないため比較できません'); return; }
-    const C = new Set(); Y.forEach(x => Object.keys(x.sum.cats || {}).forEach(c => { if (c !== 'none') C.add(c); }));
-    const top = Array.from(C).map(c => [c, mean(hi.map(x => (x.sum.cats || {})[c] || 0)) - mean(lo.map(x => (x.sum.cats || {})[c] || 0))]).sort((a, b) => b[1] - a[1]).filter(x => x[1] >= 15).slice(0, 3);
-    out.push(name + 'が4以上の日は、ほかの日より ' + (top.length ? top.map(x => catName(x[0]) + ' +' + dur(x[1])).join('、') + ' 長くなっています' : '長い項目はありません'));
+// 傾向：高い日と低い日が10日ずつたまり、偶然とは考えにくい差だけを、1つ出す（2027-01-01）。一緒に動いているかだけを見る（どちらが原因かは分からない）
+// 調べる組み合わせが多いほど偶然の差も出やすいので、その数で割った基準（5%÷組み合わせの数）で判定する。平均の比べ方はウェルチの検定
+const TREND_MIN = 10;
+const mean = a => a.reduce((p, n) => p + n, 0) / a.length;
+function chance(a, b) {
+  const v = x => { const m = mean(x); return x.reduce((p, n) => p + (n - m) * (n - m), 0) / (x.length - 1) / x.length; }, p = v(a), q = v(b), d = Math.abs(mean(a) - mean(b));
+  if (p + q === 0) return d ? 0 : 1;
+  const t = d / Math.sqrt(p + q), f = (p + q) * (p + q) / (p * p / (a.length - 1) + q * q / (b.length - 1)), z = t * (1 - 1 / (4 * f)) / Math.sqrt(1 + t * t / (2 * f)), k = 1 / (1 + 0.3275911 * z / Math.SQRT2);
+  return k * (0.254829592 + k * (-0.284496736 + k * (1.421413741 + k * (-1.453152027 + k * 1.061405429)))) * Math.exp(-z * z / 2);
+}
+const TREND_Y = [['達成感', 1], ['楽しさ', 2]];
+function trendSets(D) {
+  const L = Object.keys(D).sort().map(k => D[k]).filter(x => !unsure(x)), both = L.filter(x => avg(x.state) && avg(x.events)), out = [['', both.filter(x => avg(x.state) >= 3), both.filter(x => avg(x.state) < 3)]];
+  TREND_Y.forEach(([name, i]) => { const Y = L.filter(x => x.sum && x.events && x.events[i]); out.push([name, Y.filter(x => x.events[i] >= 4), Y.filter(x => x.events[i] < 4)]); });
+  return out;
+}
+function trend(D) {
+  const T = [];
+  trendSets(D).filter(s => s[1].length >= TREND_MIN && s[2].length >= TREND_MIN).forEach(([name, hi, lo]) => {
+    if (!name) { const a = hi.map(x => avg(x.events)), b = lo.map(x => avg(x.events)); T.push([chance(a, b), Math.abs(mean(a) - mean(b)) >= 0.3, '体調が3未満の日は、振り返りの平均が ' + mean(b).toFixed(1) + '、3以上の日は ' + mean(a).toFixed(1) + 'です']); return; }
+    const C = new Set(); hi.concat(lo).forEach(x => Object.keys(x.sum.cats || {}).forEach(c => { if (c !== 'none') C.add(c); }));
+    C.forEach(c => { const f = X => X.map(x => (x.sum.cats || {})[c] || 0), a = f(hi), b = f(lo), d = mean(a) - mean(b); T.push([chance(a, b), d >= 15, name + 'が4以上の日は、ほかの日より ' + catName(c) + ' が+' + dur(Math.round(d)) + '長くなっています']); });
   });
+  const hit = T.filter(t => t[1] && t[0] < 0.05 / T.length).sort((a, b) => Math.round((a[0] - b[0]) * 1e6))[0];
+  return hit ? hit[2] : '';
+}
+function insights(D) {
+  const L = Object.keys(D).sort().map(k => D[k]), out = [], X = trendSets(D), t = trend(D), b = X.slice().sort((p, q) => Math.min(q[1].length, q[2].length) - Math.min(p[1].length, p[2].length))[0];
+  out.push(t || (X.some(s => s[1].length >= TREND_MIN && s[2].length >= TREND_MIN) ? 'はっきりした傾向は、まだ見つかっていません' : '傾向は、' + (b[0] ? b[0] + 'が4以上の日と4未満' : '体調が3以上の日と3未満') + 'の日が、それぞれ' + TREND_MIN + '日たまると表示します（現在' + b[1].length + '日と' + b[2].length + '日）'));
   const S2 = L.filter(x => x.sum), last = S2.slice(-7), prev = S2.slice(-14, -7);
   if (prev.length >= 5) out.push('空白は1日平均 ' + dur(mean(last.map(x => x.sum.blank || 0))) + '（その前の7日は ' + dur(mean(prev.map(x => x.sum.blank || 0))) + '）');
   const gap = {}; last.forEach(x => (x.sum.goals || []).forEach(g => { const y = gap[g[0]] = gap[g[0]] || [0, 0]; y[0] += g[1]; y[1] += g[2]; }));
@@ -3016,7 +3212,11 @@ function trackClick(b) {
   if (x.imp != null) { const y = ((S.today || {}).now || []).concat((S.today || {}).rest || []).find(z => z && z.id === x.imp); if (y && saveSettings({ imp: Object.assign({}, settings().imp, { [y.id]: isImp(y) ? 0 : 1 }) })) toast('保存しました。次回の計画から反映します'); }
   else if (b.id === 'tkUp') openUp();
   else if (b.id === 'tkBed') openBed();
-  else if (b.id === 'tkClose') { POP = null; drawPop(); }
+  else if (b.id === 'tkClose') { if (!POP || !POP.must) { POP = null; drawPop(); } }
+  else if (b.id === 'tkStill') { try { localStorage.setItem(K_STILL, String(Date.now())); } catch (e) {} POP = null; drawPop(); }
+  else if (b.id === 'wordOk') { POP = null; drawPop(); showTab('today'); if (typeof scrollTo === 'function') scrollTo(0, 0); nextPop(); }
+  else if (x.word) { try { localStorage.setItem(K_WORD, x.word); } catch (e) {} drawWord(); }
+  else if (b.id === 'tkAll') { keepPop(); const all = !POP.see.some(k => POP.skip.includes(k)); POP.skip = all ? firstSkip(POP.d, null) : []; POP.touched = true; drawPop(); }
   else if (b.id === 'tkUpOk') saveUp();
   else if (x.fix) { if (canFix(x.fix)) openFix(x.fix); }
   else if (x.gapskip) mark('gap:' + x.gapskip, 'done', md(x.gapskip) + 'は入力しないことにしました。「記録」からは、いつでも入力できます');
@@ -3029,15 +3229,18 @@ function trackClick(b) {
     else { if (o.nap && !saveDay(o, closeDay(o, o.bed, {}))) return true; POP = { kind: 'up', state: [null, null, null], ask: '', at: hm2(minOf(jstToday(), Date.now())), late: '' }; drawPop(); }
   } else if (b.id === 'tkUndo') { if (saveDay(o, { bed: null, sum: null, nap: null, un: o.bed })) toast('就寝を取り消しました。記録を続けます'); }
   else if (b.id === 'tkPlan') { makeDraft(o, o.off); drawTrack(); }
-  else if (b.id === 'tkOff') { const off = !(draftOf(o) || o).off; if (saveDay(o, { off })) { makeDraft(current(), off); drawTrack(); } }
+  else if (b.id === 'tkOff') {
+    const off = !(draftOf(o) || o).off, go = () => { POP = null; drawPop(); if (saveDay(current(), { off })) { makeDraft(current(), off); drawTrack(); } };
+    if (off) sure('今日を休養日にしますか', '今日の計画から作業を外します。目標の達成度には含めません。後から取り消せます。', [], '休養日にする', go); else go();
+  }
   else if (x.plan3) { const d = draftOf(o); if (d && d.all && d.all[x.plan3] && x.plan3 !== d.v) { setDraft(Object.assign({}, d, { v: x.plan3, b: d.all[x.plan3], all: Object.assign({}, d.all, { [d.v]: d.b }) })); drawTrack(); } }
   else if (b.id === 'tkPlanOk') {
     const d = draftOf(o);
     setDraft(null);
     if (savePlan(o, d.b, d.v)) toast('今日の計画を保存しました'); else setDraft(d);
-    drawTrack();
+    drawTrack(); nextPop();
   } else if (x.pt != null) { keepPop(); const n = +x.pt, a = POP.kind === 'up' || (POP.kind === 'fix' && n < 3) ? POP.state : POP.events; a[n % 3] = a[n % 3] === +x.v ? null : +x.v; drawPop(); }
-  else if (x.skip != null) { keepPop(); POP.skip = POP.skip.includes(x.skip) ? POP.skip.filter(k => k !== x.skip) : POP.skip.concat(x.skip); drawPop(); }
+  else if (x.skip != null) { keepPop(); const K = x.skip.split('\n'), off = K.some(k => POP.skip.includes(k)); POP.skip = POP.skip.filter(k => !K.includes(k)).concat(off ? [] : K); POP.touched = true; drawPop(); }
   else if (x.unadd != null) { keepPop(); POP.add.splice(+x.unadd, 1); drawPop(); }
   else if (b.id === 'tkAdd') {
     const c = $('tkCat').value, m = +$('tkLen').value; keepPop();
@@ -3050,20 +3253,22 @@ function trackClick(b) {
     const [y, m] = logMonth().split('-').map(Number), t = new Date(Date.UTC(y, m - 1 + (b.id === 'lgPrev' ? -1 : 1), 1));
     LOGM = t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0'); LOGD = ''; drawLog();
   } else if (x.view) { LOGV = x.view; drawLog(); }
-  else if (b.id === 'lgWPrev' || b.id === 'lgWNext') { const w = weekOf(showWeek()), to = weekOf(addDay(w[b.id === 'lgWPrev' ? 0 : 1], b.id === 'lgWPrev' ? -1 : 1))[0]; LOGW = to === thisWeek() ? '' : to; drawLog(); }
-  else if (b.id === 'wkEdit') { LOGW = ''; drawLog(); showTab('log'); if (typeof scrollTo === 'function') scrollTo(0, 0); }
-  else if (b.id === 'tpNew' || b.id === 'tpNew2') openTrip('');
+  else if (/^(lg|gs)W(Prev|Next)$/.test(b.id)) { const back = /Prev$/.test(b.id), w = weekOf(showWeek()), to = weekOf(addDay(w[back ? 0 : 1], back ? -1 : 1))[0]; LOGW = to === thisWeek() ? '' : to; drawLog(); }
+  else if (b.id === 'wkEdit') { LOGW = ''; drawLog(); showTab('sgoal'); if (typeof scrollTo === 'function') scrollTo(0, 0); }
+  else if (b.id === 'tpNew') openTrip('');
   else if (x.tpk) { const k = x.tpk.split('|'); TPICK[k[0]] = +k[1]; drawTrack(); }
-  else if (b.id === 'tpAll') { const L = tripAsk(); if (L.length && saveTrips(trips().concat(L.map(e => ({ a: e.a, b: e.b, k: e.k, n: e.n }))), L.some(e => e.k < 100) ? '保存しました。週の目標と、次回の計画に反映します' : '保存しました。目標は変えません')) TPICK = {}; }
+  else if (b.id === 'tpCheck') tripCheck();
+  else if (b.id === 'sureOk') { if (POP && POP.kind === 'sure') POP.go(); }
+  else if (b.id === 'sureNo') { if (POP && POP.kind === 'sure') { POP = POP.back; drawPop(); } }
   else if (x.tpedit) openTrip(x.tpedit);
   else if (b.id === 'tpSave') saveTrip();
-  else if (b.id === 'tpDel') saveTrips(trips().filter(t => t.a !== POP.was), '期間を削除しました');
+  else if (b.id === 'tpDel') dropTrip();
   else if (x.gup != null) moveGoal(x.gup, -1);
   else if (x.gdn != null) moveGoal(x.gdn, 1);
   else if (x.gedit != null) openGoal(x.gedit);
   else if (b.id === 'gNew') openGoal('');
   else if (b.id === 'gSave') saveGoal();
-  else if (b.id === 'gDel') dropGoal();
+  else if (b.id === 'gDel') { keepPop(); const c = POP.c; sure('「' + catName(c) + '」の目標を削除しますか', 'これまでの時間の記録は残ります。', [], '目標を削除する', () => dropGoal(c)); }
   else if (b.id === 'mAdd') { keepPop(); POP.m.push(['', '']); drawPop(); }
   else if (x.mdel != null) { keepPop(); POP.m.splice(+x.mdel, 1); drawPop(); }
   else if (b.id === 'sSave') {
@@ -3247,7 +3452,7 @@ function popShow(id) { if ($(id).hidden) POPPED = Date.now(); $(id).hidden = fal
 function strayTap(b, ev) {
   if (!ev.detail || typeof ev.clientX !== 'number') return false;
   const now = Date.now(), n = hitName(b), was = HIT;
-  if (now - POPPED < 500 && b.closest && b.closest('#mnPop, #balPop')) return true;
+  if (now - POPPED < 500 && b.closest && b.closest(POP && POP.must ? '#tkPop' : '#mnPop, #balPop, .sure')) return true;
   if (was && now - was.t < 400 && Math.abs(ev.clientX - was.x) < 24 && Math.abs(ev.clientY - was.y) < 24 && was.n !== n) return true;
   HIT = { t: now, x: ev.clientX, y: ev.clientY, n };
   return false;
@@ -3312,7 +3517,7 @@ document.addEventListener('click', ev => {
   }
   if (b.dataset.ressave) { if (REP.id === b.dataset.ressave) saveResult(REP.id, REP.r); return; }
   if (b.dataset.morn != null) { closeMorning(b.dataset.morn); return; }
-  if (b.id === 'balOpen') { balOpen(balMonth()); return; }
+  if (b.id === 'balOpen' || b.id === 'balOpen2') { balOpen(balMonth()); return; }
   if (b.id === 'balSave') { balSave(); return; }
   if (b.id === 'balAdd') { balAddDraw(balTyped().concat([['', '']])); return; }
   if (b.id === 'balLater') {
@@ -3398,7 +3603,6 @@ function decideShown(ids, decision, hashes) {
 // 中身を開いたら、その応募のOKだけ押せるようにする（ページ全体は描き直さない。書きかけのメモを消さないため）
 document.addEventListener('toggle', e => {
   const d = e.target;
-  if (d.id === 'pushBox') { drawPush(); if (d.open && pushCan() && getCfg() && !(PU.info && PU.info.key)) pushLoad(); return; }
   if (d.tagName === 'DETAILS' && d.dataset.keep) { if (d.open) KEEP.add(d.dataset.keep); else KEEP.delete(d.dataset.keep); return; }
   if (d.tagName !== 'DETAILS' || !d.dataset.open || !d.open || !S || LATE) return;
   const a = ((S.today || {}).approvals || []).find(x => x.id === d.dataset.open);
