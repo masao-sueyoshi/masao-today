@@ -631,8 +631,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 45;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.7.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 46;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.8.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2194,7 +2194,7 @@ function current() {
 const isOpen = o => !!o && !Number.isInteger(o.bed);
 // 「寝る」を押し忘れたまま、就寝の目安を3時間過ぎた
 // 仮眠が目安を3時間より大きく過ぎて終わったときだけ、次の夜の目安にする
-function bedTarget(o) { const nap = Math.max(0, ...(o.naps || []).map(x => x[1])); let b = toMin(settings().bed); while (b <= o.up || nap > b + 180) b += 1440; return b; }
+function bedTarget(o) { const nap = Math.max(0, ...(o.naps || []).map(x => x[1])); let b = toMin(settings().bed); const own = ((rawPlan(o).find(x => x.k === 'bed')) || {}).s; if (own > o.up && nap <= own + 180) return own; while (b <= o.up || nap > b + 180) b += 1440; return b; }
 const forgot = o => isOpen(o) && minOf(o.d, Date.now()) > bedTarget(o) + 180;
 
 // ---------- 予定と分類 ----------
@@ -2256,7 +2256,10 @@ function dayEvents(d, from, to) {
 const tableDay = d => ((track() || {}).days || []).find(x => x && x.d === d) || {};
 // 朝に選んだ計画（標準、集中、ゆとり）。残っていなければ空
 const planKind = d => (readNote('plan:' + d) || {}).v || tableDay(d).plan_kind || '';
-const planOf = d => { const p = readNote('plan:' + d), B = p && Array.isArray(p.b) ? p.b : tableDay(d).plan; return Array.isArray(B) ? B.map(x => ({ s: x[0], e: x[1], c: x[2], t: x[3] || '', k: x[4], q: x[5], key: x[6] })).map(toMeal) : null; };
+// 計画の中の k 'bed' の行は、その日だけ変えた就寝時刻（長さ0）。枠ではないので planOf と shownPlan には出さない
+const rawOf = d => { const p = readNote('plan:' + d), B = p && Array.isArray(p.b) ? p.b : tableDay(d).plan; return Array.isArray(B) ? B.map(x => ({ s: x[0], e: x[1], c: x[2], t: x[3] || '', k: x[4], q: x[5], key: x[6] })).map(toMeal) : null; };
+const planOf = d => { const B = rawOf(d); return B && B.filter(noBed); };
+const noBed = b => b.k !== 'bed';
 const planKey = b => 'p' + b.s;
 
 // ---------- 急ぎと大事さ ----------
@@ -2603,6 +2606,7 @@ function makeDraft(o, off) {
   const now = Math.max(o.up, Math.ceil(minOf(o.d, Date.now()) / 5) * 5), old = planOf(o.d), slept = b => (o.naps || []).some(n => n[0] < b.e && n[1] > b.s);
   const mid = (old || []).find(b => (b.k === 'life' || b.k === 'move' || (b.k === 'rest' && b.e - b.s <= REST_MIN)) && b.s < now && now < b.e && !(o.skip || []).includes(planKey(b)) && !slept(b)), work = mid ? mid.e : now;
   const bed = Math.max(bedTarget(o), work), events = dayEvents(o.d, o.up, bed);
+  const mark = rawPlan(o).filter(b => !noBed(b) && b.s === bed);   // その日だけ変えた就寝時刻は、作り直しても残す
   const past = (old || []).filter(b => b.s < now).map(b => Object.assign({}, b, { e: b === mid ? b.e : Math.min(b.e, now) }));
   // 今日の目標には、これからの予定の分も数える
   const cats = count(o, now).cats, skip = o.skip || [];
@@ -2618,7 +2622,7 @@ function makeDraft(o, off) {
   const lost = b => (o.skip || []).includes(planKey(b)) || (o.naps || []).reduce((n, x) => n + Math.max(0, Math.min(x[1], b.e) - Math.max(x[0], b.s)), 0) * 2 > b.e - b.s;
   const life = set.life.map((m, i) => (past.some(p => (String(p.t).startsWith(LIFE_L[i]) || (!p.t && p.c === 'meal' && i === (p.s % 1440 < 960 ? 1 : 2))) && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
   const make = v => { const b = planBy(v, { from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
-    goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b); };
+    goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b, mark); };
   const all = { std: make('std') };
   if (!off) ['one', 'easy'].forEach(v => { const b = make(v); if (b && !Object.values(all).some(a => JSON.stringify(a) === JSON.stringify(b))) all[v] = b; });
   TMV = {};
@@ -2626,9 +2630,10 @@ function makeDraft(o, off) {
   setDraft(Object.assign({ d: o.d, off: !!off, b: all.std }, off ? {} : { v: 'std', all }));
 }
 const draftOf = o => (DRAFT && DRAFT.d === o.d ? DRAFT : null);
-const shownPlan = o => { const d = draftOf(o); return d ? d.b.map(toMeal) : planOf(o.d) || []; };
+const rawPlan = o => { const d = draftOf(o); return d ? d.b.map(toMeal) : rawOf(o.d) || []; };
+const shownPlan = o => rawPlan(o).filter(noBed);
 function editPlan(o, f) {
-  const d = draftOf(o), was = shownPlan(o).map(x => Object.assign({}, x)), b = f(shownPlan(o).map(x => Object.assign({}, x))), k = backKey(o), L = backs(o);
+  const d = draftOf(o), was = rawPlan(o).map(x => Object.assign({}, x)), nb = f(shownPlan(o).map(x => Object.assign({}, x))), b = nb.every(noBed) ? nb.concat(was.filter(x => x.k === 'bed')) : nb, k = backKey(o), L = backs(o);
   if (!d && !savePlan(o, b)) return false;
   putBack(o, k, L.length < BACK_MAX ? L.concat([was]) : [L[0]].concat(L.slice(2), [was]));
   TMV = {};
@@ -2640,6 +2645,29 @@ function editPlan(o, f) {
 function placeBlock(B, x) {
   const part = (b, s, e) => Object.assign({}, b, { s, e }, Array.isArray(b.key) ? { key: cutParts(b.key, s - b.s, e - b.s) } : {});
   return [].concat(...B.map(b => (b.e <= x.s || b.s >= x.e ? [b] : [[b.s, x.s], [x.e, b.e]].filter(y => y[1] > y[0]).map(y => part(b, y[0], y[1]))))).concat([x]).sort((a, b) => a.s - b.s);
+}
+// 計画 B の就寝時刻を from から m に変える。早めるときは後ろの枠を縮め、遅くするときは空いた分を自由時間にする。就寝の支度は新しい時刻の直前へ移す
+function moveBed(o, B, from, m) {
+  const now = minOf(o.d, Date.now()), R = B.filter(b => b.t === READY_L && b.s >= now).pop(), ev = dayEvents(o.d, o.up, m).filter(e => !(o.skip || []).includes(evKey(e)));
+  const at = R ? Math.min(m, Math.max(m - (R.e - R.s), now, ...ev.map(e => e.e))) : m;
+  B = B.filter(b => noBed(b) && b !== R);
+  let L = placeBlock(B, { s: at, e: 9999, k: 'cut' }).filter(b => b.k !== 'cut');
+  const a = R ? Math.min(R.s, from) : from, busy = L.concat(ev), F = [];
+  for (let t = Math.max(a, o.up); t < at; t++) if (!busy.some(b => b.s <= t && t < b.e)) { const g = F[F.length - 1]; if (g && g.e === t) g.e++; else F.push({ s: t, e: t + 1, c: 'rest', t: FREE_L, k: 'rest' }); }
+  F.forEach(g => { const b = L.find(y => y.e === g.s && y.t === FREE_L); if (b) b.e = g.e; else L.push(g); });
+  if (R && m > at) L.push(Object.assign({}, R, { s: at, e: m }));
+  return L.sort((x, y) => x.s - y.s).concat([{ s: m, e: m, c: 'sleep', t: '', k: 'bed' }]);
+}
+function setBed(o) {
+  const v = toMin(field('tkBedAt')), was = bedTarget(o), now = minOf(o.d, Date.now());
+  if (isNaN(v)) { toast('就寝の時刻を入力してください'); return; }
+  const m = v <= o.up ? v + 1440 : v;
+  if (m === was) return;
+  if (m <= now) { toast('現在の時刻（' + hm(now) + '）より後の時刻を指定してください'); return; }
+  const hit = dayEvents(o.d, o.up, 2880).find(e => e.s < m && m < e.e && !(o.skip || []).includes(evKey(e)));
+  if (hit) { toast('カレンダーの予定「' + (hit.t || catName(hit.c)) + '」（' + hm(hit.s) + '–' + hm(hit.e) + '）の途中のため、変更できません'); return; }
+  const work = B => B.filter(b => b.k === 'work' || b.k === 'pick').reduce((n, b) => n + b.e - b.s, 0), w = work(shownPlan(o));
+  if (editPlan(o, B => moveBed(o, B, was, m))) { const cut = w - work(shownPlan(o)); toast('今日の就寝を' + hm(m) + 'に変更しました' + (cut > 0 ? '。作業' + dur(cut) + 'が計画から外れました' : '')); }
 }
 // 枠の開始と終了。押す前の入力は、描き直しても残す
 let TMV = {};
@@ -2678,6 +2706,10 @@ function catOptions(sel, first, goal) {
   const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + esc(c.name) + '</option>';
   return (first ? '<option value="">' + first + '</option>' : '') + F.map(f => (f ? '<optgroup label="' + esc(f) + '">' : '') + C.filter(c => (c.frame || '') === f).map(opt).join('') + (f ? '</optgroup>' : '')).join('');
 }
+// 計画の枠の内容を選ぶ欄。項目のほかに、自由時間と就寝の支度も選べる（2027-01-01 本人）
+const FREE_L = '自由時間', NAMED = { [FREE_L]: ['rest', 'rest'], [READY_L]: ['life', 'life'] };
+const planOptions = (sel, first) => { const n = /^t:/.test(sel); return catOptions(n ? '' : sel, first) + '<optgroup label="そのほか">' + Object.keys(NAMED).map(t => '<option value="t:' + t + '"' + (sel === 't:' + t ? ' selected' : '') + '>' + t + '</option>').join('') + '</optgroup>'; };
+const planPick = v => { const t = v.slice(2), n = /^t:/.test(v) && NAMED[t]; return n ? { c: n[0], t, k: n[1] } : { c: v, t: '', k: blockKind(v) }; };
 // 字の色を濃い色の上用に変える点（明るい画面、暗い画面）。色の比を計算して、読みやすい方になる所で変える
 const DEEP = { mt: [3.4, 2.5], ms: [3.9, 3.3], me: [4.3, 2.9] };
 const deep = (cls, v) => { const a = ['l', 'd'].filter((_, i) => v > DEEP[cls][i]).join(' '); return a ? ' data-deep="' + a + '"' : ''; };
@@ -2693,7 +2725,7 @@ function timeline(o, bed) {
   return E.concat(P, holes(o, bed)).sort((a, b) => a.s - b.s || (a.k === 'ev' ? -1 : 1)).map(b => {
     if (b.k === 'gap') {
       const keep = 'tl:' + o.d + 'g' + b.s;
-      return '<li class="k-gap"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">空き<small>押すと枠を追加できます</small></span></summary><div class="b"><label class="fl">内容</label><select id="tcg' + b.s + '" data-tm="tcg' + b.s + '">' + catOptions(TMV['tcg' + b.s] || '', '選択してください') + '</select>' + timeBox('g' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-gapadd="' + b.s + '">枠を追加</button></div></div></details></li>';
+      return '<li class="k-gap"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">空き<small>押すと枠を追加できます</small></span></summary><div class="b"><label class="fl">内容</label><select id="tcg' + b.s + '" data-tm="tcg' + b.s + '">' + planOptions(TMV['tcg' + b.s] || '', '選択してください') + '</select>' + timeBox('g' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-gapadd="' + b.s + '">枠を追加</button></div></div></details></li>';
     }
     const off = skip.includes(b.k === 'ev' ? evKey(b) : planKey(b)), here = b.s <= now && now < b.e;
     const who = b.k === 'rest' && catRow('mate').id ? WHO.find(w => w[0] === (b.c === 'mate' ? 'mate' : 'rest')) : null;
@@ -2702,10 +2734,11 @@ function timeline(o, bed) {
     const key = b.k === 'ev' ? 'e' + evKey(b) : planKey(b), keep = 'tl:' + o.d + key;
     const body = b.k === 'ev'
       ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>'
-      : '<label class="fl">内容</label><select data-pcat="' + b.s + '">' + catOptions(b.k === 'pick' ? '' : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + (who ? '<label class="fl">だれと</label><div class="seg">' + WHO.map(w => '<button data-pwho="' + b.s + '|' + w[0] + '" aria-pressed="' + (who === w) + '">' + w[1] + '</button>').join('') + '</div>' : '') + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
+      : '<label class="fl">内容</label><select data-pcat="' + b.s + '">' + planOptions(b.k === 'pick' ? '' : NAMED[b.t] && NAMED[b.t][1] === b.k ? 't:' + b.t : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + (who ? '<label class="fl">だれと</label><div class="seg">' + WHO.map(w => '<button data-pwho="' + b.s + '|' + w[0] + '" aria-pressed="' + (who === w) + '">' + w[1] + '</button>').join('') + '</div>' : '') + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
     return '<li class="k-' + b.k + (here ? ' here' : '') + (off ? ' off' : '') + '"><details data-keep="' + esc(keep) + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + body + '</div></details></li>';
-  }).join('');
+  }).join('') + (isOpen(o) ? bedRow(o, bed) : '');
 }
+const bedRow = (o, bed) => { const keep = 'tl:' + o.d + 'bed'; return '<li class="k-life"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(bed) + '</span><span class="tt">就寝<small>押すと今日の時刻を変更できます</small></span></summary><div class="b"><div class="tpair"><label>就寝<input type="time" id="tkBedAt" data-tm="tkBedAt" value="' + (TMV.tkBedAt || hm2(bed)) + '"></label></div><div class="row"><button class="small" id="tkBedSet">就寝時刻を変更</button></div><div class="why">今日だけの変更です。毎日の目安は「設定」で変更できます。</div></div></details></li>'; };
 // 就寝を押さずに翌朝閉じた日。計画をどこまで実施したか分からないので、達成率も平均も出さない
 const unsure = o => !!o.est && o.ck == null;
 // その日の、実施したかどうかを選ぶもの：カレンダーの予定と、計画の作業。同じ作業が休憩で分かれているときは1行にまとめる
@@ -3377,7 +3410,7 @@ function trackClick(b) {
     const off = !(draftOf(o) || o).off, go = () => { POP = null; drawPop(); if (saveDay(current(), { off })) { makeDraft(current(), off); drawTrack(); } };
     if (off) sure('今日を休養日にしますか', '今日の計画から作業を外します。目標の達成度には含めません。後から取り消せます。', [], '休養日にする', go); else go();
   }
-  else if (x.plan3) { const d = draftOf(o); if (d && d.all && d.all[x.plan3] && x.plan3 !== d.v) { setDraft(Object.assign({}, d, { v: x.plan3, b: d.all[x.plan3], all: Object.assign({}, d.all, { [d.v]: d.b }) })); drawTrack(); } }
+  else if (x.plan3) { const d = draftOf(o); if (d && d.all && d.all[x.plan3] && x.plan3 !== d.v) { const was = bedTarget(o); setDraft(Object.assign({}, d, { v: x.plan3, b: d.all[x.plan3], all: Object.assign({}, d.all, { [d.v]: d.b }) })); const now = bedTarget(o); if (now !== was) setDraft(Object.assign({}, DRAFT, { b: moveBed(o, shownPlan(o), now, was) })); drawTrack(); } }
   else if (b.id === 'tkPlanOk') {
     const d = draftOf(o), L = backs(o);
     setDraft(null);
@@ -3396,10 +3429,11 @@ function trackClick(b) {
     const at = +x.ptime.slice(1), b = shownPlan(o).find(y => y.s === at), t = b && readTime(o, x.ptime);
     if (t && (t[0] !== b.s || t[1] !== b.e) && editPlan(o, B => placeBlock(B.filter(y => y.s !== at), Object.assign({}, b, { s: t[0], e: t[1] })))) toast('時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました');
   } else if (x.gapadd) {
-    const c = field('tcg' + x.gapadd); if (!c) { toast('作業の内容を選択してください'); return true; }
+    const c = field('tcg' + x.gapadd); if (!c) { toast('内容を選択してください'); return true; }
     const t = readTime(o, 'g' + x.gapadd);
-    if (t && editPlan(o, B => placeBlock(B, { s: t[0], e: t[1], c, t: '', k: blockKind(c) }))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました');
-  } else if (b.id === 'tkBack1') goBack(o, backs(o).length - 1);
+    if (t && editPlan(o, B => placeBlock(B, Object.assign({ s: t[0], e: t[1] }, planPick(c))))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました');
+  } else if (b.id === 'tkBedSet') setBed(o);
+  else if (b.id === 'tkBack1') goBack(o, backs(o).length - 1);
   else if (b.id === 'tkBackAll') {
     const n = backs(o).length, go = () => { POP = null; drawPop(); goBack(current(), 0); };
     if (n > 1) sure('元の計画に戻しますか', '今日の計画に加えた' + n + '回の変更を取り消します。', [], '元の計画に戻す', go); else goBack(o, 0);
@@ -3448,7 +3482,7 @@ function trackChange(t) {
     keepPop();
     if (t.id === 'tpCal') Object.assign(POP, { a: pick[0], b: pick[1], n: pick[2] || '' }); else POP.m.push([pick[2] || '', pick[1]]);
     drawPop();
-  } else if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, { c: t.value, t: '', k: blockKind(t.value), q: undefined, key: undefined }) : b)));
+  } else if (x.pcat != null && t.value) editPlan(o, B => B.map(b => (b.s === +x.pcat ? Object.assign(b, planPick(t.value), { q: undefined, key: undefined }) : b)));
   else if (x.evcat != null && t.value) saveSettings({ rules: settings().rules.filter(r => r[0] !== x.evcat).concat([[x.evcat, t.value]]) });
 }
 
