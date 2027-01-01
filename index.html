@@ -336,7 +336,8 @@
   .dots button { width: 42px; min-height: 42px; padding: 0; border-radius: 50%; background: var(--fill); color: var(--ink); }
   .dots button[aria-pressed="true"] { background: var(--band); color: #fff; }
   ul.tick { list-style: none; padding: 0; margin: 6px 0 0; }
-  ul.tick button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: none; color: var(--ink); padding: 6px 0; border-bottom: 1px solid var(--line); border-radius: 0; font-weight: 400; }
+  ul.tick li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); } ul.tick .pc { flex: 0 0 auto; font-size: 14px; color: var(--sub); } ul.tick .pc input { width: 52px; min-height: 40px; margin-right: 4px; padding: 4px 6px; text-align: right; font-size: 16px; }
+  ul.tick button { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; background: none; color: var(--ink); padding: 6px 0; border-radius: 0; font-weight: 400; }
   ul.tick span:first-child { flex: 0 0 44px; color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
   ul.tick span:nth-child(2) { flex: 1; min-width: 0; }
   ul.tick b { flex: 0 0 24px; height: 24px; line-height: 20px; border: 2px solid var(--edge); border-radius: 6px; text-align: center; }
@@ -633,8 +634,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 49;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.10.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 50;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.11.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2069,7 +2070,7 @@ function rebase(a, T) {
     // もう届いていた「寝る」を、別の端末が取り消したか、仮眠として終えていたら、戻さない
     if (day && Number.isInteger(o.bed) && ((s.un === o.bed && o.un !== s.un) || (napAt(s, o.bed) && !napAt(o, o.bed)))) b = over(o);
     const mine = !q.soft && !(ts(at) >= ts(q.at)), m = merge3(b, s, o, mine, true);
-    if (day && q.soft && Number.isInteger(s.bed) && !s.est) { delete m.est; ['skip', 'ck'].forEach(y => { if (s[y] == null) delete m[y]; else m[y] = s[y]; }); }
+    if (day && q.soft && Number.isInteger(s.bed) && !s.est) { delete m.est; ['skip', 'part', 'ck'].forEach(y => { if (s[y] == null) delete m[y]; else m[y] = s[y]; }); }
     if (day && s.est && Number.isInteger(o.bed) && !o.est) {
       ['bed', 'nap', 'sum', 'skip', 'ck'].forEach(y => { if (o[y] == null) delete m[y]; else m[y] = o[y]; }); delete m.est;
       const nx = Object.keys(N).filter(y => /^day:/.test(y) && y > k).sort()[0], y = nx && !QUEUE[nx] && parse(N[nx].text), len = y ? y.up + minOf(k.slice(4), day0(nx.slice(4))) - o.bed : 0;
@@ -2263,6 +2264,9 @@ const rawOf = d => { const p = readNote('plan:' + d), B = p && Array.isArray(p.b
 const planOf = d => { const B = rawOf(d); return B && B.filter(noBed); };
 const noBed = b => b.k !== 'bed';
 const planKey = b => 'p' + b.s;
+// できた割合（％）。part は [印, 1から99] の並びで、無いものは全部できた（2027-01-01 本人「半分くらい達成できた」）
+const partOf = (o, k) => ((o.part || []).find(x => x[0] === k) || [0, 100])[1];
+const partMin = (o, k, n) => Math.round(n * partOf(o, k) / 100);
 
 // ---------- 急ぎと大事さ ----------
 // 1 大事で急ぎ、2 大事で急がない、3 急ぎだけ、4 どちらでもない、0 対象外（用件でも目標でもない時間）
@@ -2291,12 +2295,14 @@ function count(o, end) {
   const mark = c => (c in big ? big[c] : (big[c] = isBig(c) ? 2 : 0));
   (planOf(o.d) || []).forEach(b => {
     if (b.k === 'pick' || skip.includes(planKey(b))) return;
-    if (Array.isArray(b.key)) { let at = b.s; cutParts(b.key, 0, b.e - b.s).forEach(p => { paint(at, at + p[1], { c: p[0] || miscCat(), q: p[2] }); at += p[1]; }); return; }
-    paint(b.s, b.e, { c: b.c || 'none', q: b.k !== 'work' ? 0 : b.q || mark(b.c), rest: b.k === 'rest' });
+    const len = partMin(o, planKey(b), Math.min(b.e, end) - b.s);
+    if (len <= 0) return;
+    if (Array.isArray(b.key)) { let at = b.s; cutParts(b.key, 0, len).forEach(p => { paint(at, at + p[1], { c: p[0] || miscCat(), q: p[2] }); at += p[1]; }); return; }
+    paint(b.s, b.s + len, { c: b.c || 'none', q: b.k !== 'work' ? 0 : b.q || mark(b.c), rest: b.k === 'rest' });
   });
   const E = dayEvents(o.d, o.up, end), off = e => skip.includes(evKey(e));
-  E.filter(off).forEach(e => paint(e.s, e.e, null));
-  E.filter(e => !off(e)).forEach(e => paint(e.s, e.e, { c: e.c || 'none', q: mark(e.c) }));
+  E.filter(e => off(e) || partOf(o, evKey(e)) < 100).forEach(e => paint(e.s, e.e, null));
+  E.filter(e => !off(e)).forEach(e => { const a = Math.max(e.s, o.up); paint(a, a + partMin(o, evKey(e), Math.min(e.e, end) - a), { c: e.c || 'none', q: mark(e.c) }); });
   (o.naps || []).forEach(x => paint(x[0], x[1], { c: 'sleep', q: 0 }));
   line.forEach(v => { if (v) { cats[v.c] = (cats[v.c] || 0) + 1; q[v.q]++; } });
   let blank = line.filter(v => !v).length;
@@ -2465,7 +2471,8 @@ function propose(x) {
   const free = gaps(start, x.bed);
   // 帰宅後の休憩は、もともとの休む分（作業に使わない割合）から取る。作業の時間は減らさない
   const room0 = free.filter(g => g[1] - g[0] >= GAP_MIN).reduce((p, g) => p + g[1] - g[0], 0), rested = out.filter(b => b.t === BACK_L).reduce((p, b) => p + b.e - b.s, 0);
-  let budget = x.off ? 0 : Math.min(Math.floor(room0 / 15) * 15, Math.round((room0 + rested) * set.ratio / 100 / 15) * 15);
+  // whole は、その日全体の空き時間を返す。割合はこれに掛け、もう済ませた作業を引く（結果の線と同じ数え方。2027-01-01 本人）
+  let budget = x.off ? 0 : Math.min(Math.floor(room0 / 15) * 15, x.whole ? Math.max(0, Math.round((x.whole(out) * set.ratio / 100 - (x.spent || 0)) / 15) * 15) : Math.round((room0 + rested) * set.ratio / 100 / 15) * 15);
   // 今日か明日が締切の用件は、割合を超えても、空きがあるだけ入れる（割合を下げた日やゆとりで落とさないため）
   const due = x.off ? 0 : (x.todos || []).filter(t => t.L === 0).reduce((n, t) => n + (t.parts ? Math.max(REST_MIN, Math.ceil(t.parts.reduce((m, q, i) => m + ((t.Ls || [])[i] ? 0 : q[1]), 0) / 5) * 5) : t.min), 0);
   budget = Math.max(budget, Math.min(room0, due));
@@ -2509,7 +2516,9 @@ function propose(x) {
     let at = g[0], run = at === start ? x.run || 0 : 0;
     while (g[1] - at >= GAP_MIN && budget >= REST_MIN) {
       if (run > WORK_MAX - REST_MIN) { put(at, at + REST_MIN, 'rest', '休憩', 'rest'); at += REST_MIN; run = 0; continue; }
-      const [j, max] = next(), len = Math.min(WORK_MAX - run, g[1] - at, budget, max, j ? Math.max(REST_MIN, j.left) : WORK_MAX);
+      let [j, max] = next();
+      if (!j && x.fill) { const c = x.fill.find(y => !(y in caps) || caps[y] >= REST_MIN); j = { c: c || x.fill[0], t: '', L: 2, q: 2, left: NO_MAX, todo: 0 }; max = c && c in caps ? caps[c] : Infinity; }   // 標準に届かない日は、優先順に補う。どれも1日の上限に届いていれば、1番の目標を延ばす
+      const len = Math.min(WORK_MAX - run, g[1] - at, budget, max, j ? Math.max(REST_MIN, j.left) : WORK_MAX);
       if (!j && jobs.length) break;   // 用件も目標も入れ終えたら、残りは自由時間
       if (!j) put(at, at + len, '', '', 'pick');
       else {
@@ -2577,7 +2586,8 @@ function workDone(o, past) {
   const cut = dayEvents(o.d, o.up, 9999).map(e => [e.s, e.e]).concat(o.naps || []), free = m => !cut.some(x => x[0] <= m && m < x[1]), out = [];
   past.filter(b => b.k === 'work' && !(o.skip || []).includes(planKey(b))).forEach(b => {
     let at = b.s;
-    (Array.isArray(b.key) ? cutParts(b.key, 0, b.e - b.s) : [[b.c, b.e - b.s, b.q || (isBig(b.c) ? 2 : 0), b.key]]).forEach(p => {
+    const len = partMin(o, planKey(b), b.e - b.s);
+    (Array.isArray(b.key) ? cutParts(b.key, 0, len) : [[b.c, len, b.q || (isBig(b.c) ? 2 : 0), b.key]]).forEach(p => {
       let n = 0;
       for (let m = at; m < at + p[1]; m++) if (free(m)) n++;
       at += p[1];
@@ -2626,13 +2636,22 @@ function makeDraft(o, off) {
   past.concat(events.filter(e => e.s < now).map(e => Object.assign({ ev: true }, e))).sort((a, b) => b.e - a.e).every(b => (b.k === 'work' && b.e === now - run && !slept(b) ? (run += b.e - b.s, true) : false));
   const lost = b => (o.skip || []).includes(planKey(b)) || (o.naps || []).reduce((n, x) => n + Math.max(0, Math.min(x[1], b.e) - Math.max(x[0], b.s)), 0) * 2 > b.e - b.s;
   const life = set.life.map((m, i) => (past.some(p => (String(p.t).startsWith(LIFE_L[i]) || (!p.t && p.c === 'meal' && i === (p.s % 1440 < 960 ? 1 : 2))) && !lost(p)) ? 0 : m));   // 昼食などを済ませた後に組み直したときは、もう一度入れない
-  const make = v => { const b = planBy(v, { from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, share: k && k < 100 ? k / 100 : 1, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
+  const make = (v, fill) => { const b = planBy(v, { fill, whole: L => freeMin(o, past.concat(L), bed), from: old ? work : o.up, work, bed, morning: !old || (now - o.up <= 90 && !past.some(b => b.k === 'life')), events, share: k && k < 100 ? k / 100 : 1, set: Object.assign({}, set, { life }, past.some(p => p.t === READY_L && !lost(p)) ? { ready: 0 } : {}),
     goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b, mark); };
-  const all = { std: make('std') };
-  if (!off) ['one', 'easy'].forEach(v => { const b = make(v); if (b && !Object.values(all).some(a => JSON.stringify(a) === JSON.stringify(b))) all[v] = b; });
+  // 名前は、全部実施したときに線でどれになるかで付ける。締切の多い日や入れるものの少ない日に、線に合わない案は出さない
+  const kind = b => kindAt(o, b, bed, b.filter(y => (y.k === 'work' || y.k === 'pick') && !(y.s < now && skip.includes(planKey(y)))).map(y => (y.s < now ? Object.assign({}, y, { e: y.s + partMin(o, planKey(y), y.e - y.s) }) : y))), all = {};
+  let v0 = 'std', std = make('std');
+  if (off) all.std = std;
+  else {
+    const top = (P ? P.o : []).filter(c => G.some(g => g.c === c)), left = c => G.some(g => g.c === c && g.left > 0), fill = top.filter(left).concat(top.filter(c => !left(c)));
+    if (fill.length && kind(std) === 'easy') std = make('std', fill);
+    const L = [['std', std], ['one', make('one')], ['easy', make('easy')]].filter(y => y[1]).map(y => [y[0], y[1], kind(y[1])]);
+    L.filter(y => y[0] === y[2]).concat(L).forEach(y => { if (!all[y[2]]) all[y[2]] = y[1]; });
+    v0 = L[0][2];
+  }
   TMV = {};
   setBack(BACK && BACK.d === o.d && BACK.m.saved ? { d: o.d, m: { saved: BACK.m.saved } } : null);
-  setDraft(Object.assign({ d: o.d, off: !!off, b: all.std }, old ? { re: true } : {}, off ? {} : { v: 'std', all, m: Object.keys(all).reduce((m, k) => { m[k] = kindMin(all[k]); return m; }, {}) }));
+  setDraft(Object.assign({ d: o.d, off: !!off, b: all[v0] }, old ? { re: true } : {}, off ? {} : { v: v0, all }));
 }
 // re は、決めた計画がある日に「計画を作り直す」で作った案。印の無い案が決めた計画の上に残っていたら、決めた計画の方を出す
 const draftOf = o => (DRAFT && DRAFT.d === o.d && (DRAFT.re || !rawOf(o.d)) ? DRAFT : null);
@@ -2698,24 +2717,25 @@ function holes(o, bed) {
   return out.filter(g => g[1] - g[0] >= 5).map(g => ({ s: g[0], e: g[1], k: 'gap' }));
 }
 const backHtml = o => { const n = backs(o).length; return n ? '<div class="row">' + (n > 1 ? '<button class="small" id="tkBack1">1つ前に戻す</button>' : '') + '<button class="small" id="tkBackAll">元の計画に戻す</button></div>' : ''; };
-// その日の結果は、標準・集中・ゆとりのどれか。実施した分（計画の作業と、予定に無かった作業）だけを数え、朝の3案の大きさに最も近いものにする。
-// 比べるのは作業の合計だけで、何に使ったかは問わない。m は朝の3案の合計（分）。m の無い計画は、空き時間に対する割合で決める。同じ近さなら選んだ案（2027-01-01 本人）
+// 標準・集中・ゆとりの線（2027-01-01 本人）。空き時間に占める作業が、標準の割合（設定）より10低い所までがゆとり、10高い所からが集中、間が標準。「半分にする」の日は線も半分。
+// 空き時間は、起床から就寝までのうち、予定、移動、食事や支度を除いた分。何に使った作業かは問わない。朝の3案も、就寝後の結果も、この線で決める
 const kindMin = (b, add) => { const M = planMix(b); (add || []).forEach(x => { M[x[0]] = (M[x[0]] || 0) + x[1]; }); return Object.keys(M).filter(k => !k || blockKind(k) === 'work').reduce((n, k) => n + M[k], 0); };
+function freeMin(o, B, bed) {
+  const busy = new Set(); dayEvents(o.d, o.up, bed).concat(B.filter(b => b.k === 'life' || b.k === 'move')).forEach(b => { for (let t = Math.max(o.up, b.s); t < Math.min(bed, b.e); t++) busy.add(t); });
+  return Math.max(0, bed - o.up - busy.size);
+}
+function kindAt(o, B, bed, work, add) {
+  const k = shareOn(o.d), half = k && k < 100 ? k / 100 : 1, r = settings().ratio, n = kindMin(work, add) * 100, line = x => freeMin(o, B, bed) * x * half;
+  return n <= line(r - KIND_STEP / 2) ? 'easy' : n >= line(r + KIND_STEP / 2) ? 'one' : 'std';
+}
+// その日の結果。実施した分（計画の作業と、予定に無かった作業）だけを数える
 function resultKind(o, bed) {
-  const B = planOf(o.d), skip = o.skip || [], m = (readNote('plan:' + o.d) || {}).m, K = PLAN3.map(p => p[0]);
-  if (o.off || !B) return null;
-  const a = kindMin(B.filter(b => b.k === 'work' && b.s < bed && !skip.includes(planKey(b))).map(b => Object.assign({}, b, { e: Math.min(b.e, bed) })), o.add);
-  let size = plainObj(m) ? m : {};
-  if (!K.some(k => Number.isInteger(size[k]))) {
-    const busy = new Set(), r = settings().ratio; dayEvents(o.d, o.up, bed).concat(B.filter(b => b.k === 'life' || b.k === 'move')).forEach(b => { for (let t = Math.max(o.up, b.s); t < Math.min(bed, b.e); t++) busy.add(t); });
-    size = {}; [['std', r], ['one', r + KIND_STEP], ['easy', r - KIND_STEP]].forEach(x => { size[x[0]] = Math.round((bed - o.up - busy.size) * x[1] / 100); });
-  }
-  const far = k => Math.abs(size[k] - a), v = planKind(o.d), L = K.filter(k => Number.isInteger(size[k]));
-  return L.reduce((x, k) => (far(k) < far(x) ? k : x), L.includes(v) ? v : L[0]);
+  const B = planOf(o.d), skip = o.skip || [];
+  return o.off || !B ? null : kindAt(o, B, bed, B.filter(b => b.k === 'work' && b.s < bed && !skip.includes(planKey(b))).map(b => Object.assign({}, b, { e: b.s + partMin(o, planKey(b), Math.min(b.e, bed) - b.s) })), o.add);
 }
 const kindLine = o => (o.kind && !o.off ? '<div class="kind"><span>' + (o.d === jstToday() || o.d === (current() || {}).d ? '今日の結果' : 'この日の結果') + '</span><b>' + kindText(o.kind) + '</b></div>' : '');
-function savePlan(o, b, v, m) {
-  const kind = v || planKind(o.d), mix = m || (readNote('plan:' + o.d) || {}).m, pack = n => Object.assign({ b: b.map(x => [x.s, x.e, x.c, x.t.slice(0, n), x.k].concat(x.q ? [x.q] : [], x.q && x.key ? [x.key] : [])) }, kind ? { v: kind } : {}, mix ? { m: mix } : {});
+function savePlan(o, b, v) {
+  const kind = v || planKind(o.d), pack = n => Object.assign({ b: b.map(x => [x.s, x.e, x.c, x.t.slice(0, n), x.k].concat(x.q ? [x.q] : [], x.q && x.key ? [x.key] : [])) }, kind ? { v: kind } : {});
   return putNote('plan:' + o.d, pack([40, 20, 10].find(n => JSON.stringify(pack(n)).length <= NOTE_MAX) || 10), readNote('plan:' + o.d));
 }
 const bare = o => { const x = Object.assign({}, o); ['d', 'plan', 'cal', 'plan_kind', 'gs'].forEach(k => delete x[k]); Object.keys(x).forEach(k => { if (x[k] == null || (Array.isArray(x[k]) && !x[k].length)) delete x[k]; }); return x; };
@@ -2768,7 +2788,7 @@ const didItems = (d, from, to) => dayEvents(d, from, to).concat((planOf(d) || []
 const didKey = b => (b.k === 'ev' ? evKey(b) : planKey(b));
 function didRows(L) {
   const out = [], M = {};
-  L.forEach(b => { const id = b.k === 'work' ? b.c + '|' + b.t : '', r = id && M[id], n = b.e - b.s; if (r) { r.keys.push(didKey(b)); r.min += n; } else { const y = { keys: [didKey(b)], s: b.s, t: b.t || catName(b.c), c: b.c, min: n, ev: b.k === 'ev' }; out.push(y); if (id) M[id] = y; } });
+  L.forEach(b => { const id = b.k === 'work' ? b.c + '|' + b.t : '', r = id && M[id], n = b.e - b.s; if (r) { r.keys.push(didKey(b)); r.mins.push(n); r.min += n; } else { const y = { keys: [didKey(b)], s: b.s, t: b.t || catName(b.c), c: b.c, min: n, mins: [n], ev: b.k === 'ev' }; out.push(y); if (id) M[id] = y; } });
   return out;
 }
 // 初めから外しておくもの。前に答えた分（ck の時刻まで）はそのまま、ほかは授業・勤務・移動だけを「実施した」にする（2027-01-01 本人「1寝るボタンでこれ出すようにして」）
@@ -2778,11 +2798,15 @@ function firstSkip(d, o) {
   const T = S.today || {}, done = [].concat(T.now || [], T.rest || []).filter(x => x && x.id && todoState(x.id) === 'done' && todoState('drop:' + x.id) !== 'done').map(x => todoKey(x.id));
   return didItems(d, 0, 2880).filter(b => was.includes(didKey(b)) || (b.s >= till && !b.f && !(typeof b.key === 'string' && done.includes(b.key)))).map(didKey);
 }
+// 小窓で入れた割合。0は実施していないのと同じに扱う
+const popSkip = () => POP.skip.concat(POP.part.filter(x => !x[1] && !POP.skip.includes(x[0])).map(x => x[0]));
+const cutPart = (d, from, to) => { const K = didItems(d, from, to).map(didKey); return POP.part.filter(x => x[1] > 0 && x[1] < 100 && K.includes(x[0]) && !POP.skip.includes(x[0])); };
+function setPart(keys, v) { const t = String(v).normalize('NFKC').replace(/[^0-9.]/g, ''), n = t === '' ? 100 : Math.min(100, Math.round(+t) || 0), K = keys.split('\n'); POP.part = POP.part.filter(x => !K.includes(x[0])).concat(n < 100 ? K.map(k => [k, n]) : []); POP.touched = true; }
 const cutSkip = (d, skip, from, to) => { const K = didItems(d, from, to).map(didKey); return skip.filter(k => K.includes(k)); };
 // その日できたこと：[見出し, [[題, 補足], …]] の並び
 function didParts(o) {
   const end = Number.isInteger(o.bed) ? o.bed : minOf(o.d, Date.now()), skip = o.skip || [], out = [], T = S.today || {}, A = S.actions || {}, at = t => { const m = minOf(o.d, ts(t)); return m >= o.up && m <= end + 30; };
-  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|meal|sleep)$/.test(b.c))).map(r => [r.t, dur(r.min)]).concat((o.add || []).map(x => [catName(x[0]), dur(x[1])]));
+  const did = didRows(didItems(o.d, o.up, end).filter(b => !skip.includes(didKey(b)) && !/^(move|life|meal|sleep)$/.test(b.c))).map(r => { const n = r.keys.length ? partOf(o, r.keys[0]) : 100; return [r.t, dur(r.mins.reduce((a, m, i) => a + partMin(o, r.keys[i], m), 0)) + (n < 100 ? '（' + n + '%）' : '')]; }).concat((o.add || []).map(x => [catName(x[0]), dur(x[1])]));
   const todo = A.todo || {}, on = id => todo[id] && todo[id].state === 'done' && !(todo['drop:' + id] && todo['drop:' + id].state === 'done') && at(todo[id].at), L = k => (Array.isArray(T[k]) ? T[k] : []).filter(x => x && x.id);
   const F = L('now').concat(L('rest'), L('soon')).filter(x => on(x.id)).map(x => split(x.title).t.replace(/^自分で：/, ''))
     .concat(((S.replies || {}).items || []).filter(r => r && r.id && on(r.id)).map(r => '返信：' + (r.to_label || r.subject || 'メール')), offers().filter(x => on('did:' + x.id)).map(x => '応募：' + x.title),
@@ -2811,7 +2835,7 @@ const hasViews = () => (track() || { cats: [] }).cats.some(c => c.frame && c.rol
 // L：内訳を出す日の記録。項目の中の自動で数える分（授業、睡眠など）は集計から、ほかはカレンダーの予定から
 function daySubs(L, cats) {
   const M = {};
-  L.filter(x => Number.isInteger(x.up)).forEach(x => { const end = Number.isInteger(x.bed) ? x.bed : minOf(x.d, Date.now()), skip = x.skip || []; addSubs(M, dayEvents(x.d, x.up, end).filter(e => e.c && !catRow(e.c).up && !skip.includes(evKey(e))).map(e => ({ c: e.c, t: e.t, m: Math.min(e.e, end) - Math.max(e.s, x.up) }))); });
+  L.filter(x => Number.isInteger(x.up)).forEach(x => { const end = Number.isInteger(x.bed) ? x.bed : minOf(x.d, Date.now()), skip = x.skip || []; addSubs(M, dayEvents(x.d, x.up, end).filter(e => e.c && !catRow(e.c).up && !skip.includes(evKey(e))).map(e => ({ c: e.c, t: e.t, m: partMin(x, evKey(e), Math.min(e.e, end) - Math.max(e.s, x.up)) }))); });
   Object.keys(cats).filter(c => catRow(c).up).forEach(c => { const r = M[itemOf(c)] = M[itemOf(c)] || {}; r[catRow(c).name] = cats[c]; });
   return M;
 }
@@ -2826,10 +2850,10 @@ function viewHtml(s, L) {
 // 過ぎた日を開いたとき：その日の予定と計画、済みにした用件
 function pastHtml(d, x) {
   const skip = (x && x.skip) || [], P = ((x && x.plan) || []).map(b => ({ s: b[0], e: b[1], c: b[2], t: b[3] || '', k: b[4] }));
-  const L = (P.length ? P : x ? planOf(d) || [] : []).filter(b => b.k !== 'pick').map(b => [b.s, b.e, b.t || catName(b.c), skip.includes(planKey(b))])
-    .concat(((x && x.cal) || []).map(e => [e[0], e[1], e[3], skip.some(k => String(k).startsWith(e[0] + '|'))])).sort((a, b) => a[0] - b[0]);
+  const L = (P.length ? P : x ? planOf(d) || [] : []).filter(b => b.k !== 'pick').map(b => [b.s, b.e, b.t || catName(b.c), skip.includes(planKey(b)), partOf(x || {}, planKey(b))])
+    .concat(((x && x.cal) || []).map(e => [e[0], e[1], e[3], skip.some(k => String(k).startsWith(e[0] + '|')), (((x && x.part) || []).find(y => String(y[0]).startsWith(e[0] + '|')) || [0, 100])[1]])).sort((a, b) => a[0] - b[0]);
   const F = ((track() || {}).done || {})[d] || [], box = (k, name, li) => '<details data-keep="' + k + d + '"' + (KEEP.has(k + d) ? ' open' : '') + '><summary>' + name + '</summary><ul class="plain">' + li + '</ul></details>';
-  return (L.length ? box('pl:', 'この日の予定と計画', L.map(r => '<li><span>' + hm(r[0]) + '–' + hm(r[1]) + ' ' + esc(r[2]) + '</span><span class="why">' + (r[3] ? '未実施' : '') + '</span></li>').join('')) : '') +
+  return (L.length ? box('pl:', 'この日の予定と計画', L.map(r => '<li><span>' + hm(r[0]) + '–' + hm(r[1]) + ' ' + esc(r[2]) + '</span><span class="why">' + (r[3] ? '未実施' : r[4] < 100 ? r[4] + '%' : '') + '</span></li>').join('')) : '') +
     (F.length ? box('dn:', '対応した用件 ' + F.length + '件', F.map(r => '<li><span>' + esc(r[0]) + '</span><span class="why">' + (r[1] === 'drop' ? '対応不要' : '完了') + '</span></li>').join('')) : '');
 }
 let WAITING = false;   // 選んでいる途中で後回しにした描き直しがある
@@ -3013,7 +3037,7 @@ function wakeNap(o) {
 }
 function openBed() {
   const o = current();
-  POP = { kind: 'bed', d: o.d, events: (o.events || [null, null, null]).slice(), skip: firstSkip(o.d, o), add: (o.add || []).slice(), was: { events: o.events || null, skip: o.skip || [], add: o.add || [] }, at: hm2(minOf(o.d, Date.now())), pressed: minOf(o.d, Date.now()) };
+  POP = { kind: 'bed', d: o.d, events: (o.events || [null, null, null]).slice(), skip: firstSkip(o.d, o), part: (o.part || []).slice(), add: (o.add || []).slice(), was: { events: o.events || null, skip: o.skip || [], part: o.part || [], add: o.add || [] }, at: hm2(minOf(o.d, Date.now())), pressed: minOf(o.d, Date.now()) };
   drawPop();
 }
 // 寝た時刻（その日の0時からの分）。起きた時刻より前か、小窓を開いた時に翌日のその時刻を過ぎていれば、翌日とみなす
@@ -3051,7 +3075,7 @@ function drawPop() {
 }
 function didHtml(L) {
   const R = didRows(L), on = r => !r.keys.some(k => POP.skip.includes(k)), all = R.every(on); POP.see = R.flatMap(r => r.keys);
-  return (R.length ? '<div class="fl">実施したものを押して、選んでください</div><div class="row"><button id="tkAll" aria-pressed="' + all + '">' + (all ? '選択を外す' : 'すべて実施した') + '</button></div><ul class="tick">' + R.map(r => '<li' + (on(r) ? ' class="on"' : '') + '><button data-skip="' + esc(r.keys.join('\n')) + '" aria-pressed="' + on(r) + '"><span>' + hm(r.s) + '</span><span>' + esc(r.t) + '<small>' + dur(r.min) + '</small></span><b>' + (on(r) ? '✓' : '') + '</b></button></li>').join('') + '</ul>' : '') +
+  return (R.length ? '<div class="fl">実施したものを押して、選んでください。途中までのものは、できた割合（%）を変えられます</div><div class="row"><button id="tkAll" aria-pressed="' + all + '">' + (all ? '選択を外す' : 'すべて実施した') + '</button></div><ul class="tick">' + R.map(r => '<li' + (on(r) ? ' class="on"' : '') + '><button data-skip="' + esc(r.keys.join('\n')) + '" aria-pressed="' + on(r) + '"><span>' + hm(r.s) + '</span><span>' + esc(r.t) + '<small>' + dur(r.min) + '</small></span><b>' + (on(r) ? '✓' : '') + '</b></button>' + (on(r) ? '<label class="pc"><input type="text" inputmode="numeric" maxlength="4" aria-label="' + esc(r.t) + 'のできた割合（%）" data-part="' + esc(r.keys.join('\n')) + '" value="' + partOf(POP, r.keys[0]) + '">%</label>' : '') + '</li>').join('') + '</ul>' : '') +
       '<div class="fl">予定になかった活動があれば、追加してください</div>' +
       POP.add.map((x, i) => '<div class="added"><span>' + esc(catName(x[0])) + ' ' + dur(x[1]) + '</span><button class="small" data-unadd="' + i + '">削除</button></div>').join('') +
       '<div class="addrow"><select id="tkCat" aria-label="活動">' + catOptions('', '選択') + '</select></div><div class="addrow"><select id="tkLen" aria-label="長さ">' + [15, 30, 45, 60, 90, 120, 180, 240, 300].map(m => '<option value="' + m + '"' + (m === 60 ? ' selected' : '') + '>' + dur(m) + '</option>').join('') + '</select><button class="small" id="tkAdd">追加</button></div>';
@@ -3063,7 +3087,7 @@ const bedOf = x => (x && Number.isInteger(x.bed) && !x.nap ? x.bed : null);
 function openFix(d) {
   const x = allDays()[d], o = x && Number.isInteger(x.up) ? x : null, set = settings(), three = v => (v || [null, null, null]).slice();
   POP = { kind: 'fix', d, isNew: !o, live: !!o && (!!o.nap || (isOpen(o) && !forgot(o))), up: hm2(o ? o.up : toMin(set.wake)), at: hm2(bedOf(o) != null ? o.bed : toMin(set.bed)),
-    ask: bedOf(allDays()[addDay(d, -1)]) != null ? null : o && o.sleep ? hm2(o.up - o.sleep) : '', state: three(o && o.state), events: three(o && o.events), skip: firstSkip(d, o), add: ((o && o.add) || []).map(a => a.slice()) };
+    ask: bedOf(allDays()[addDay(d, -1)]) != null ? null : o && o.sleep ? hm2(o.up - o.sleep) : '', state: three(o && o.state), events: three(o && o.events), skip: firstSkip(d, o), part: ((o && o.part) || []).slice(), add: ((o && o.add) || []).map(a => a.slice()) };
   drawPop();
 }
 // 就寝時刻（その日の0時からの分）。変えていなければ前の値のまま。起床より前の時刻は、翌日とみなす
@@ -3095,7 +3119,7 @@ function saveFix() {
   const bed = fixBed(o, up);
   if (isNaN(bed) || bed > now) return fail('就寝時刻をご確認ください');
   if (next && Number.isInteger(next.up) && bed - 1440 >= next.up) return fail('就寝時刻が、翌日の起床時刻より後になっています');
-  const patch = { up, sleep, state: some(POP.state), events: some(POP.events), skip: cutSkip(d, POP.skip, up, bed), ck: bed, add: POP.add, naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= bed) };
+  const patch = { up, sleep, state: some(POP.state), events: some(POP.events), skip: cutSkip(d, popSkip(), up, bed), part: cutPart(d, up, bed), ck: bed, add: POP.add, naps: (o.naps || []).filter(n => n[0] >= up && n[1] <= bed) };
   if (POP.isNew && goalBook().g.length && !shareOn(d)) patch.off = true;
   if (count(Object.assign({}, o, patch), bed).over) return fail('追加した時間が、活動時間を超えています');
   if (!saveDay(o, closeDay(o, bed, patch), { fix: true })) return;
@@ -3148,7 +3172,7 @@ function saveBed(nap) {
   keepPop();
   const o = allDays()[POP.d], bed = bedMin(o, POP.at);
   if (isNaN(bed) || bed > minOf(o.d, Date.now()) + 5) { POP.err = '就寝時刻をご確認ください'; drawPop(); return; }
-  const patch = merge3(POP.was, { events: o.events || null, skip: o.skip || [], add: o.add || [] }, { events: POP.events.some(Boolean) ? POP.events : null, skip: !nap || POP.touched ? cutSkip(o.d, POP.skip, o.up, bed) : o.skip || [], add: POP.add }, true);
+  const patch = merge3(POP.was, { events: o.events || null, skip: o.skip || [], part: o.part || [], add: o.add || [] }, { events: POP.events.some(Boolean) ? POP.events : null, skip: !nap || POP.touched ? cutSkip(o.d, popSkip(), o.up, bed) : o.skip || [], part: !nap || POP.touched ? cutPart(o.d, o.up, bed) : o.part || [], add: POP.add }, true);
   if (!nap || POP.touched) patch.ck = bed;
   if (count(Object.assign({}, o, patch), bed).over) { POP.err = '追加した時間が、活動時間を超えています'; drawPop(); return; }
   if (saveDay(o, nap ? Object.assign({}, patch, { bed, nap: true }) : closeDay(o, bed, patch))) { POP = nap ? null : { kind: 'did', d: o.d }; setDraft(null); drawTrack(); drawPop(); toast(nap ? 'おやすみなさい。起床したら「起床」を押してください' : '今日の集計を保存しました'); }
@@ -3413,7 +3437,7 @@ function trackClick(b) {
   else if (b.id === 'tkStill') { try { localStorage.setItem(K_STILL, String(Date.now())); } catch (e) {} POP = null; drawPop(); }
   else if (b.id === 'wordOk') { POP = null; drawPop(); showTab('today'); if (typeof scrollTo === 'function') scrollTo(0, 0); nextPop(); }
   else if (x.word) { try { localStorage.setItem(K_WORD, x.word); } catch (e) {} drawWord(); }
-  else if (b.id === 'tkAll') { keepPop(); const all = !POP.see.some(k => POP.skip.includes(k)); POP.skip = all ? firstSkip(POP.d, null) : []; POP.touched = true; drawPop(); }
+  else if (b.id === 'tkAll') { keepPop(); const all = !POP.see.some(k => POP.skip.includes(k)); POP.skip = all ? firstSkip(POP.d, null) : []; POP.part = []; POP.touched = true; drawPop(); }
   else if (b.id === 'tkUpOk') saveUp();
   else if (x.fix) { if (canFix(x.fix)) openFix(x.fix); }
   else if (x.gapskip) mark('gap:' + x.gapskip, 'done', md(x.gapskip) + 'は入力しないことにしました。「記録」からは、いつでも入力できます');
@@ -3436,10 +3460,10 @@ function trackClick(b) {
   else if (b.id === 'tkPlanOk') {
     const d = draftOf(o), prev = rawOf(o.d), L = prev ? ((BACK && BACK.d === o.d && BACK.m.saved) || []).slice(0, BACK_MAX - 1).concat([prev]) : backs(o);   // 作り直したときは、前の計画に戻せるようにする
     setDraft(null);
-    if (savePlan(o, d.b, d.v, d.m)) { setBack(L.length ? { d: o.d, m: { saved: L } } : null); toast('今日の計画を保存しました'); } else setDraft(d);
+    if (savePlan(o, d.b, d.v)) { setBack(L.length ? { d: o.d, m: { saved: L } } : null); toast('今日の計画を保存しました'); } else setDraft(d);
     drawTrack(); nextPop();
   } else if (x.pt != null) { keepPop(); const n = +x.pt, a = POP.kind === 'up' || (POP.kind === 'fix' && n < 3) ? POP.state : POP.events; a[n % 3] = a[n % 3] === +x.v ? null : +x.v; drawPop(); }
-  else if (x.skip != null) { keepPop(); const K = x.skip.split('\n'), off = K.some(k => POP.skip.includes(k)); POP.skip = POP.skip.filter(k => !K.includes(k)).concat(off ? [] : K); POP.touched = true; drawPop(); }
+  else if (x.skip != null) { keepPop(); const K = x.skip.split('\n'), off = K.some(k => POP.skip.includes(k)); POP.skip = POP.skip.filter(k => !K.includes(k)).concat(off ? [] : K); POP.part = POP.part.filter(y => !K.includes(y[0])); POP.touched = true; drawPop(); }
   else if (x.unadd != null) { keepPop(); POP.add.splice(+x.unadd, 1); drawPop(); }
   else if (b.id === 'tkAdd') {
     const c = $('tkCat').value, m = +$('tkLen').value; keepPop();
@@ -3846,6 +3870,7 @@ document.addEventListener('input', e => {
   if (t && (t.id === 'fUrl' || t.id === 'fKey')) TYPED = true;
   if (t && (t.id === 'fUrl' || t.id === 'fKey')) { splitCfg(t.id); return; }
   if (!t || !t.dataset) return;
+  if (t.dataset.part != null && POP && POP.part) { setPart(t.dataset.part, t.value); return; }
   if (t.dataset.note) DRAFTS['n:' + t.dataset.note] = t.value;
   else if (t.dataset.qa) DRAFTS[t.dataset.qa] = t.value;
 });
