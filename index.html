@@ -631,8 +631,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 46;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.8.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 47;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.8.1';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2706,8 +2706,8 @@ function catOptions(sel, first, goal) {
   const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + esc(c.name) + '</option>';
   return (first ? '<option value="">' + first + '</option>' : '') + F.map(f => (f ? '<optgroup label="' + esc(f) + '">' : '') + C.filter(c => (c.frame || '') === f).map(opt).join('') + (f ? '</optgroup>' : '')).join('');
 }
-// 計画の枠の内容を選ぶ欄。項目のほかに、自由時間と就寝の支度も選べる（2027-01-01 本人）
-const FREE_L = '自由時間', NAMED = { [FREE_L]: ['rest', 'rest'], [READY_L]: ['life', 'life'] };
+// 計画の枠の内容を選ぶ欄。項目のほかに、自由時間、朝の支度、就寝の支度も選べる（2027-01-01 本人）
+const FREE_L = '自由時間', NAMED = { [FREE_L]: ['rest', 'rest'], [LIFE_L[0]]: ['life', 'life'], [READY_L]: ['life', 'life'] };
 const planOptions = (sel, first) => { const n = /^t:/.test(sel); return catOptions(n ? '' : sel, first) + '<optgroup label="そのほか">' + Object.keys(NAMED).map(t => '<option value="t:' + t + '"' + (sel === 't:' + t ? ' selected' : '') + '>' + t + '</option>').join('') + '</optgroup>'; };
 const planPick = v => { const t = v.slice(2), n = /^t:/.test(v) && NAMED[t]; return n ? { c: n[0], t, k: n[1] } : { c: v, t: '', k: blockKind(v) }; };
 // 字の色を濃い色の上用に変える点（明るい画面、暗い画面）。色の比を計算して、読みやすい方になる所で変える
