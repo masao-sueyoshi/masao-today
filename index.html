@@ -316,6 +316,7 @@
   ul.tl .tm { flex: 0 0 48px; font-size: 13px; line-height: 1.35; color: var(--sub); text-align: right; font-variant-numeric: tabular-nums; }
   ul.tl .tt { flex: 1; min-width: 0; line-height: 1.35; border-left: 4px solid var(--line); padding: 2px 0 2px 10px; }
   ul.tl .tt small { display: block; color: var(--sub); font-size: 13px; }
+  ul.tl .k-gap .tt { border-left-style: dotted; color: var(--sub); }
   ul.tl .k-ev .tt { border-color: var(--ink); font-weight: 700; }
   ul.tl .k-work .tt { border-color: var(--hue); font-weight: 700; }
   ul.tl .k-pick .tt { border-color: var(--hue); border-left-style: dashed; color: var(--hue); font-weight: 700; }
@@ -327,6 +328,9 @@
   .tf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 15px; }
   .tf input, .tf select { width: 140px; flex: 0 0 auto; }
   .tf input[type=date] { width: 170px; }
+  .tpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .tpair label { font-size: 13px; color: var(--sub); min-width: 0; }
+  .tpair input { display: block; width: 100%; min-width: 0; margin-top: 4px; padding: 8px; }
   .dots { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
   .dots span { flex: 1; font-size: 15px; }
   .dots button { width: 42px; min-height: 42px; padding: 0; border-radius: 50%; background: var(--fill); color: var(--ink); }
@@ -350,8 +354,8 @@
   .addrow select { flex: 1; min-width: 0; } .addrow input { flex: 1; min-width: 0; }
   .added { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 15px; }
   #tkCard .ttl { font-size: 18px; font-weight: 700; }
-  .p3 { display: grid; gap: 8px; margin: 8px 0 12px; } .p3 button { display: block; text-align: left; padding: 10px 14px; font-weight: 400; } .p3 b { display: flex; justify-content: space-between; } .p3 b span { font-weight: 500; } .p3 small { display: block; color: var(--sub); margin-top: 2px; }
-  .p3 button[aria-pressed="true"] { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--hue); color: var(--ink); }
+  .plan3b { display: grid; gap: 8px; margin: 8px 0 12px; } .plan3b button { display: block; text-align: left; padding: 10px 14px; font-weight: 400; } .plan3b b { display: flex; justify-content: space-between; } .plan3b b span { font-weight: 500; } .plan3b small { display: block; color: var(--sub); margin-top: 2px; }
+  .plan3b button[aria-pressed="true"] { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--hue); color: var(--ink); }
   .calh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   #trk .item + .item { margin-top: 10px; }
   .wkn { text-align: center; line-height: 1.4; } .wkn small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
@@ -627,8 +631,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 43;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.5.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 44;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.6.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2534,6 +2538,24 @@ function planTodos(d, done) {
 const K_DRAFT = 'today.planDraft';
 let DRAFT = null;
 try { DRAFT = JSON.parse(localStorage.getItem(K_DRAFT) || 'null'); } catch (e) {}
+// 直す前の計画（この端末にだけ置く）。{d 日付, m: {案の種類か saved: [計画, …]}}。先頭が元の計画、末尾が1つ前（2027-01-01 本人「元に戻して欲しい」）
+const K_BACK = 'today.planBack', BACK_MAX = 30;
+let BACK = null;
+try { BACK = JSON.parse(localStorage.getItem(K_BACK) || 'null'); } catch (e) {}
+function setBack(x) { BACK = x; try { if (x) localStorage.setItem(K_BACK, JSON.stringify(x)); else localStorage.removeItem(K_BACK); } catch (e) {} }
+// 前の版で直した案は、選んだ案の元の形が all に残っているので、そこへ戻せるようにする
+if (DRAFT && DRAFT.all && DRAFT.all[DRAFT.v] && !(BACK && BACK.d === DRAFT.d) && JSON.stringify(DRAFT.all[DRAFT.v]) !== JSON.stringify(DRAFT.b)) setBack({ d: DRAFT.d, m: { [DRAFT.v]: [DRAFT.all[DRAFT.v]] } });
+const backKey = o => { const d = draftOf(o); return d ? d.v || 'off' : 'saved'; };
+const backs = o => (BACK && BACK.d === o.d && BACK.m[backKey(o)]) || [];
+function putBack(o, k, L) { const m = Object.assign({}, BACK && BACK.d === o.d ? BACK.m : {}); if (L.length) m[k] = L; else delete m[k]; setBack(Object.keys(m).length ? { d: o.d, m } : null); }
+// n 番目の形に戻し、それより後の直しを忘れる
+function goBack(o, n) {
+  const L = backs(o), b = L[n], d = draftOf(o), k = backKey(o);
+  if (!b) return;
+  TMV = {};
+  if (d) { putBack(o, k, L.slice(0, n)); setDraft(Object.assign({}, d, { b })); drawTrack(); } else if (savePlan(o, b)) { putBack(o, k, L.slice(0, n)); drawTrack(); }
+  toast(n ? '1つ前の状態に戻しました' : '元の計画に戻しました');
+}
 function setDraft(x) { DRAFT = x; try { if (x) localStorage.setItem(K_DRAFT, JSON.stringify(x)); else localStorage.removeItem(K_DRAFT); } catch (e) {} }
 // 実際に働いた分：[[分類, 分, 急ぎと大事さ, 用件の印], …]。外した枠、予定や仮眠が重なった分は入れない（count と同じ見方）
 function workDone(o, past) {
@@ -2567,7 +2589,7 @@ const planMix = b => { const m = {}, add = (c, n) => { m[c] = (m[c] || 0) + n; }
 function plan3Html(d) {
   const V = d.all ? PLAN3.filter(p => d.all[p[0]]) : [];
   if (d.off || V.length < 2) return '';
-  return '<div class="why">案を1つ選んでください。各枠を押すと、内容を変更できます。</div><div class="p3">' + V.map(p => {
+  return '<div class="why">案を1つ選んでください。各枠を押すと、内容と時刻を変更できます。</div><div class="plan3b">' + V.map(p => {
     const m = planMix(p[0] === d.v ? d.b : d.all[p[0]]), C = Object.keys(m).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || m[b] - m[a]), n = C.reduce((s, c) => s + m[c], 0);
     return '<button data-plan3="' + p[0] + '" aria-pressed="' + (p[0] === d.v) + '"><b>' + p[1] + '<span>作業 ' + dur(n) + '</span></b><small>' + esc(C.slice(0, 3).map(c => (c ? catName(c) : '未定') + ' ' + dur(m[c])).join('・') || p[2]) + '</small></button>'; }).join('') + '</div>';
 }
@@ -2593,14 +2615,49 @@ function makeDraft(o, off) {
     goals: G, order: P ? P.o : [], caps, used: did.reduce((m, w) => { m[w[0]] = (m[w[0]] || 0) + w[1]; return m; }, {}), run: old && !mid ? run : 0, spent: did.reduce((n, w) => n + w[1], 0), kept: did.filter(w => w[2] === 2).reduce((n, w) => n + w[1], 0), todos: off ? [] : planTodos(o.d, done), off }); return b && past.concat(b); };
   const all = { std: make('std') };
   if (!off) ['one', 'easy'].forEach(v => { const b = make(v); if (b && !Object.values(all).some(a => JSON.stringify(a) === JSON.stringify(b))) all[v] = b; });
+  TMV = {};
+  setBack(BACK && BACK.d === o.d && BACK.m.saved ? { d: o.d, m: { saved: BACK.m.saved } } : null);
   setDraft(Object.assign({ d: o.d, off: !!off, b: all.std }, off ? {} : { v: 'std', all }));
 }
 const draftOf = o => (DRAFT && DRAFT.d === o.d ? DRAFT : null);
 const shownPlan = o => { const d = draftOf(o); return d ? d.b : planOf(o.d) || []; };
 function editPlan(o, f) {
-  const d = draftOf(o), b = f(shownPlan(o).map(x => Object.assign({}, x)));
-  if (d) { setDraft(Object.assign({}, d, { b })); drawTrack(); } else savePlan(o, b);
+  const d = draftOf(o), was = shownPlan(o).map(x => Object.assign({}, x)), b = f(shownPlan(o).map(x => Object.assign({}, x))), k = backKey(o), L = backs(o);
+  if (!d && !savePlan(o, b)) return false;
+  putBack(o, k, L.length < BACK_MAX ? L.concat([was]) : [L[0]].concat(L.slice(2), [was]));
+  TMV = {};
+  if (d) setDraft(Object.assign({}, d, { b }));
+  drawTrack();
+  return true;
 }
+// 枠 x を置く。重なった枠は縮め、間に挟まれた枠は前後に分け、隠れた枠は外す
+function placeBlock(B, x) {
+  const part = (b, s, e) => Object.assign({}, b, { s, e }, Array.isArray(b.key) ? { key: cutParts(b.key, s - b.s, e - b.s) } : {});
+  return [].concat(...B.map(b => (b.e <= x.s || b.s >= x.e ? [b] : [[b.s, x.s], [x.e, b.e]].filter(y => y[1] > y[0]).map(y => part(b, y[0], y[1]))))).concat([x]).sort((a, b) => a.s - b.s);
+}
+// 枠の開始と終了。押す前の入力は、描き直しても残す
+let TMV = {};
+const LATEST = 180;   // 就寝の目安より後ろに置ける長さ（分）
+const timeBox = (k, s, e) => { const f = (id, name, m) => '<label>' + name + '<input type="time" id="' + id + '" data-tm="' + id + '" value="' + (TMV[id] || hm2(m)) + '"></label>'; return '<div class="tpair">' + f('ts' + k, '開始', s) + f('te' + k, '終了', e) + '</div>'; };
+// 入力した時刻を読む。起床より前の時刻は翌日とみなす。おかしければ知らせて null
+function readTime(o, k) {
+  const a = toMin(field('ts' + k)), z = toMin(field('te' + k)), end = bedTarget(o) + LATEST;
+  if (isNaN(a) || isNaN(z)) { toast('開始と終了の時刻を入力してください'); return null; }
+  const s = a < o.up ? a + 1440 : a, e = s + (z > a ? z - a : z - a + 1440);
+  if (s >= end || e > end) { toast('起床（' + hm(o.up) + '）から' + hm(end) + 'の間で指定してください'); return null; }
+  if (e - s < 5) { toast('5分以上の長さにしてください'); return null; }
+  const hit = dayEvents(o.d, s, e).find(y => !(o.skip || []).includes(evKey(y)));
+  if (hit) { toast('カレンダーの予定「' + (hit.t || catName(hit.c)) + '」（' + hm(hit.s) + '–' + hm(hit.e) + '）と重なるため、変更できません'); return null; }
+  return [s, e];
+}
+// 計画にも予定にも入っていない時間
+function holes(o, bed) {
+  const out = []; let at = o.up;
+  shownPlan(o).concat(dayEvents(o.d, o.up, bed).filter(e => !(o.skip || []).includes(evKey(e)))).sort((a, b) => a.s - b.s).forEach(b => { if (b.s - at >= 5) out.push([at, Math.min(b.s, bed)]); at = Math.max(at, b.e); });
+  if (bed - at >= 5) out.push([at, bed]);
+  return out.filter(g => g[1] - g[0] >= 5).map(g => ({ s: g[0], e: g[1], k: 'gap' }));
+}
+const backHtml = o => { const n = backs(o).length; return n ? '<div class="row">' + (n > 1 ? '<button class="small" id="tkBack1">1つ前に戻す</button>' : '') + '<button class="small" id="tkBackAll">元の計画に戻す</button></div>' : ''; };
 function savePlan(o, b, v) {
   const kind = v || planKind(o.d), pack = n => Object.assign({ b: b.map(x => [x.s, x.e, x.c, x.t.slice(0, n), x.k].concat(x.q ? [x.q] : [], x.q && x.key ? [x.key] : [])) }, kind ? { v: kind } : {});
   return putNote('plan:' + o.d, pack([40, 20, 10].find(n => JSON.stringify(pack(n)).length <= NOTE_MAX) || 10), readNote('plan:' + o.d));
@@ -2626,14 +2683,18 @@ function goalHtml(G) {
 // 1日の並び。o の予定と計画を時刻の順に。寝る前まで
 function timeline(o, bed) {
   const P = shownPlan(o), E = dayEvents(o.d, o.up, bed), now = minOf(o.d, Date.now()), skip = o.skip || [];
-  return E.concat(P).sort((a, b) => a.s - b.s || (a.k === 'ev' ? -1 : 1)).map(b => {
+  return E.concat(P, holes(o, bed)).sort((a, b) => a.s - b.s || (a.k === 'ev' ? -1 : 1)).map(b => {
+    if (b.k === 'gap') {
+      const keep = 'tl:' + o.d + 'g' + b.s;
+      return '<li class="k-gap"><details data-keep="' + keep + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary><span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">空き<small>押すと枠を追加できます</small></span></summary><div class="b"><label class="fl">作業の内容</label><select id="tcg' + b.s + '" data-tm="tcg' + b.s + '">' + catOptions(TMV['tcg' + b.s] || '', '選択してください') + '</select>' + timeBox('g' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-gapadd="' + b.s + '">枠を追加</button></div></div></details></li>';
+    }
     const off = skip.includes(b.k === 'ev' ? evKey(b) : planKey(b)), here = b.s <= now && now < b.e;
     const name = b.k === 'pick' ? '作業を選択' : b.t || catName(b.c), sub = b.t && b.k !== 'life' && b.k !== 'move' && b.k !== 'rest' && !Array.isArray(b.key) ? catName(b.c) : '';
     const head = '<span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
     const key = b.k === 'ev' ? 'e' + evKey(b) : planKey(b), keep = 'tl:' + o.d + key;
     const body = b.k === 'ev'
       ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>'
-      : '<label class="fl">作業の内容</label><select data-pcat="' + b.s + '">' + catOptions(b.k === 'pick' ? '' : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select><div class="row"><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
+      : '<label class="fl">作業の内容</label><select data-pcat="' + b.s + '">' + catOptions(b.k === 'pick' ? '' : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
     return '<li class="k-' + b.k + (here ? ' here' : '') + (off ? ' off' : '') + '"><details data-keep="' + esc(keep) + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + body + '</div></details></li>';
   }).join('');
 }
@@ -2717,7 +2778,7 @@ function drawTrack() {
   if (!T) return;
   // 計画の枠を選んでいる途中は、描き直すと選択が消えるので、終わるまで待つ
   const f = document.activeElement;
-  WAITING = !!f && f.tagName === 'SELECT' && !!f.closest('#trk');
+  WAITING = !!f && (f.tagName === 'SELECT' || f.type === 'time') && !!f.closest('#trk');
   if (!WAITING) drawDay();
   drawLog();
 }
@@ -2809,11 +2870,11 @@ function drawDay() {
     const picks = d ? d.b.filter(b => b.k === 'pick').length : 0;
     html('trk', weekHtml(o) + '<div class="item"><div class="ttl">' + (d ? '今日の計画の案' : md(o.d) + 'の計画') + '</div>' +
       '<div class="why">' + hm(o.up) + ' 起床' + (o.sleep ? '・睡眠 ' + dur(o.sleep) : '') + '・' + hm(bed) + ' 就寝の目安' + (o.off ? '・休養日' : !d && kindText(planKind(o.d)) ? '・計画は' + kindText(planKind(o.d)) : '') + '</div>' +
-      (d ? plan3Html(d) + (picks ? '<div class="why">「作業を選択」の枠を押すと、内容を選べます。未選択の枠は空白として集計します。</div>' : '') + '<ul class="tl">' + timeline(o, bed) + '</ul>' +
+      (d ? plan3Html(d) + (picks ? '<div class="why">「作業を選択」の枠を押すと、内容を選べます。未選択の枠は空白として集計します。</div>' : '') + backHtml(o) + '<ul class="tl">' + timeline(o, bed) + '</ul>' +
           '<div class="row"><button class="main" id="tkPlanOk">この計画で進める</button><button id="tkOff">' + (d.off ? '休養日を取り消す' : '休養日にする') + '</button></div><div class="row"><button id="tkBed">就寝</button></div>'
         : line('現在', here) + line('次', next) + goalHtml(dayGoals(G)) + (P && G.length ? '<div class="why">計画どおりに進んだ場合の見込みです。就寝時に選んだもので確定します。</div>' : '') +
           (weekLine(G) ? '<div class="wk">' + esc(weekLine(G)) + '</div>' : '') +
-          (P ? '<details data-keep="tk:day"' + (KEEP.has('tk:day') ? ' open' : '') + '><summary>1日の予定</summary><ul class="tl">' + timeline(o, bed) + '</ul></details>' : '') +
+          (P ? '<details data-keep="tk:day"' + (KEEP.has('tk:day') ? ' open' : '') + '><summary>1日の予定</summary>' + backHtml(o) + '<ul class="tl">' + timeline(o, bed) + '</ul></details>' : '') +
           '<div class="row"><button class="main" id="tkBed">就寝</button><button id="tkPlan">' + (P ? '計画を作り直す' : '計画を提案') + '</button></div>') + wait + '</div>' + tripLine());
   }
 }
@@ -3310,9 +3371,9 @@ function trackClick(b) {
   }
   else if (x.plan3) { const d = draftOf(o); if (d && d.all && d.all[x.plan3] && x.plan3 !== d.v) { setDraft(Object.assign({}, d, { v: x.plan3, b: d.all[x.plan3], all: Object.assign({}, d.all, { [d.v]: d.b }) })); drawTrack(); } }
   else if (b.id === 'tkPlanOk') {
-    const d = draftOf(o);
+    const d = draftOf(o), L = backs(o);
     setDraft(null);
-    if (savePlan(o, d.b, d.v)) toast('今日の計画を保存しました'); else setDraft(d);
+    if (savePlan(o, d.b, d.v)) { setBack(L.length ? { d: o.d, m: { saved: L } } : null); toast('今日の計画を保存しました'); } else setDraft(d);
     drawTrack(); nextPop();
   } else if (x.pt != null) { keepPop(); const n = +x.pt, a = POP.kind === 'up' || (POP.kind === 'fix' && n < 3) ? POP.state : POP.events; a[n % 3] = a[n % 3] === +x.v ? null : +x.v; drawPop(); }
   else if (x.skip != null) { keepPop(); const K = x.skip.split('\n'), off = K.some(k => POP.skip.includes(k)); POP.skip = POP.skip.filter(k => !K.includes(k)).concat(off ? [] : K); POP.touched = true; drawPop(); }
@@ -3321,7 +3382,19 @@ function trackClick(b) {
     const c = $('tkCat').value, m = +$('tkLen').value; keepPop();
     if (!c) POP.err = '活動を選択してください'; else POP.add.push([c, m]);
     drawPop();
-  } else if (x.pdel != null) editPlan(o, B => B.filter(y => y.s !== +x.pdel));
+  } else if (x.pdel != null) { if (editPlan(o, B => B.filter(y => y.s !== +x.pdel))) toast('枠を削除しました。「元の計画に戻す」で戻せます'); }
+  else if (x.ptime) {
+    const at = +x.ptime.slice(1), b = shownPlan(o).find(y => y.s === at), t = b && readTime(o, x.ptime);
+    if (t && (t[0] !== b.s || t[1] !== b.e) && editPlan(o, B => placeBlock(B.filter(y => y.s !== at), Object.assign({}, b, { s: t[0], e: t[1] })))) toast('時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました');
+  } else if (x.gapadd) {
+    const c = field('tcg' + x.gapadd); if (!c) { toast('作業の内容を選択してください'); return true; }
+    const t = readTime(o, 'g' + x.gapadd);
+    if (t && editPlan(o, B => placeBlock(B, { s: t[0], e: t[1], c, t: '', k: 'work' }))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました');
+  } else if (b.id === 'tkBack1') goBack(o, backs(o).length - 1);
+  else if (b.id === 'tkBackAll') {
+    const n = backs(o).length, go = () => { POP = null; drawPop(); goBack(current(), 0); };
+    if (n > 1) sure('元の計画に戻しますか', '今日の計画に加えた' + n + '回の変更を取り消します。', [], '元の計画に戻す', go); else goBack(o, 0);
+  }
   else if (x.day) { LOGD = LOGD === x.day ? '' : x.day; drawLog(); }
   else if (b.id === 'lgPrev' || b.id === 'lgNext') {
     if (b.id === 'lgPrev' && logMonth() <= logFirst()) return;
@@ -3359,6 +3432,7 @@ function trackClick(b) {
 // 選んだとき（計画の枠に入れるもの、予定の分類）
 function trackChange(t) {
   const x = t.dataset || {}, o = current();
+  if (x.tm) { TMV[x.tm] = t.value; return; }
   if ((x.pcat != null || x.evcat != null) && t.blur) t.blur();
   const pick = /^(tpCal|mCal)$/.test(t.id || '') && POP && t.value ? t.value.split('|') : null;
   if (pick) {
