@@ -674,8 +674,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 59;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.16.3';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 60;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.17.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -3677,7 +3677,7 @@ function saveFix() {
 function keepPop() { if (!POP) return; if (POP.kind === 'week') { POP.rows.forEach((x, i) => { const t = $('wk' + i); if (t && t.value != null) x.v = String(t.value); }); POP.err = ''; return; } if (POP.kind === 'goal' || POP.kind === 'trip') { keepForm(); POP.err = ''; return; } if (POP.kind === 'split') { keepSplit(); POP.err = ''; return; } if (field('tkAt')) POP.at = field('tkAt'); if (field('tkFixUp')) POP.up = field('tkFixUp'); if (field('tkSlept')) POP.ask = field('tkSlept'); POP.err = ''; }
 function closeDay(o, bed, patch) {
   const x = Object.assign({}, o, patch), n = count(x, bed), G = x.off ? [] : dayGoals(goalRows(o.d, n.cats));
-  return Object.assign({}, patch, { bed, nap: null, est: null, kind: resultKind(x, bed), sum: { cats: n.cats, q: n.q, blank: n.blank, awake: n.awake, goals: G.map(g => [g.c, g.today, g.target]), late: o.sum && o.sum.late != null && o.up === x.up ? o.sum.late : isLate(x) ? 1 : 0 } });   // 起床を直していなければ、そのとき数えたまま
+  return Object.assign({}, patch, { bed, nap: null, est: null, kind: resultKind(x, bed), sum: { cats: n.cats, q: n.q, blank: n.blank, awake: n.awake, goals: G.map(g => [g.c, g.today, g.target]), late: o.sum && o.sum.late != null && o.up === x.up ? o.sum.late : isLate(x) } });   // 起床を直していなければ、そのとき数えたまま
 }
 function saveUp() {
   keepPop();
@@ -3910,11 +3910,11 @@ const rateOf = x => (x.off || !x.sum || unsure(x) ? null : rate((x.sum.goals || 
 const monthDays = (D, m) => Object.keys(D).filter(d => d.slice(0, 7) === m && Number.isInteger(D[d].up)).sort().map(d => D[d]);
 const kindOf = x => (x.off ? 'off' : x.kind || (planOf(x.d) ? 'other' : 'none'));   // 結果の種類。計画で選んだ方（plan_kind）は、画面に出さない
 const KIND_L = PLAN3.map(p => [p[0], p[1]]).concat([['off', '休養日'], ['none', '計画なし'], ['other', '未確定']]);
-// 寝坊：起床が目安より30分以上遅いか、その日の最初の予定が始まった後。予定はカレンダーの時刻で見る（アプリで時刻を遅らせても変わらない）。休養日と、参加しない予定は除く（2027-01-02 本人「寝坊の日数も数えたい」）
+// 遅刻（1）：その日の予定が始まるまでに起きられなかった。睡眠超過（2）：予定には遅れていないが、起床が目安より30分以上遅い。どちらも当たる日は遅刻だけ（2027-01-02 本人「遅刻は遅刻で、予定がない日は別の枠で」）。予定はカレンダーの時刻で見る（アプリで時刻を遅らせても変わらない）。休養日と、参加しない予定は除く（2027-01-02 本人「寝坊の日数も数えたい」）
 // 就寝のときに sum.late に残す。後で目安を変えても、過ぎた日の数は動かない
 const LATE_MIN = 30;
-const isLate = x => !x.off && (x.up >= toMin(timesOf(x.d).wake) + LATE_MIN || dayEvents(x.d, 0, 1440).some(e => e.c && e.c !== 'move' && !isRoom(e) && evS(e) >= (x.sleep ? Math.max(0, x.up - x.sleep) : 0) && evS(e) < x.up));   // 眠る前に始まったものは数えない
-const lateOf = x => (!x.off && x.sum && x.sum.late != null ? !!x.sum.late : isLate(x));
+const isLate = x => (x.off ? 0 : dayEvents(x.d, 0, 1440).some(e => e.c && e.c !== 'move' && !isRoom(e) && evS(e) >= (x.sleep ? Math.max(0, x.up - x.sleep) : 0) && evS(e) < x.up) ? 1 : x.up >= toMin(timesOf(x.d).wake) + LATE_MIN ? 2 : 0);   // 眠る前に始まったものは数えない
+const lateOf = x => (!x.off && x.sum && x.sum.late != null ? x.sum.late : isLate(x));
 function monthHtml(D, m) {
   const L = monthDays(D, m), S2 = L.filter(x => x.sum), n = +m.slice(5);
   if (!L.length) return '';
@@ -3933,10 +3933,12 @@ function monthHtml(D, m) {
     Object.keys(x.sum.cats || {}).forEach(c => { C[c] = (C[c] || 0) + x.sum.cats[c]; });
     (x.sum.q || []).forEach((v, i) => { q[i] += v; });
   });
+  const Y = Object.keys(D).filter(d => d.slice(0, 4) === m.slice(0, 4) && d.slice(0, 7) <= m && Number.isInteger(D[d].up)).map(d => D[d]);
+  const lates = (name, k) => '<div class="fl">' + name + '</div><ul class="plain"><li><span>' + n + '月</span><span>' + L.filter(x => lateOf(x) === k).length + '日</span></li><li><span>' + m.slice(0, 4) + '年</span><span>' + Y.filter(x => lateOf(x) === k).length + '日</span></li></ul>';
   const skip = L.reduce((p, x) => p + (x.skip || []).length, 0), extra = L.reduce((p, x) => p + (x.add || []).reduce((a, y) => a + y[1], 0), 0);
   return '<div class="item" style="margin-top:10px"><div class="ttl">' + n + '月のまとめ</div><div class="why">記録 ' + L.length + '日' + (S2.length < L.length ? '（うち集計済み ' + S2.length + '日）' : '') + '</div>' +
     '<div class="fl">1日の種類</div>' + pick + '<div class="fl">1日の平均</div><ul class="plain">' + day + '</ul>' +
-    '<div class="fl">寝坊</div><ul class="plain"><li><span>' + n + '月</span><span>' + L.filter(lateOf).length + '日</span></li><li><span>' + m.slice(0, 4) + '年</span><span>' + Object.keys(D).filter(d => d.slice(0, 4) === m.slice(0, 4) && d.slice(0, 7) <= m && Number.isInteger(D[d].up) && lateOf(D[d])).length + '日</span></li></ul><div class="why">起床の目安（' + hm(toMin(settings().wake)) + '' + (Object.keys(settings().wd || {}).length ? '。曜日ごとの設定がある日はその時刻' : '') + '）より30分以上遅い日と、最初の予定が始まった後に起きた日を数えます。</div>' +
+    lates('遅刻', 1) + '<div class="why">予定が始まるまでに起きられなかった日です。</div>' + lates('睡眠超過', 2) + '<div class="why">予定には遅れていないものの、起床の目安（' + hm(toMin(settings().wake)) + '' + (Object.keys(settings().wd || {}).length ? '。曜日ごとの設定がある日はその時刻' : '') + '）より30分以上遅く起きた日です。</div>' +
     more('ms:mood', '体調と振り返りの平均', mood && '<ul class="plain">' + mood + '</ul>') + more('ms:goal', '目標ごとの合計', goalHtml(Object.values(G))) +
     more('ms:cat', '時間の内訳', Object.keys(C).length && hasViews() ? viewHtml({ cats: C, q: S2.every(x => Array.isArray(x.sum.q)) ? q : null }, S2) : '') +
     '<div class="why">未実施の予定 ' + skip + '件・予定外の活動 ' + dur(extra) + '</div></div>';
