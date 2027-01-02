@@ -670,8 +670,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 56;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.16.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 57;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.16.1';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2535,6 +2535,9 @@ function goalBook() {
   // 保存する記録からは、表に写した古い週を外してある（saveBook）。その分は表から足す
   const N = raw('periods'), first = N.map(x => x.f).sort()[0];
   let p = ((T.periods || {}).p || []).filter(x => first && x.f < first).concat(N).map(x => ({ f: x.f, o: x.o || [], h: Object.assign({}, x.h) })).sort((a, b) => (a.f < b.f ? -1 : 1));
+  // 目標と週の時間は別々に届く。項目の変更が片方だけ届いているあいだも、前の項目の時間と順番を、新しい項目のものとして読む（2027-01-02）
+  const to = c => (g.some(y => y.c === c) ? c : (g.find(y => (y.x || []).includes(c)) || { c }).c);
+  p.forEach(x => { x.o = Array.from(new Set(x.o.map(to))); Object.keys(x.h).forEach(c => { const n = to(c); if (n !== c) { if (!x.h[n]) x.h[n] = x.h[c]; delete x.h[c]; } }); });
   const old = settings().goals.filter(x => !g.some(y => y.c === x.c));
   if (old.length) {
     if (!p.length) p = [{ f: '2020-01-01', o: [], h: {}, tmp: true }];
