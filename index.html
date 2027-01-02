@@ -670,8 +670,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 55;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.15.1';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 56;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.16.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2232,6 +2232,12 @@ function allDays() {
   // 使い始める日（2027-01-01）より前の記録は出さない（2026-12-31 本人「全部1月から開始でいい」）
   const start = (track() || {}).start || '';
   Object.keys(out).forEach(d => { if (d < start) delete out[d]; });
+  // 目標の項目を変えたら、就寝のときに保存した目標も、新しい項目の名前と時間で見せる（2027-01-02 本人「連動するとこ全部」）
+  const G = book().g, R = G.filter(g => g.x);
+  if (R.length) Object.keys(out).forEach(d => {
+    const s = out[d].sum, L = (s && s.goals) || [], to = c => R.find(g => g.x.includes(c) && !L.some(y => y[0] === g.c) && !G.some(y => y.c === c && d >= y.s));
+    if (L.some(y => to(y[0]))) out[d] = Object.assign({}, out[d], { sum: Object.assign({}, s, { goals: L.map(y => { const g = to(y[0]); return g ? [g.c, catMin(s.cats, g.c, d), y[2]] : y; }) }) });
+  });
   return out;
 }
 // 今の1日：一番新しい、起きた時刻のある日。bed が無ければ、まだ寝ていない
@@ -2252,8 +2258,19 @@ const wordsOf = c => (c.words || []).concat(...(c.subs || []).map(x => x.w || []
 const catRow = c => (track() || { cats: [] }).cats.find(x => x.id === c) || {};
 const itemOf = c => catRow(c).up || c;
 // 目標に数える先。大学の「課題」「試験勉強」などは「大学」の時間に数える。授業（pick が無い）は数えない
-const famOf = c => (catRow(c).pick ? catRow(c).up : c);
-const catMin = (M, c) => Object.keys(M || {}).reduce((n, k) => n + (famOf(k) === c ? M[k] : 0), 0);
+// 細かい区分そのものに、その日の週の目標があれば、上の項目ではなく、その区分の目標に数える（2027-01-02 本人「細かいのまで選べるように」）
+const famOf = (c, d) => (catRow(c).pick && !ownGoal(c, d || jstToday()) ? catRow(c).up : c);
+const catMin = (M, c, d) => Object.keys(M || {}).reduce((n, k) => n + (k === c || famOf(k, d) === c ? M[k] : 0), 0);
+let OWN = {};   // 目標の一覧は、記録か表が変わるまで読み直さない
+function book() {
+  const N = (S && S.actions && S.actions.notes) || {}, k = JSON.stringify(['goals', 'periods', 'settings'].map(x => N['track:' + x] || 0));
+  if (OWN.T !== track() || OWN.k !== k) OWN = { T: track(), k, B: goalBook() };
+  return OWN.B;
+}
+function ownGoal(c, d) {
+  const B = book(), g = B.g.find(x => x.c === c);
+  return !!g && d >= g.s && !!(periodOf(B, d) || { h: {} }).h[c];
+}
 // 分類の決まらない用件の入れ先。事務の項目があればそこ、無ければ生活
 // 食事の項目。分ける前の一覧（2027-01-01 まで）には無いので、そのときは生活に入れる
 const mealCat = () => catRow('meal').id || 'life';
@@ -2514,7 +2531,7 @@ function viewRows(s, v) {
 // 週の設定は、次に決めてある週の前まで続く。前の形の目標（設定の goals）が残っていれば、最後の順で足す
 function goalBook() {
   const T = track() || {}, raw = k => ((newer('track:' + k, T[k]) || {})[k === 'goals' ? 'g' : 'p'] || []);
-  const g = raw('goals').map(x => ({ c: x.c, s: x.s || '', g: x.g || '', m: x.m || [] }));
+  const g = raw('goals').map(x => Object.assign({ c: x.c, s: x.s || '', g: x.g || '', m: x.m || [] }, (x.x || []).length ? { x: x.x } : {}));
   // 保存する記録からは、表に写した古い週を外してある（saveBook）。その分は表から足す
   const N = raw('periods'), first = N.map(x => x.f).sort()[0];
   let p = ((T.periods || {}).p || []).filter(x => first && x.f < first).concat(N).map(x => ({ f: x.f, o: x.o || [], h: Object.assign({}, x.h) })).sort((a, b) => (a.f < b.f ? -1 : 1));
@@ -2542,7 +2559,7 @@ const shareOn = (d, L) => Math.min(100, ...(L || trips()).filter(t => t.a <= d &
 // 項目 g の、d の入る週の目標と実績。t は、その週に使うと本人が入れた合計。旅行や週の日数で増減させない（w は、次の週からの1週の分）。u：1日ごとの重み（1週の分 × 割合。整数のまま計算する）。週の途中で始まる前の形の期間は、日数で割って足す
 function weekSum(B, g, d) {
   const D = allDays(), W = weekDays(d), L = trips(), U = W.map(x => { const h = (x < g.s ? {} : (periodOf(B, x) || { h: {} }).h[g.c]) || {}; return h.w || (h.d || 0) * 7; }), u = U.map((n, i) => n * shareOn(W[i], L));
-  const P0 = periodOf(B, W[0]), own = P0 && P0.f === W[0] && u.some(Boolean) ? (P0.h[g.c] || {}).t : 0, min = own || u.reduce((a, b) => a + b, 0) / 700, did = (from, to) => W.reduce((n, x, i) => n + (x >= from && x <= to && U[i] ? catMin(((D[x] || {}).sum || {}).cats, g.c) : 0), 0);
+  const P0 = periodOf(B, W[0]), own = P0 && P0.f === W[0] && u.some(Boolean) ? (P0.h[g.c] || {}).t : 0, min = own || u.reduce((a, b) => a + b, 0) / 700, did = (from, to) => W.reduce((n, x, i) => n + (x >= from && x <= to && U[i] ? catMin(((D[x] || {}).sum || {}).cats, g.c, x) : 0), 0);
   return { W, u, did, week: Number.isInteger(min) ? min : Math.round(min / 15) * 15 };
 }
 // 目標ごとの、今日の目標・今日やった分・今週の残り。優先順。この週に時間を決めていない目標は出さない
@@ -2550,7 +2567,7 @@ function weekSum(B, g, d) {
 function goalRows(d, cats) {
   const B = goalBook(), P = periodOf(B, d), k = shareOn(d);
   return (P ? P.o : []).map(c => {
-    const g = B.g.find(x => x.c === c), h = (d < g.s ? {} : P.h[c]) || {}, today = catMin(cats, c);
+    const g = B.g.find(x => x.c === c), h = (d < g.s ? {} : P.h[c]) || {}, today = catMin(cats, c, d);
     if (!h.d && !h.w) return null;
     const { W, u, did, week } = weekSum(B, g, d), before = did(W[0], addDay(d, -1)), rest = u.reduce((n, v, i) => n + (W[i] >= d ? v : 0), 0);
     const target = !k ? 0 : h.d ? (k === 100 ? h.d : Math.round(h.d * k / 1500) * 15) : Math.ceil(Math.max(0, week - before) * u[W.indexOf(d)] / (rest * 15)) * 15;
@@ -2561,7 +2578,7 @@ const dayGoals = G => G.filter(g => !g.z);
 // a の入る週の、目標ごとの実績と目標。今の1日は、今ここまでの分
 function weekRows(a) {
   const B = goalBook(), [s, z] = weekOf(a), P = periodOf(B, s) || periodOf(B, z), o = current(), live = o && !Number.isInteger((o.sum || {}).awake) && o.d >= s && o.d <= z ? liveCats(o) : null;
-  return (P ? P.o : []).map(c => { const w = weekSum(B, B.g.find(x => x.c === c), a); return { c, today: w.did(s, z) + catMin(live, c), target: w.week }; }).filter(g => g.target);
+  return (P ? P.o : []).map(c => { const w = weekSum(B, B.g.find(x => x.c === c), a); return { c, today: w.did(s, z) + catMin(live, c, (o || {}).d), target: w.week }; }).filter(g => g.target);
 }
 const span = w => short(w[0]) + '〜' + short(w[1]);
 const sumBy = (L, k) => L.reduce((n, x) => n + x[k], 0);
@@ -2570,7 +2587,7 @@ const liveCats = o => (isOpen(o) ? count(o, minOf(o.d, Date.now())).cats : o && 
 // 節目ごとの、期限までに使った合計。前の節目の期限の翌日から数える
 function milestones(g) {
   const D = allDays(), o = current(), today = jstToday(), live = liveCats(o);
-  const done = d => catMin(live && d === o.d ? live : (D[d].sum || {}).cats || D[d].gs, g.c);
+  const done = d => catMin(live && d === o.d ? live : (D[d].sum || {}).cats || D[d].gs, g.c, d);
   let from = g.s, last = '';
   return g.m.slice().sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).map(x => {
     if (last && x[1] !== last) from = addDay(last, 1);   // 期限が同じ節目は、同じ日から数える
@@ -3029,7 +3046,7 @@ const saveDay = (o, patch, more) => putNote('day:' + o.d, bare(Object.assign({},
 // ---------- 今日の一番上 ----------
 // 分類を選ぶ欄。項目だけを軸ごとに並べる。goal なら、目標を立てない項目（役割が「整える」）を外す
 function catOptions(sel, first, goal) {
-  const A = (track() || { cats: [] }).cats, C = A.filter(c => !c.up && !(goal && (/^整える/.test(c.role || '') || c.id === 'move'))).flatMap(c => [c].concat(goal ? [] : A.filter(y => y.pick && y.up === c.id))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = catRow(sel).pick && !goal ? sel : itemOf(sel);
+  const A = (track() || { cats: [] }).cats, C = A.filter(c => !c.up && !(goal && (/^整える/.test(c.role || '') || c.id === 'move'))).flatMap(c => [c].concat(A.filter(y => y.pick && y.up === c.id))), F = Array.from(new Set(C.map(c => c.frame || ''))), on = catRow(sel).pick ? sel : itemOf(sel);
   const opt = c => '<option value="' + esc(c.id) + '"' + (c.id === on ? ' selected' : '') + '>' + (c.up ? '　' : '') + esc(c.name) + '</option>';
   return (first ? '<option value="">' + first + '</option>' : '') + F.map(f => (f ? '<optgroup label="' + esc(f) + '">' : '') + C.filter(c => (c.frame || '') === f).map(opt).join('') + (f ? '</optgroup>' : '')).join('');
 }
@@ -3431,7 +3448,7 @@ function weekForm(err) {
 }
 const weekSumText = () => '合計 ' + dur(weekTotal(POP.rows));
 // 大きく変わる項目（3時間以上、かつ元の半分以上）。無かった項目は20時間から
-const bigRows = (was, B, a) => B.g.map(g => { const o = was.g.find(x => x.c === g.c), n = weekSum(B, g, a).week, m = o ? weekSum(was, o, a).week : 0, d = Math.abs(n - m); return (m ? d >= GB_BIG && d * 2 >= m : n >= 1200) ? [catName(g.c), m ? '変更前 ' + dur(m) : '新しい項目', n ? dur(n) : '目標なし'] : null; }).filter(Boolean);
+const bigRows = (was, B, a, ren) => B.g.map(g => { const o = was.g.find(x => x.c === (ren && g.c === ren[1] ? ren[0] : g.c)), n = weekSum(B, g, a).week, m = o ? weekSum(was, o, a).week : 0, d = Math.abs(n - m); return (m ? d >= GB_BIG && d * 2 >= m : n >= 1200) ? [catName(g.c), m ? '変更前 ' + dur(m) : '新しい項目', n ? dur(n) : '目標なし'] : null; }).filter(Boolean);
 const BIG_Q = '本当に、この数字に変更してよろしいですか';
 function saveWeek() {
   keepPop();
@@ -3691,6 +3708,8 @@ function fixedHtml(a) {
   const I = (track() || { cats: [] }).cats.filter(c => sum[c.id]), F = Array.from(new Set(I.map(c => c.frame || '')));
   return !I.length ? '' : '<div class="fl">カレンダーで決まっている時間<span class="why"> 合計 ' + dur(I.reduce((n, c) => n + sum[c.id], 0)) + '</span></div>' + F.map(f => (f ? '<div class="why ax">' + esc(f) + '</div>' : '') + I.filter(c => (c.frame || '') === f).map(c => itemRow(c.name, sum[c.id], subText(M[c.id]))).join('')).join('');
 }
+// 項目 c の目標に含めないもの。授業などカレンダーで数えるものと、自分の目標がある細かい区分
+const apart = (c, d) => (track() || { cats: [] }).cats.filter(x => x.up === c && (x.cals || (x.pick && ownGoal(x.id, d)))).map(x => x.name);
 // edit なら「設定」の画面（並べ替えと編集）。でなければ「記録」の画面（実績）
 function goalsHtml(edit) {
   const B = goalBook(), a = showWeek(), w = weekOf(a), now = thisWeek(), old = a < now, P = periodOf(B, a) || { o: B.g.map(g => g.c), h: {} }, R = weekRows(a), n = weekDays(a).length, L = trips().filter(t => t.k < 100);
@@ -3701,7 +3720,7 @@ function goalsHtml(edit) {
   const list = !B.g.length ? '<div class="empty" style="padding:0">目標はまだありません。追加すると、朝の計画と毎日の達成度に反映します。</div>'
     : (R.length ? '<div class="why">合計 ' + (a <= now ? dur(sumBy(R, 'today')) + ' / ' : '') + dur(sumBy(R, 'target')) + '</div>' : '') + '<ol class="gl">' + P.o.map((c, i) => { const g = B.g.find(x => x.c === c), r = R.find(x => x.c === c), h = P.h[c];
       return '<li><b>' + (i + 1) + '. ' + esc(catName(c)) + '</b><div>' + (g.g ? esc(g.g) + '<br>' : '') + milestones(g).map(m => '中間目標：' + esc(m.n) + '（' + short(m.d) + 'まで）' + (m.past ? ' 合計 ' : ' 累計 ') + dur(m.min) + '<br>').join('') +
-        '時間：' + (h && h.t && P.f === a ? (a === now ? '今週 ' : 'この週 ') + dur(h.t) : hoursText(h)) + ((track() || { cats: [] }).cats.some(x => x.up === c && x.cals) ? '（' + (track().cats.filter(x => x.up === c && x.cals).map(x => esc(x.name)).join('、')) + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (!edit && r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
+        '時間：' + (h && h.t && P.f === a ? (a === now ? '今週 ' : 'この週 ') + dur(h.t) : hoursText(h)) + (apart(c, w[1]).length ? '（' + apart(c, w[1]).map(esc).join('、') + 'の時間は含みません）' : '') + (r && a > now && r.target !== (h || {}).w ? '（この週の合計 ' + dur(r.target) + '）' : '') + '</div>' + (!edit && r && a <= now ? goalHtml([Object.assign({ name: 'この週の実績' }, r)]) : '') +
         (!edit || old ? '' : '<div class="row"><button class="small" data-gup="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を上げる"' + (i ? '' : ' disabled') + '>↑</button><button class="small" data-gdn="' + esc(c) + '" aria-label="' + esc(catName(c)) + 'の優先順位を下げる"' + (i < P.o.length - 1 ? '' : ' disabled') + '>↓</button>' +
         '<button class="small" data-gedit="' + esc(c) + '">編集</button></div>') + '</li>'; }).join('') + '</ol>';
   const T = L.filter(t => t.b >= jstToday());
@@ -3722,14 +3741,16 @@ function setWeek(B, a, only, f) {
 // 目標を1つ直す小窓。時間は、見ている週から変える
 function openGoal(c) {
   const B = goalBook(), g = B.g.find(x => x.c === c), a = showWeek(), P = periodOf(B, a) || { h: {} }, h0 = P.h[c] || {}, h = h0.t && P.f === a ? { w: h0.t } : h0;
-  POP = { kind: 'goal', c: c || '', isNew: !g, f: a, only: false, g: g ? g.g : '', m: g ? g.m.map(x => x.slice()) : [], unit: h.d ? 'd' : h.w || !g ? 'w' : '', hours: h.d || h.w ? String(+((h.d || h.w) / 60).toFixed(2)) : '' };
+  POP = { kind: 'goal', c: c || '', c0: c || '', isNew: !g, f: a, only: false, g: g ? g.g : '', m: g ? g.m.map(x => x.slice()) : [], unit: h.d ? 'd' : h.w || !g ? 'w' : '', hours: h.d || h.w ? String(+((h.d || h.w) / 60).toFixed(2)) : '' };
   POP.was = POP.unit + '|' + POP.hours; POP.g0 = POP.g; POP.m0 = POP.m.map(x => x.slice());
   drawPop();
 }
+// 目標の項目の選択肢。今の項目が一覧に無ければ（休憩など）、先頭に足す
+const goalCats = () => { const L = catOptions(POP.c, POP.isNew ? '項目を選択' : '', true), has = c => L.includes('value="' + esc(c) + '"'); return Array.from(new Set([POP.c0, POP.c])).filter(c => c && !has(c)).map(c => '<option value="' + esc(c) + '"' + (c === POP.c ? ' selected' : '') + '>' + esc(catName(c)) + '</option>').join('') + L; };
 function goalForm(err) {
   const w = weekOf(POP.f), later = goalBook().p.find(x => x.f > w[1]), v = (a, b, on) => '<option value="' + a + '"' + ((on == null ? POP.unit === a : on) ? ' selected' : '') + '>' + b + '</option>';
-  return '<div class="ttl">' + (POP.isNew ? '目標を追加' : esc(catName(POP.c))) + '</div>' +
-    (POP.isNew ? '<label class="fl" for="gCat">項目</label><select id="gCat">' + catOptions(POP.c, '項目を選択', true) + '</select>' : '') +
+  return '<div class="ttl">' + (POP.isNew ? '目標を追加' : esc(catName(POP.c0))) + '</div>' +
+    '<label class="fl" for="gCat">項目</label><select id="gCat">' + goalCats() + '</select><div class="why">細かい区分に目標を立てると、その時間は上の項目の目標には含めません。' + (POP.isNew ? '' : '項目を変えると、これまでの週も新しい項目の時間で数え直します。') + '</div>' +
     '<label class="fl" for="gGoal">目標</label><input id="gGoal" type="text" maxlength="40" value="' + esc(POP.g) + '">' +
     '<div class="fl">中間目標（名称と期限）</div>' + POP.m.map((m, i) => '<div class="ms1"><input id="gMn' + i + '" type="text" maxlength="30" aria-label="中間目標の名称" value="' + esc(m[0]) + '"><div class="addrow"><input id="gMd' + i + '" type="date" aria-label="期限" value="' + esc(m[1]) + '"><button class="small" data-mdel="' + i + '">削除</button></div></div>').join('') +
     calPick('mCal', 'カレンダーの予定を中間目標に追加', ['ev', 'asg', 'due']) + '<div class="row"><button class="small" id="mAdd">カレンダーに無いものを入力</button></div>' +
@@ -3780,17 +3801,17 @@ function dropTrip() {
 function keepForm() {
   const val = id => String($(id) && $(id).value != null ? $(id).value : '');
   if (POP.kind === 'trip') { POP.a = val('tpA'); POP.b = val('tpB'); POP.k = +val('tpK'); POP.n = val('tpN').trim().slice(0, 20); return; }
-  if (POP.isNew) POP.c = val('gCat');
+  POP.c = val('gCat') || (POP.isNew ? '' : POP.c);
   POP.g = val('gGoal').trim(); POP.only = val('gScope') === 'one'; POP.unit = val('gUnit'); POP.hours = val('gHours').normalize('NFKC').trim();
   POP.m = POP.m.map((m, i) => [val('gMn' + i).trim(), val('gMd' + i)]);
 }
 // 目標と期間を保存する。前の形の目標が残っていれば、ここで新しい形に移す（重ねるときに「消した」と読まれないよう、base からは外す）
-function saveBook(B, was) {
+function saveBook(B, was, all) {
   const s = settings(), old = s.goals.map(x => x.c).filter(c => !((newer('track:goals', (track() || {}).goals) || {}).g || []).some(g => g.c === c)), noOld = o => Object.keys(o).filter(c => !old.includes(c)).reduce((m, c) => { m[c] = o[c]; return m; }, {});
   const p = B.p.map(x => ({ f: x.tmp ? thisWeek() : x.f, o: x.o, h: x.h })), wp = was.p.filter(x => !x.tmp).map(x => ({ f: x.f, o: x.o.filter(c => !old.includes(c)), h: noOld(x.h) }));
   // 3週より前の、もう表に写してある週は、記録から外す（表には残り、goalBook が足して読む）
   const K = ((track() || {}).periods || {}).p || [], old3 = addDay(thisWeek(), -21);
-  while (p.length > 1 && p[1].f <= old3 && K.some(x => x.f === p[0].f)) p.shift();
+  while (p.length > 1 && p[1].f <= old3 && K.some(x => x.f === p[0].f) && (!all || JSON.stringify({ p }).length > NOTE_MAX)) p.shift();   // all：項目を変えたときは、古い週も入るだけ書き直す
   const g = B.g.map(x => Object.assign({}, x, { s: x.s || (p[0] && p[0].f < goalDay() ? p[0].f : goalDay()) })), wg = was.g.filter(x => !old.includes(x.c));
   const N = [['track:goals', { g }, { g: wg }], ['track:periods', { p }, { p: wp }]].filter(n => s.goals.length || !eq(n[1], n[2]));
   // 片方だけ保存されないように、先に長さを見る。長すぎれば putNote が知らせる
@@ -3801,15 +3822,16 @@ function saveBook(B, was) {
 function saveGoal() {
   keepPop();
   const B = goalBook(), was = goalBook(), c = POP.c, n = /^\d+(\.\d+)?$/.test(POP.hours) ? Math.round(Number(POP.hours) * 60) : NaN, M = POP.m.filter(m => m[0] || m[1]);
-  POP.err = !c ? '項目を選択してください' : POP.isNew && B.g.some(g => g.c === c) ? 'この項目の目標はすでにあります' : M.some(m => !m[0] || !/^\d{4}-\d{2}-\d{2}$/.test(m[1])) ? '中間目標は、名称と期限の両方を入力してください'
+  POP.err = !c ? '項目を選択してください' : (POP.isNew || c !== POP.c0) && B.g.some(g => g.c === c) ? 'この項目の目標はすでにあります' : M.some(m => !m[0] || !/^\d{4}-\d{2}-\d{2}$/.test(m[1])) ? '中間目標は、名称と期限の両方を入力してください'
     : POP.unit && !(n > 0 && n <= (POP.unit === 'd' ? 1440 : 10080)) ? '時間は数字で入力してください（1日は24、週は168まで）' : '';
   if (POP.err) { drawPop(); return; }
-  const old = B.g.find(g => g.c === c);
+  const c0 = POP.c0, ren = !POP.isNew && c !== c0, old = B.g.find(g => g.c === (ren ? c0 : c));
+  if (ren && old) { old.c = c; old.x = Array.from(new Set((old.x || []).concat(c0))).filter(y => y !== c); B.p.forEach(x => { x.o = x.o.map(y => (y === c0 ? c : y)); if (x.h[c0]) { x.h[c] = x.h[c0]; delete x.h[c0]; } }); }
   if (old) { if (POP.g !== POP.g0) old.g = POP.g; if (!eq(M, POP.m0)) old.m = M; }
   else { B.g.push({ c, s: goalDay(), g: POP.g, m: M }); B.p.forEach(x => x.o.push(c)); }
-  const moved = !old || POP.was !== POP.unit + '|' + POP.hours;
+  const moved = !old || ren || POP.was !== POP.unit + '|' + POP.hours;
   if (!B.p.length || !old || POP.was !== POP.unit + '|' + POP.hours) setWeek(B, POP.f, POP.only, P => { if (POP.unit) P.h[c] = POP.unit === 'd' ? { d: n } : (P.h[c] || {}).t ? { w: n, t: n } : { w: n }; else delete P.h[c]; });   // 時間を直していなければ、週の設定には触らない
-  const a = POP.f, go = () => { if (saveBook(B, was)) { POP = null; drawPop(); toast('目標を保存しました'); if (moved) remake(a); } }, big = bigRows(was, B, a);
+  const a = POP.f, go = () => { if (saveBook(B, was, ren)) { POP = null; drawPop(); toast('目標を保存しました'); if (moved) remake(a); } }, big = bigRows(was, B, a, ren ? [c0, c] : []);
   if (big.length) sure(BIG_Q, span(weekOf(a)) + 'の週の目標が、大きく変わります。', big, '変更する', go); else go();
 }
 function dropGoal(c) {
@@ -4024,7 +4046,7 @@ function trackClick(b) {
   else if (x.gedit != null) openGoal(x.gedit);
   else if (b.id === 'gNew') openGoal('');
   else if (b.id === 'gSave') saveGoal();
-  else if (b.id === 'gDel') { keepPop(); const c = POP.c; sure('「' + catName(c) + '」の目標を削除しますか', 'これまでの時間の記録は残ります。', [], '目標を削除する', () => dropGoal(c)); }
+  else if (b.id === 'gDel') { keepPop(); const c = POP.c0; sure('「' + catName(c) + '」の目標を削除しますか', 'これまでの時間の記録は残ります。', [], '目標を削除する', () => dropGoal(c)); }
   else if (b.id === 'mAdd') { keepPop(); POP.m.push(['', '']); drawPop(); }
   else if (x.mdel != null) { keepPop(); POP.m.splice(+x.mdel, 1); drawPop(); }
   else if (b.id === 'sSave') {
