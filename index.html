@@ -670,8 +670,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 54;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.15.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 55;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.15.1';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2097,10 +2097,10 @@ function rebase(a, T) {
   const N = (a && a.notes) || {}, beds = {};
   Object.keys(QUEUE).forEach(k => {
     if (k === SENDING) return;
-    const q = QUEUE[k], n = N[k] || {}, o = parse(q.text), t = TABLE[k] && T && T[k.slice(6)], day = /^day:/.test(k);
+    const q = QUEUE[k], n = N[k] || {}, o = parse(q.text), day = /^day:/.test(k), t = day ? ((T || {}).days || []).find(x => x && x.d === k.slice(4) && Number.isInteger(x.up)) : TABLE[k] && T && T[k.slice(6)];
     if (!o) return;
     if (day && !n.text) { if (!q.fix && ((T || {}).days || []).some(x => x && x.d === k.slice(4) && Number.isInteger(x.bed))) delete QUEUE[k]; return; }   // 窓口が消すほど古い押し残しで、表の1日を置き換えない
-    const old = t && ts(t.at) > (ts(n.at) || 0), s = old ? TABLE[k](T) : parse(n.text), at = old ? t.at : n.at;   // 表の方が新しければ、表に重ねる
+    const old = t && ts(day ? t.fixed : t.at) > (ts(n.at) || 0), s = old ? (day ? bare(t) : TABLE[k](T)) : parse(n.text), at = old ? (day ? t.fixed : t.at) : n.at;   // 表の方が新しければ、表に重ねる
     if (!s) return;
     let b = (q.tried || []).includes(n.text) ? s : q.base || {};
     const over = x => Object.assign({}, b, { bed: x.bed, nap: x.nap, sum: x.sum });
@@ -2204,8 +2204,10 @@ function retryLater() {
 }
 function readNote(k) {
   const n = S && S.actions && S.actions.notes && S.actions.notes[k];
-  return n && n.text ? parse(n.text) : null;
+  return n && n.text && !(fixedAt(k) > ts(n.at)) ? parse(n.text) : null;
 }
+// Claude が表を後から直した時刻（day、plan、first だけ）。無ければ 0
+function fixedAt(k) { const m = /^(?:day|plan|first):(.+)$/.exec(k), x = m && ((track() || {}).days || []).find(y => y && y.d === m[1]); return (x && ts(x.fixed)) || 0; }
 // 押した記録と、表から来たもののうち、新しい方
 function newer(key, t) {
   const n = readNote(key);
@@ -2219,7 +2221,7 @@ function timesOf(d) {
   const s = settings(), w = (s.wd || {})[new Date(day0(d) + 9 * 3600000).getUTCDay()] || [], ok = v => typeof v === 'string' && !isNaN(toMin(v));
   return { wake: ok(w[0]) ? w[0] : s.wake, bed: ok(w[1]) ? w[1] : s.bed };
 }
-// 1日ごとの記録。{日付: 中身}。表から来た分に、この端末と窓口にある分を重ねる
+// 1日ごとの記録。{日付: 中身}。表から来た分に、この端末と窓口にある分を重ねる。Claudeが表を直した日（fixed）は、それより古い控えを readNote が返さない
 function allDays() {
   const out = {};
   ((track() || {}).days || []).forEach(x => { if (x && x.d) out[x.d] = x; });
@@ -3021,7 +3023,7 @@ function packPlan(b, kind) {
   const pack = n => Object.assign({ b: b.map(x => [x.s, x.e, x.c, x.t.slice(0, n), x.k].concat(x.q ? [x.q] : [], x.q && x.key ? [x.key] : [])) }, kind ? { v: kind } : {});
   return pack([40, 20, 10].find(n => JSON.stringify(pack(n)).length <= NOTE_MAX) || 10);
 }
-const bare = o => { const x = Object.assign({}, o); ['d', 'plan', 'plan0', 'cal', 'plan_kind', 'gs'].forEach(k => delete x[k]); Object.keys(x).forEach(k => { if (x[k] == null || (Array.isArray(x[k]) && !x[k].length)) delete x[k]; }); return x; };
+const bare = o => { const x = Object.assign({}, o); ['d', 'fixed', 'plan', 'plan0', 'cal', 'plan_kind', 'gs'].forEach(k => delete x[k]); Object.keys(x).forEach(k => { if (x[k] == null || (Array.isArray(x[k]) && !x[k].length)) delete x[k]; }); return x; };
 const saveDay = (o, patch, more) => putNote('day:' + o.d, bare(Object.assign({}, o, patch)), bare(allDays()[o.d] || {}), more);
 
 // ---------- 今日の一番上 ----------
