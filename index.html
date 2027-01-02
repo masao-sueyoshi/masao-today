@@ -131,6 +131,10 @@
   .note { background: var(--card); border-radius: 16px; padding: 12px 16px; margin-top: 14px; font-size: 15px; white-space: pre-wrap; }
   .note.stale { color: var(--ng); font-weight: 700; }
   .note .row { margin-top: 8px; }
+  .note.apwk { white-space: normal; padding: 4px 16px; }
+  .note.apwk:not(:has(details)) { padding: 12px 16px; }
+  .note.apwk details { margin: 0; }
+  .note.apwk li > span + span { flex: 0 1 auto; text-align: right; color: var(--sub); }
   .step { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 8px; }
   .partial { font-size: 14px; color: var(--ng); margin-top: 10px; }
   .q { font-size: 15px; margin-top: 12px; }
@@ -670,8 +674,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 58;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.16.2';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 59;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.16.3';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -1666,6 +1670,13 @@ function drawTabs() {
   html('segs', V.length < 2 ? '' : V.map(v => '<button data-tab="' + v[0] + '" aria-pressed="' + (v[0] === TAB) + '">' + v[1] + (n(v[0]) ? '（' + n(v[0]) + '）' : '') + '</button>').join(''));
 }
 
+// 朝のひとこと。頭に「今週の応募：…」（scripts/weekly.py）があれば、その1行だけを出し、押すと名前と結果を開く（2027-01-02 本人「長い」）
+function noteHtml(t) {
+  t = String(t || ''); const wk = /^今週の応募：/.test(t), i = wk ? t.indexOf('\n\n') : 0, W = wk ? (i < 0 ? t : t.slice(0, i)).split('\n') : [], rest = wk ? (i < 0 ? '' : t.slice(i + 2)) : t;
+  let list = false;
+  const body = W.slice(1).map(x => { const li = x[0] === '・', c = x.slice(1).split('\t'), h = (li && !list ? '<ul class="plain">' : !li && list ? '</ul>' : '') + (li ? '<li><span>' + esc(c[0]) + '</span>' + (c[1] ? '<span>' + esc(c[1]) + '</span>' : '') + '</li>' : '<div class="fl">' + esc(x) + '</div>'); list = li; return h; }).join('') + (list ? '</ul>' : '');
+  return (wk ? '<div class="note day apwk">' + (body ? '<details><summary>' + esc(W[0]) + '</summary>' + body + '</details>' : esc(W[0])) + '</div>' : '') + (rest ? '<div class="note day">' + esc(rest) + '</div>' : '');
+}
 function render() {
   LATE = true; SOFT = false;   // 途中で失敗したら、画面と中身が違うままと覚えておく
   const T = S.today || {};
@@ -1692,7 +1703,7 @@ function render() {
   const waiting = SENDBAD && waits() && !unsaved() ? '<div class="note stale">未送信の記録があります。この端末に保存されており、通信が回復すると自動で送信します</div>' : '';
   const bad = unsaved() ? '<div class="note stale">この端末に保存できません。操作の記録は、この画面にのみ残っています。送信が完了するまで、画面を閉じないでください</div>' : '';
   const miss = missed() ? '<div class="note stale">前日の回答' + missed() + '件は、送信できないまま翌朝になったため、記録されていません。「募集」の「応募・懸賞」で、もう一度お選びください<div class="row"><button class="small" id="missOk">確認しました</button></div></div>' : '';
-  html('note', bad + waiting + miss + stale + lost + oldDay + oldVer + (T.note ? '<div class="note day">' + esc(T.note) + '</div>' : ''));
+  html('note', bad + waiting + miss + stale + lost + oldDay + oldVer + noteHtml(T.note));
 
   // 今日：いま（3つまで。済んだら次が出る）
   const L = T.loops && typeof T.loops === 'object' ? T.loops : {};
