@@ -670,8 +670,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 57;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.16.1';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 58;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.16.2';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2095,8 +2095,19 @@ const napAt = (x, m) => (x.naps || []).some(n => n[0] === m);
 // a は窓口の記録、T は同じ時に届いた today の track
 function rebase(a, T) {
   const N = (a && a.notes) || {}, beds = {};
+  // 別の端末が項目を変えた目標を、前の項目のまま直していた分は、新しい項目の直しとして重ねる（2つの目標に分かれないように）
+  const gn = N['track:goals'] || {}, gt = (T || {}).goals, G = ((gt && ts(gt.at) > (ts(gn.at) || 0) ? gt : parse(gn.text)) || {}).g || [];
+  const to = c => (G.some(g => g.c === c) ? c : (G.find(g => (g.x || []).includes(c)) || { c }).c);
+  const ren = (x, B) => { const f = c => (B.includes(c) ? to(c) : c), hs = h => Object.keys(h || {}).reduce((m, c) => { m[f(c)] = h[c]; return m; }, {}); return x && Object.assign({}, x, Array.isArray(x.g) ? { g: x.g.map(g => Object.assign({}, g, { c: f(g.c) })) } : {}, Array.isArray(x.p) ? { p: x.p.map(p => Object.assign({}, p, { o: (p.o || []).map(f), h: hs(p.h) })) } : {}); };
+  const had = b => ((b || {}).g || []).map(g => g.c).concat(...((b || {}).p || []).map(p => p.o || []));
   Object.keys(QUEUE).forEach(k => {
     if (k === SENDING) return;
+    const fx = /^(?:plan|first):(.+)$/.exec(k), fr = fx && ((T || {}).days || []).find(x => x && x.d === fx[1]);
+    if (fr && ts(fr.fixed) >= ts(QUEUE[k].at)) { delete QUEUE[k]; return; }   // Claudeが表を直した後に、それより前の計画で戻さない
+    if (/^track:(goals|periods)$/.test(k) && G.some(g => (g.x || []).length)) {
+      const q = QUEUE[k], o = parse(q.text), B = had(q.base), mine = ((o || {}).g || []).map(g => g.c), moves = B.filter(c => to(c) !== c);
+      if (o && moves.length && !moves.some(c => mine.includes(c) && mine.includes(to(c)))) QUEUE[k] = Object.assign({}, q, { text: JSON.stringify(ren(o, B)), base: ren(q.base, B) });
+    }
     const q = QUEUE[k], n = N[k] || {}, o = parse(q.text), day = /^day:/.test(k), t = day ? ((T || {}).days || []).find(x => x && x.d === k.slice(4) && Number.isInteger(x.up)) : TABLE[k] && T && T[k.slice(6)];
     if (!o) return;
     if (day && !n.text) { if (!q.fix && ((T || {}).days || []).some(x => x && x.d === k.slice(4) && Number.isInteger(x.bed))) delete QUEUE[k]; return; }   // 窓口が消すほど古い押し残しで、表の1日を置き換えない
@@ -2821,13 +2832,16 @@ function setBack(x) { BACK = x; try { if (x) localStorage.setItem(K_BACK, JSON.s
 if (DRAFT && DRAFT.all && DRAFT.all[DRAFT.v] && !(BACK && BACK.d === DRAFT.d) && JSON.stringify(DRAFT.all[DRAFT.v]) !== JSON.stringify(DRAFT.b)) setBack({ d: DRAFT.d, m: { [DRAFT.v]: [DRAFT.all[DRAFT.v]] } });
 const backKey = o => { const d = draftOf(o); return d ? d.v || 'off' : 'saved'; };
 const backs = o => (BACK && BACK.d === o.d && BACK.m[backKey(o)]) || [];
-function putBack(o, k, L) { const m = Object.assign({}, BACK && BACK.d === o.d ? BACK.m : {}); if (L.length) m[k] = L; else delete m[k]; setBack(Object.keys(m).length ? { d: o.d, m } : null); }
+// V は L と同じ並びで、その直しが予定の時刻の変更だったときの前の答え（{ K その予定の印, r 前の答え, all 前の3案 }）。計画を戻すときに、予定の時刻も戻す（2027-01-02）
+const backEv = o => (BACK && BACK.d === o.d && (BACK.v || {})[backKey(o)]) || [];
+function putBack(o, k, L, V) { const on = BACK && BACK.d === o.d, m = Object.assign({}, on ? BACK.m : {}), v = Object.assign({}, on ? BACK.v : {}); if (L.length) { m[k] = L; v[k] = L.map((x, i) => (V || [])[i] || 0); } else { delete m[k]; delete v[k]; } setBack(Object.keys(m).length ? { d: o.d, m, v } : null); }
 // n 番目の形に戻し、それより後の直しを忘れる
 function goBack(o, n) {
-  const L = backs(o), b = L[n], d = draftOf(o), k = backKey(o);
+  const L = backs(o), b = L[n], d = draftOf(o), k = backKey(o), V = backEv(o), E = V.slice(n).filter(Boolean);
   if (!b) return;
   TMV = {};
-  if (d) { putBack(o, k, L.slice(0, n)); setDraft(Object.assign({}, d, { b })); drawTrack(); } else if (savePlan(o, b)) { putBack(o, k, L.slice(0, n)); drawTrack(); }
+  if (E.length && !putClash(R => E.reduceRight((X, v) => X.filter(y => !v.K.includes(y[0])).concat(v.r), R))) return;
+  if (d) { const A = E.find(v => v.all); putBack(o, k, L.slice(0, n), V); setDraft(Object.assign({}, d, { b }, A ? { all: A.all } : {})); drawTrack(); } else if (savePlan(o, b)) { putBack(o, k, L.slice(0, n), V); drawTrack(); }
   toast(n ? '1つ前の状態に戻しました' : '元の計画に戻しました');
 }
 function setDraft(x) { DRAFT = x; try { if (x) localStorage.setItem(K_DRAFT, JSON.stringify(x)); else localStorage.removeItem(K_DRAFT); } catch (e) {} }
@@ -2901,10 +2915,11 @@ function makeDraft(o, off) {
 const draftOf = o => (DRAFT && DRAFT.d === o.d && (DRAFT.re || !rawOf(o.d)) ? DRAFT : null);
 const rawPlan = o => { const d = draftOf(o); return d ? d.b.map(toMeal) : rawOf(o.d) || []; };
 const shownPlan = o => rawPlan(o).filter(noBed);
-function editPlan(o, f) {
-  const d = draftOf(o), was = rawPlan(o).map(x => Object.assign({}, x)), nb = f(shownPlan(o).map(x => Object.assign({}, x))), b = nb.every(noBed) ? nb.concat(was.filter(x => x.k === 'bed')) : nb, k = backKey(o), L = backs(o);
+function editPlan(o, f, ev) {
+  const d = draftOf(o), was = rawPlan(o).map(x => Object.assign({}, x)), nb = f(shownPlan(o).map(x => Object.assign({}, x))), b = nb.every(noBed) ? nb.concat(was.filter(x => x.k === 'bed')) : nb, k = backKey(o), L = backs(o), V = L.map((x, i) => backEv(o)[i] || 0), add = (X, x) => (L.length < BACK_MAX ? X.concat([x]) : [X[0]].concat(X.slice(2), [x]));
   if (!d && !savePlan(o, b)) return false;
-  putBack(o, k, L.length < BACK_MAX ? L.concat([was]) : [L[0]].concat(L.slice(2), [was]));
+  if (L.length >= BACK_MAX && V[1]) V[0] = V[0] ? Object.assign({}, V[0], { K: V[0].K.concat(V[1].K), r: V[0].r.concat(V[1].r.filter(y => !V[0].K.includes(y[0]))) }) : V[1];   // 古い控えを外しても、元の時刻までは戻せるようにする
+  putBack(o, k, add(L, was), add(V, ev || 0));
   TMV = {};
   if (d) setDraft(Object.assign({}, d, { b }));
   drawTrack();
@@ -2956,14 +2971,15 @@ function setEvent(o, b, t) {
   const push = B => pushBlock(o, B.filter(noBed).map(y => Object.assign({}, y)), b, { s: x[0], e: x[1] }), R = plan && !fresh ? push(shownPlan(o)) : null;
   if (R && R.bed > o.up + 1439) { toast('後ろの予定が翌日の起床時刻を過ぎるため、変更できません'); return; }
   const all = R && d && d.all ? Object.keys(d.all).reduce((m, k) => { const B = d.all[k].map(toMeal), P = push(B).B; m[k] = P.every(noBed) ? P.concat(B.filter(y => !noBed(y))) : P; return m; }, {}) : null;
-  if (!putClash(L => L.filter(y => !K.includes(y[0])).concat(same ? [] : [[id, 'time', x[0] - n, x[1] - n]]))) return;
+  const C = clashList(), ev = { K, r: C.filter(y => K.includes(y[0])), all: d && d.all };
+  if (!putClash(L => L.filter(y => !K.includes(y[0])).concat(!same ? [[id, 'time', x[0] - n, x[1] - n]] : rangeOf(C, K[1], b.c).length ? [[id, 'on']] : []))) return;   // 期間でまとめて外した中から戻した1件は、参加する予定のまま
   TMV = {};
   if (fresh) {
     makeDraft(o, d.off);
     if (DRAFT.all && DRAFT.all[d.v] && DRAFT.v !== d.v) setDraft(Object.assign({}, DRAFT, { v: d.v, b: DRAFT.all[d.v] }));
-  } else if (R) { if (all) setDraft(Object.assign({}, d, { all })); if (!editPlan(o, () => R.B)) return; }
+  } else if (R) { if (all) setDraft(Object.assign({}, d, { all })); if (!editPlan(o, () => R.B, ev)) return; }
   drawTrack();
-  toast((same ? 'カレンダーの時刻（' : '「' + (b.t.length > 20 ? b.t.slice(0, 20) + '…' : b.t || catName(b.c)) + '」を') + hm(x[0]) + '–' + hm(x[1]) + (same ? '）に戻しました' : 'に変更しました') + (fresh ? '。計画の案も作り直しました' : R && R.moved ? '。後ろの枠をずらしました' : '') + (R && R.bed ? '。就寝は' + hm(R.bed) + 'です' : ''));
+  toast((same ? 'カレンダーの時刻（' : '「' + (b.t.length > 20 ? b.t.slice(0, 20) + '…' : b.t || catName(b.c)) + '」を') + hm(x[0]) + '–' + hm(x[1]) + (same ? '）に戻しました' : 'に変更しました') + (fresh ? '。計画の案も作り直しました' : R && R.moved ? '。後ろの枠をずらしました' : same && R ? '。計画の枠と就寝はそのままです' : '') + (R && R.bed ? '。就寝は' + hm(R.bed) + 'です' : ''));
 }
 // 計画 B の就寝時刻を from から m に変える。早めるときは後ろの枠を縮め、遅くするときは空いた分を自由時間にする。就寝の支度は新しい時刻の直前へ移す
 function moveBed(o, B, from, m) {
@@ -2997,7 +3013,7 @@ const timeBox = (k, s, e) => { const f = (id, name, m) => '<label>' + name + '<i
 function readTime(o, k, was) {
   const a = toMin(field('ts' + k)), z = toMin(field('te' + k)), end = bedTarget(o) + LATEST;
   if (isNaN(a) || isNaN(z)) { toast('開始と終了の時刻を入力してください'); return null; }
-  const kept = was && a === was.s % 1440, s = kept ? was.s : a < o.up ? a + 1440 : a, e = s + (z > a ? z - a : z - a + 1440);
+  const kept = was && a === (was.s + 1440) % 1440, s = kept ? was.s : a < o.up ? a + 1440 : a, e = s + (z > a ? z - a : z - a + 1440);
   if (s >= end || e > end || e <= o.up) { toast('起床（' + hm(o.up) + '）から' + hm(end) + 'の間で指定してください'); return null; }
   if (e - s < 5) { toast('5分以上の長さにしてください'); return null; }
   return [s, e];
@@ -3650,7 +3666,7 @@ function saveFix() {
 function keepPop() { if (!POP) return; if (POP.kind === 'week') { POP.rows.forEach((x, i) => { const t = $('wk' + i); if (t && t.value != null) x.v = String(t.value); }); POP.err = ''; return; } if (POP.kind === 'goal' || POP.kind === 'trip') { keepForm(); POP.err = ''; return; } if (POP.kind === 'split') { keepSplit(); POP.err = ''; return; } if (field('tkAt')) POP.at = field('tkAt'); if (field('tkFixUp')) POP.up = field('tkFixUp'); if (field('tkSlept')) POP.ask = field('tkSlept'); POP.err = ''; }
 function closeDay(o, bed, patch) {
   const x = Object.assign({}, o, patch), n = count(x, bed), G = x.off ? [] : dayGoals(goalRows(o.d, n.cats));
-  return Object.assign({}, patch, { bed, nap: null, est: null, kind: resultKind(x, bed), sum: { cats: n.cats, q: n.q, blank: n.blank, awake: n.awake, goals: G.map(g => [g.c, g.today, g.target]), late: isLate(x) ? 1 : 0 } });
+  return Object.assign({}, patch, { bed, nap: null, est: null, kind: resultKind(x, bed), sum: { cats: n.cats, q: n.q, blank: n.blank, awake: n.awake, goals: G.map(g => [g.c, g.today, g.target]), late: o.sum && o.sum.late != null && o.up === x.up ? o.sum.late : isLate(x) ? 1 : 0 } });   // 起床を直していなければ、そのとき数えたまま
 }
 function saveUp() {
   keepPop();
@@ -3886,7 +3902,7 @@ const KIND_L = PLAN3.map(p => [p[0], p[1]]).concat([['off', '休養日'], ['none
 // 寝坊：起床が目安より30分以上遅いか、その日の最初の予定が始まった後。予定はカレンダーの時刻で見る（アプリで時刻を遅らせても変わらない）。休養日と、参加しない予定は除く（2027-01-02 本人「寝坊の日数も数えたい」）
 // 就寝のときに sum.late に残す。後で目安を変えても、過ぎた日の数は動かない
 const LATE_MIN = 30;
-const isLate = x => !x.off && (x.up >= toMin(timesOf(x.d).wake) + LATE_MIN || dayEvents(x.d, 0, 1440).some(e => e.c && e.c !== 'move' && !isRoom(e) && evS(e) >= 0 && evS(e) < x.up));
+const isLate = x => !x.off && (x.up >= toMin(timesOf(x.d).wake) + LATE_MIN || dayEvents(x.d, 0, 1440).some(e => e.c && e.c !== 'move' && !isRoom(e) && evS(e) >= (x.sleep ? Math.max(0, x.up - x.sleep) : 0) && evS(e) < x.up));   // 眠る前に始まったものは数えない
 const lateOf = x => (!x.off && x.sum && x.sum.late != null ? !!x.sum.late : isLate(x));
 function monthHtml(D, m) {
   const L = monthDays(D, m), S2 = L.filter(x => x.sum), n = +m.slice(5);
