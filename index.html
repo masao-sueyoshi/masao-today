@@ -114,6 +114,8 @@
   details.fold[open] > summary { margin-bottom: 10px; }
   .fl { font-size: 14px; color: var(--sub); margin-top: 12px; }
   .es { white-space: pre-wrap; font-size: 15px; background: var(--fill); padding: 10px 12px; margin-top: 6px; border-radius: 10px; }
+  /* iPhone の時刻と日付の欄は、決まった幅を持っていて枠からはみ出す。既定の見た目を外して、置き場所の幅に合わせる */
+  input[type=time], input[type=date] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 44px; }
   textarea, input { width: 100%; font: inherit; font-size: 16px; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; background: var(--card); color: var(--ink); }
   textarea { min-height: 76px; margin-top: 6px; }
   ul.plain li { padding: 11px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
@@ -665,8 +667,8 @@ const okey = a => a.id + '|' + (a.hash || '');
 const DRAFTS = {};
 const QSAVED = '保存しました。次回の作成時に応募書類へ反映します';
 // この画面の版。直すたびに1つ上げ、apps/today-app/versions.md に1行足す（前の版への戻し方もそこにある）
-const PAGE_VERSION = 51;   // 通し番号。新しいかどうかを比べるためだけに使う
-const VER_NAME = '1.12.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
+const PAGE_VERSION = 52;   // 通し番号。新しいかどうかを比べるためだけに使う
+const VER_NAME = '1.13.0';   // 画面に出す番号（メジャー.マイナー.パッチ。例：1.2.3）。どちらも scripts.release bump が上げる
 const verName = x => 'ver ' + (x.n || x.v);
 // 6つのレイヤー（下のボタン）。n は「いま」の件数
 // 札（下のボタン）と、その中の画面。画面が2つある札は、上の切り替えで移る
@@ -2269,7 +2271,9 @@ function classify(title, cal) {
   const k = C.find(c => (c.cals || []).includes(cal));
   return k ? k.id : '';
 }
-const evKey = e => e.s + '|' + hideName(e.t).slice(0, 12);
+// 印はどれも、カレンダーの時刻（s0、e0）で作る。その日だけ時刻を変えても、答えや実施の記録が外れないように
+const evS = e => (e.s0 == null ? e.s : e.s0), evE = e => (e.e0 == null ? e.e : e.e0);
+const evKey = e => evS(e) + '|' + hideName(e.t).slice(0, 12);
 // その日の予定（時刻のあるもの）。日付をまたぐ1日なので、起きてから寝る（目安）までに重なるものを取る
 // 窓口と today の予定は昨日の分から。それより前の日は、この端末で前に見た分を使う（2日続けて「寝る」を押し忘れたとき）
 const K_EVENTS = 'today.events';
@@ -2294,9 +2298,9 @@ function pastEvents(d) {
 const CL_KEEP = 14, clEnd = k => (k.match(/~(.{10})/) || [0, k.slice(0, 10)])[1];
 const clashList = () => { const T = ((track() || {}).clash || {}).r || [], N = (newer('track:clash', (track() || {}).clash) || {}).r || [], old = addDay(jstToday(), -CL_KEEP); return T.filter(x => clEnd(x[0]) < old && !N.some(y => y[0] === x[0])).concat(N); };
 // 記号は、表に残る題（名前を伏せ、60字まで）から作る。過ぎた日を表から読んでも合うように。raw は、伏せると同じになる2つを分けるとき
-const evId = (d, e, raw) => { const n = Math.floor(e.s / 1440); return addDay(d, n) + '|' + (e.s - n * 1440) + '|' + (e.e - n * 1440) + '|' + todoKey(raw ? e.t : hideName(String(e.t || '').trim().replace(/\s+/g, ' ')).slice(0, 60)); };
+const evId = (d, e, raw) => { const n = Math.floor(evS(e) / 1440); return addDay(d, n) + '|' + (evS(e) - n * 1440) + '|' + (evE(e) - n * 1440) + '|' + todoKey(raw ? e.t : hideName(String(e.t || '').trim().replace(/\s+/g, ' ')).slice(0, 60)); };
 const evIds = (d, e) => { const k = evId(d, e); return [evId(d, e, true), k, k.replace(/\|[^|]*$/, '')]; };   // 最後は、記号の無い前の形
-const evTag = e => e.s + '|' + e.e + '|' + todoKey(e.t);
+const evTag = e => evS(e) + '|' + evE(e) + '|' + todoKey(e.t);
 const rangeOf = (R, id, c) => R.filter(r => { const m = r[1] === 'off' && r[0].match(/^(.{10})~(.{10})\|(.+)$/); return m && id.slice(0, 10) >= m[1] && id.slice(0, 10) <= m[2] && m[3] === c; });
 const offOf = (R, d, e) => { const K = evIds(d, e), r = R.find(x => K.includes(x[0])); return r ? r[1] === 'off' : rangeOf(R, K[1], e.c).length > 0; };   // 期間でまとめて外した中の1件だけを戻したときは on
 // 面接などと、その時間に取った部屋の予約は、1つの予定として扱う（授業など、ほかの予定との重なりは、必ず本人に聞く）。残すのは必ず面接などの方で、予約の方は場所として添える
@@ -2321,9 +2325,14 @@ function joinRooms(L) {
   return M;
 }
 // all：出ないと答えた予定も、off を付けて返す（1日の並びに、線を引いて出すため）
+// その日だけ変えた時刻（答え [印, 'time', 始まり, 終わり]。分は、その予定の日の0時から）を当てる。カレンダーは変えない（2027-01-02 本人「寝坊したから」）
+function atOwnTime(R, d, e) {
+  const K = evIds(d, e), r = R.find(x => x[1] === 'time' && K.includes(x[0])), n = Math.floor(e.s / 1440) * 1440;
+  return r ? Object.assign({}, e, { s: r[2] + n, e: r[3] + n, s0: e.s, e0: e.e }) : e;
+}
 function dayEvents(d, from, to, all) {
   // つなぐのは、いつもその日の前後全体で（見る範囲で切ると、時刻がたつにつれて印が変わるため）
-  const R = clashList(), L = joinRooms(rawEvents(d, -1440, 4320)).filter(e => e.e > from && e.s < to).map(e => (offOf(R, d, e) ? Object.assign({}, e, { off: true }) : e)).sort((a, b) => a.s - b.s || a.e - b.e);
+  const R = clashList(), L = joinRooms(rawEvents(d, -1440, 4320)).map(e => atOwnTime(R, d, e)).filter(e => e.e > from && e.s < to).map(e => (offOf(R, d, e) ? Object.assign({}, e, { off: true }) : e)).sort((a, b) => a.s - b.s || a.e - b.e);
   return all ? L : L.filter(e => !e.off);
 }
 function rawEvents(d, from, to) {
@@ -2876,6 +2885,56 @@ function placeBlock(B, x) {
   const part = (b, s, e) => Object.assign({}, b, { s, e }, Array.isArray(b.key) ? { key: cutParts(b.key, s - b.s, e - b.s) } : {});
   return [].concat(...B.map(b => (b.e <= x.s || b.s >= x.e ? [b] : [[b.s, x.s], [x.e, b.e]].filter(y => y[1] > y[0]).map(y => part(b, y[0], y[1]))))).concat([x]).sort((a, b) => a.s - b.s);
 }
+// 枠 b を x の時刻にする（足すときの b は null）。重なった後ろの枠は同じ長さのまま順に後ろへずらし、間の空きで足りればそこで止める。カレンダーの予定は動かさずに避ける。
+// b がカレンダーの予定（k が ev）のときは、予定は枠にせず、重なる枠を予定の後ろへずらす（前から重なる枠も、重なる分は後ろへ）。
+// 始まりを早めて前の枠に重なったときは、前の枠を縮める。最後の枠が就寝を過ぎたら、就寝もずらす（2027-01-01 本人「後ろの時間もね」）
+function pushBlock(o, B, b, x) {
+  const isEv = !!b && b.k === 'ev', from = isEv ? -9999 : b ? b.s : x.s, bed = bedTarget(o), part = (y, s, e) => Object.assign({}, y, { s, e }, Array.isArray(y.key) ? { key: cutParts(y.key, s - y.s, e - y.s) } : {});
+  const ev = dayEvents(o.d, o.up, 2880).filter(y => !(o.skip || []).includes(evKey(y)) && y.e > x.e && !(isEv && evTag(y) === evTag(b))).sort((a, z) => a.s - z.s), out = isEv ? [] : [x], wait = [];
+  B.filter(y => !b || isEv || y.s !== b.s).sort((a, z) => a.s - z.s).forEach(y => {
+    if (y.e <= x.s) { out.push(y); return; }
+    if (y.s >= x.s) { wait.push(y); return; }
+    out.push(part(y, y.s, x.s));
+    if (x.e < y.e || y.s >= from) wait.push(part(y, x.s, y.e));
+  });
+  let at = x.e, moved = false;
+  const put = (y, s) => { const d = s - y.s; if (d) moved = true; out.push(Object.assign({}, y, { s, e: y.e + d })); at = y.e + d; };
+  wait.forEach(y => {
+    if (y.s >= at) { out.push(y); at = y.e; return; }
+    for (let s = at; ;) {
+      const n = y.e - y.s, hit = ev.find(v => v.s < s + n && v.e > s);
+      if (!hit) { put(y, s); return; }
+      const room = hit.s - s;
+      if (room >= 15 && n - room >= 15) { put(part(y, y.s, y.s + room), s); y = part(y, y.s + room, y.e); }
+      s = hit.e;
+    }
+  });
+  const L = out.sort((a, z) => a.s - z.s), end = Math.max(x.e, ...L.map(y => y.e));
+  return { B: end > bed ? L.concat([{ s: end, e: end, c: 'sleep', t: '', k: 'bed' }]) : L, moved, bed: end > bed ? end : 0 };
+}
+// 枠を置いて保存し、何が動いたかを知らせる
+function setBlock(o, b, x, text) {
+  const R = pushBlock(o, shownPlan(o).map(y => Object.assign({}, y)), b, x);
+  if (R.bed > o.up + 1439) { toast('後ろの予定が翌日の起床時刻を過ぎるため、変更できません'); return; }
+  if (editPlan(o, () => R.B)) toast(text + (R.moved ? '。後ろの枠をずらしました' : '') + (R.bed ? '。就寝は' + hm(R.bed) + 'です' : ''));
+}
+// カレンダーの予定 b の時刻を、その日だけ t に変える（t が null なら、カレンダーの時刻に戻す）。手を加えていない案は作り直し、決めた計画と直した案は枠をずらす
+function setEvent(o, b, t) {
+  const x = t || [evS(b), evE(b)], d = draftOf(o), id = evId(o.d, b), n = Math.floor(evS(b) / 1440) * 1440, K = evIds(o.d, b);
+  if (x[0] === b.s && x[1] === b.e) return;
+  const same = x[0] === evS(b) && x[1] === evE(b), plan = d || rawOf(o.d), fresh = d && !backs(o).length && x[1] <= bedTarget(o);
+  const push = B => pushBlock(o, B.filter(noBed).map(y => Object.assign({}, y)), b, { s: x[0], e: x[1] }), R = plan && !fresh ? push(shownPlan(o)) : null;
+  if (R && R.bed > o.up + 1439) { toast('後ろの予定が翌日の起床時刻を過ぎるため、変更できません'); return; }
+  const all = R && d && d.all ? Object.keys(d.all).reduce((m, k) => { const B = d.all[k].map(toMeal), P = push(B).B; m[k] = P.every(noBed) ? P.concat(B.filter(y => !noBed(y))) : P; return m; }, {}) : null;
+  if (!putClash(L => L.filter(y => !K.includes(y[0])).concat(same ? [] : [[id, 'time', x[0] - n, x[1] - n]]))) return;
+  TMV = {};
+  if (fresh) {
+    makeDraft(o, d.off);
+    if (DRAFT.all && DRAFT.all[d.v] && DRAFT.v !== d.v) setDraft(Object.assign({}, DRAFT, { v: d.v, b: DRAFT.all[d.v] }));
+  } else if (R) { if (all) setDraft(Object.assign({}, d, { all })); if (!editPlan(o, () => R.B)) return; }
+  drawTrack();
+  toast((same ? 'カレンダーの時刻（' : '「' + (b.t.length > 20 ? b.t.slice(0, 20) + '…' : b.t || catName(b.c)) + '」を') + hm(x[0]) + '–' + hm(x[1]) + (same ? '）に戻しました' : 'に変更しました') + (fresh ? '。計画の案も作り直しました' : R && R.moved ? '。後ろの枠をずらしました' : '') + (R && R.bed ? '。就寝は' + hm(R.bed) + 'です' : ''));
+}
 // 計画 B の就寝時刻を from から m に変える。早めるときは後ろの枠を縮め、遅くするときは空いた分を自由時間にする。就寝の支度は新しい時刻の直前へ移す
 function moveBed(o, B, from, m) {
   const now = minOf(o.d, Date.now()), R = B.filter(b => b.t === READY_L && b.s >= now).pop(), ev = dayEvents(o.d, o.up, m).filter(e => !(o.skip || []).includes(evKey(e)));
@@ -2904,11 +2963,12 @@ let TMV = {};
 const LATEST = 180;   // 就寝の目安より後ろに置ける長さ（分）
 const timeBox = (k, s, e) => { const f = (id, name, m) => '<label>' + name + '<input type="time" id="' + id + '" data-tm="' + id + '" value="' + (TMV[id] || hm2(m)) + '"></label>'; return '<div class="tpair">' + f('ts' + k, '開始', s) + f('te' + k, '終了', e) + '</div>'; };
 // 入力した時刻を読む。起床より前の時刻は翌日とみなす。おかしければ知らせて null
-function readTime(o, k) {
+// was は、カレンダーの予定の今の時刻。起床より前に始まった予定は、始まりを変えなければ、そのまま読む
+function readTime(o, k, was) {
   const a = toMin(field('ts' + k)), z = toMin(field('te' + k)), end = bedTarget(o) + LATEST;
   if (isNaN(a) || isNaN(z)) { toast('開始と終了の時刻を入力してください'); return null; }
-  const s = a < o.up ? a + 1440 : a, e = s + (z > a ? z - a : z - a + 1440);
-  if (s >= end || e > end) { toast('起床（' + hm(o.up) + '）から' + hm(end) + 'の間で指定してください'); return null; }
+  const kept = was && a === was.s % 1440, s = kept ? was.s : a < o.up ? a + 1440 : a, e = s + (z > a ? z - a : z - a + 1440);
+  if (s >= end || e > end || e <= o.up) { toast('起床（' + hm(o.up) + '）から' + hm(end) + 'の間で指定してください'); return null; }
   if (e - s < 5) { toast('5分以上の長さにしてください'); return null; }
   return [s, e];
 }
@@ -2990,7 +3050,7 @@ function timeline(o, bed) {
     const head = '<span class="tm">' + hm(b.s) + '<br>' + hm(b.e) + '</span><span class="tt">' + esc(name) + (sub || offT ? '<small>' + esc([sub, offT].filter(Boolean).join('・')) + '</small>' : '') + '</span>';
     const key = b.k === 'ev' ? 'e' + evKey(b) : planKey(b), keep = 'tl:' + o.d + key;
     const body = b.k === 'ev'
-      ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>' + (isOpen(o) ? '<div class="row">' + (b.off ? '<button class="small" data-evon="' + evTag(b) + '">予定として数える</button>' : '<button class="small" data-evoff="' + evTag(b) + '">この予定には参加しない</button>') + '</div>' : '')
+      ? '<label class="fl">分類</label><select data-evcat="' + esc(b.t) + '">' + catOptions(b.c, b.c ? '' : '選択してください') + '</select><div class="why">同じ名前の予定は、次からもこの分類にします。</div>' + (isOpen(o) && !b.off ? timeBox('e' + todoKey(evTag(b)), b.s, b.e) + '<div class="row"><button class="small" data-evtime="' + evTag(b) + '">時刻を変更</button>' + (b.s0 == null ? '' : '<button class="small" data-evback="' + evTag(b) + '">カレンダーの時刻に戻す</button>') + '</div><div class="why">' + (b.s0 == null ? '' : 'カレンダーでは' + hm(b.s0) + '–' + hm(b.e0) + 'です。') + 'この日の計画と記録だけに反映し、カレンダーは変更しません。</div>' : '') + (isOpen(o) ? '<div class="row">' + (b.off ? '<button class="small" data-evon="' + evTag(b) + '">予定として数える</button>' : '<button class="small" data-evoff="' + evTag(b) + '">この予定には参加しない</button>') + '</div>' : '')
       : '<label class="fl">内容</label><select data-pcat="' + b.s + '">' + planOptions(b.k === 'pick' ? '' : NAMED[b.t] && NAMED[b.t][1] === b.k ? 't:' + b.t : b.c, b.k === 'pick' || !b.c ? '選択してください' : '') + '</select>' + (who ? '<label class="fl">だれと</label><div class="seg">' + WHO.map(w => '<button data-pwho="' + b.s + '|' + w[0] + '" aria-pressed="' + (who === w) + '">' + w[1] + '</button>').join('') + '</div>' : '') + timeBox('p' + b.s, b.s, b.e) + '<div class="row"><button class="small" data-ptime="p' + b.s + '">時刻を変更</button><button class="small" data-pdel="' + b.s + '">この枠を削除</button></div>';
     return '<li class="k-' + b.k + (here ? ' here' : '') + (off ? ' off' : '') + '"><details data-keep="' + esc(keep) + '"' + (KEEP.has(keep) ? ' open' : '') + '><summary>' + head + '</summary><div class="b">' + body + '</div></details></li>';
   }).join('') + (isOpen(o) ? bedRow(o, bed) : '');
@@ -3902,10 +3962,10 @@ function trackClick(b) {
   else if (x.pwho) { const w = x.pwho.split('|'); if (shownPlan(o).some(b => b.s === +w[0] && b.c !== w[1])) editPlan(o, B => B.map(b => (b.s === +w[0] ? Object.assign(b, { c: w[1] }) : b))); }
   else if (x.ptime) {
     const at = +x.ptime.slice(1), b = shownPlan(o).find(y => y.s === at);
-    if (b) withTime(o, x.ptime, t => { if ((t[0] !== b.s || t[1] !== b.e) && editPlan(o, B => placeBlock(B.filter(y => y.s !== at), Object.assign({}, b, { s: t[0], e: t[1] })))) toast('時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました'); });
+    if (b) withTime(o, x.ptime, t => { if (t[0] !== b.s || t[1] !== b.e) setBlock(o, b, Object.assign({}, b, { s: t[0], e: t[1] }), '時刻を' + hm(t[0]) + '–' + hm(t[1]) + 'に変更しました'); });
   } else if (x.gapadd) {
     const c = field('tcg' + x.gapadd); if (!c) { toast('内容を選択してください'); return true; }
-    withTime(o, 'g' + x.gapadd, t => { if (editPlan(o, B => placeBlock(B, Object.assign({ s: t[0], e: t[1] }, planPick(c))))) toast(hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました'); });
+    withTime(o, 'g' + x.gapadd, t => setBlock(o, null, Object.assign({ s: t[0], e: t[1] }, planPick(c)), hm(t[0]) + '–' + hm(t[1]) + 'に枠を追加しました'));
   } else if (b.id === 'tkBedSet') setBed(o);
   else if (b.id === 'tkBack1') goBack(o, backs(o).length - 1);
   else if (b.id === 'tkBackAll') {
@@ -3921,6 +3981,10 @@ function trackClick(b) {
   else if (/^(lg|gs)W(Prev|Next)$/.test(b.id)) { const back = /Prev$/.test(b.id), w = weekOf(showWeek()), to = weekOf(addDay(w[back ? 0 : 1], back ? -1 : 1))[0]; LOGW = to === thisWeek() ? '' : to; drawLog(); }
   else if (b.id === 'clGo') { try { localStorage.removeItem(K_CLL); } catch (e) {} const c = clashes()[0]; if (c) { POP = { kind: 'clash', c }; drawPop(); } }
   else if (/^cl(A|B|Both|Later|Cut|Re|Off)$/.test(b.id)) pressClash(b.id);
+  else if (x.evtime || x.evback) {
+    const y = dayEvents(o.d, o.up, 2880).find(v => evTag(v) === (x.evtime || x.evback)), t = y && x.evtime ? readTime(o, 'e' + todoKey(x.evtime), y) : null;
+    if (y && (t || x.evback)) setEvent(o, y, t);
+  }
   else if (x.evoff) { const y = dayEvents(o.d, o.up, 2880).find(v => evTag(v) === x.evoff); if (y && addClash(evId(o.d, y), 'off')) toast('不参加として記録しました'); }
   else if (x.evon) { const y = dayEvents(o.d, o.up, 2880, true).find(v => v.off && evTag(v) === x.evon); if (y) clashBack(o.d, y); }
   else if (b.id === 'wkGo') openWeek();
